@@ -19,6 +19,7 @@ Everything that differs from the original plan (`SPDD_v1_original_backup.md`): c
 | DEV-S-09 | 2026-12-15 | Dashboard Tabs 1 (map) and 2 (scorecard) separate | One combined tab, map on top, scorecard below, linked by `mine_id` | Adhishree's suggestion; UI only | Done (SPDD) |
 | DEV-S-10 | 2026-12-15 | Two-person split (Adhishree owns dashboard, PDF, Monte Carlo; Rochan owns WorldCover/DEM, profiling) | Three-person split with Bhavna (SPDD 0.3, 0.4, 0.10); `contracts.py` gains `slope_deg` and the proposed results columns | Bhavna joined; work taken from both sides | Done (docs and contract); Adhishree to confirm result columns |
 | DEV-S-11 | 2026-12-15 | Merge personal branches straight into `main` | `main` (stable, Rochan merges) + `dev` (integration) + personal branches; verification gate before `dev` goes to `main` (SPDD 0.11) | Rochan wants every merge into `main` verified | Done (docs); `dev` branch to be created |
+| DEV-S-12 | 2026-12-15 | DEV-S-10 task split (WorldCover/DEM/profiling, Monte Carlo, map with Bhavna) | WorldCover, DEM, slope, profiling back to Rochan; Monte Carlo, dashboard page and map to Adhishree; Bhavna keeps scorecard, PDF/GeoJSON, checks and demo materials | Task list rebalanced after review (SPDD 0.3, 0.10) | Done (docs) |
 
 ## Rochan
 
