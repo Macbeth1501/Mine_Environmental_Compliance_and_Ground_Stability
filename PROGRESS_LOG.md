@@ -156,6 +156,15 @@ Update only your own column.
 
 ---
 
+### 15 December 2026 — I1 Sentinel-2 composites [Rochan]
+- New `src/ingest/composite.py` and `scripts/run_ingest.py`; `config/thresholds.yaml` gains `min_clear_obs: 3` and `bad_scl_classes: [0, 1, 3, 8, 9, 10, 11]`.
+- Method: scenes under 15% cloud, per-pixel cloud/shadow mask from SCL, minus 1000 DN (baseline 05.x), 0-1 reflectance, per-band median, written in 1024-pixel blocks.
+- Bug found and fixed: scene footprints are on the assets (`proj:bbox`), not on the item, so the first version read scenes that did not touch a block and stalled. It now skips them (the code raises an error if a footprint is missing).
+- Durgapur 5 km test (`docs/progress/06_composite_test.png`): live 29 scenes, 7-8 clear observations per pixel; baseline 20 scenes, 4-6; all values in [0, 1]; live and baseline medians agree (B03 0.078 / 0.079), so no offset bias; no tile seams or visible cloud. Water patches lose one scene as shadow, which is harmless.
+- Full-area run started in the background (live, then baseline). Not yet verified.
+- Handoff H2 (composites to everyone) is pending until the run passes `check_raster`.
+- **Pending:** wait for the run; check outputs; commit (manual).
+
 ## Adhishree
 
 - [ ] Stage 0: review and agree the interface contract
