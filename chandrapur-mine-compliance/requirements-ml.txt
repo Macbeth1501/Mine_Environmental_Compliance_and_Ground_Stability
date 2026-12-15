@@ -1,4 +1,4 @@
-# Imagery and model packages (Member 1). Needs an NVIDIA GPU with CUDA 12.1.
+# Imagery and model packages (Rochan). Needs an NVIDIA GPU with CUDA 12.1.
 # Do the steps in requirements.txt first, then:
 #   conda install -c conda-forge scikit-learn=1.9.1 -y
 #   pip install -r requirements-ml.txt

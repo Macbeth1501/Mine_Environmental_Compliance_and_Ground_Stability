@@ -1,4 +1,4 @@
-"""Interface contract between Member 1 (rasters) and Member 2 (vectors, scoring, UI).
+"""Interface contract between Rochan (rasters) and Adhishree (vectors, scoring, UI).
 
 The two sides exchange files only. Every shared name, path, grid value and nodata
 value is defined here (SPDD section 0.5). This file is shared: change it only when
@@ -40,7 +40,7 @@ INPUT_RASTERS = {
     "glo30_dem": (RAW_DIR, "float32", 1),
 }
 
-# Produced by Member 1, read by Member 2. The baseline epoch adds a "_baseline" suffix.
+# Produced by Rochan, read by Adhishree. The baseline epoch adds a "_baseline" suffix.
 OUTPUT_RASTERS = {
     "quality_clear": (RASTER_DIR, "uint8", 1),      # 1 = clear pixel
     "m1_fcd": (RASTER_DIR, "float32", 1),           # coal/dust fraction 0-1
@@ -54,7 +54,7 @@ OUTPUT_RASTERS = {
 }
 
 # ---------------------------------------------------------------- Vector layers
-# Produced by Member 2, read by Member 1. Value = columns that must be present.
+# Produced by Adhishree, read by Rochan. Value = columns that must be present.
 _MINE_COLUMNS = ("mine_id", "name", "status", "lease_ha", "river", "source_tag")
 VECTOR_LAYERS = {
     "zone_a_mines": _MINE_COLUMNS,

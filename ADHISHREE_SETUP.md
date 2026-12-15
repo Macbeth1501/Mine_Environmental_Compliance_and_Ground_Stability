@@ -1,4 +1,4 @@
-# Member 2 — Setup Guide
+# Adhishree — Setup Guide
 
 Project: Chandrapur Mine Environmental Compliance and Ground Stability.
 
@@ -6,7 +6,7 @@ Project: Chandrapur Mine Environmental Compliance and Ground Stability.
 
 You turn polygons and rasters into per-mine results and the product: map layers, zonal statistics, compliance score, dashboard, PDF and GeoJSON export. You do **not** need a GPU, PyTorch or the model files.
 
-Read SPDD **Part 0** first (`SPDD_Solution_and_Implementation_Plan.md`), mainly 0.3 (work split), 0.4 (which files are yours) and 0.5 (file formats you exchange with Member 1).
+Read SPDD **Part 0** first (`SPDD_Solution_and_Implementation_Plan.md`), mainly 0.3 (work split), 0.4 (which files are yours) and 0.5 (file formats you exchange with Rochan).
 
 ## Part A — Start now (no repository needed)
 
@@ -42,7 +42,7 @@ Keep these files. They go into `chandrapur-mine-compliance/data/vectors/external
 - **TATR boundary:** download the Eco-Sensitive Zone KML from the [Chandrapur district page](https://chanda.nic.in/en/tadoba-andhari-tiger-reserve/) and save it as `tatr_esz.kml`.
 - **MPCB notice:** find the 14 January 2025 Proposed Directions to WCL Durgapur Opencast Mine (`No. MPCB/ROC/TB/PD/B-2501140004`). We have not verified it exists as described. Report either way.
 
-## Part B — After Member 1 shares the repository
+## Part B — After Rochan shares the repository
 
 The repository and shared files (SPDD Stage 0) are ready. Accept the collaborator invite first.
 
@@ -60,7 +60,7 @@ conda activate mine_comp
 conda install -c conda-forge gdal=3.12.3 rasterio=1.4.4 rioxarray=0.19.0 geopandas=1.2.1 shapely=2.2.0 pyogrio=0.12.1 pyproj=3.7.2 numpy=2.4.6 pandas=3.1.2 scipy=1.17.1 localtileserver=0.11.0 folium=1.0.0 matplotlib=3.10.9 pillow=13.0.0 requests=2.34.2 -y
 pip install -r requirements.txt
 ```
-You do not need `requirements-ml.txt`. If you need another package, ask Member 1 to add it.
+You do not need `requirements-ml.txt`. If you need another package, ask Rochan to add it.
 
 ### B3. Fix the PROJ path (only if B4 fails with a PROJ or CRS error)
 Another program (for example PostgreSQL/PostGIS) may have set a wrong PROJ path.
@@ -84,15 +84,15 @@ Do **not** run `src/vectors/build_vectors.py` yet. It overwrites the GeoPackage 
 ```powershell
 git checkout main
 git pull
-git checkout -b member2/<task>
+git checkout -b adhishree/<task>
 # work, then:
 git add <your files>
 git commit -m "Short description"
-git push -u origin member2/<task>
+git push -u origin adhishree/<task>
 ```
 Then open a pull request into `main`.
 
-- Edit only your own files (SPDD 0.4). For anything else, ask Member 1.
+- Edit only your own files (SPDD 0.4). For anything else, ask Rochan.
 - After each step, add an entry to **your section** of `PROGRESS_LOG.md`.
 - Record any change of plan or new feature in **your section** of `DEVIATIONS.md`.
 - Never commit `data/models/`, `data/raw_stac/` or `data/outputs/`.

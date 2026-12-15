@@ -6,7 +6,7 @@ Chandrapur Mine Environmental Compliance and Ground Stability.
 
 ## Status Board
 
-| Stage (SPDD 0.6) | Member 1 | Member 2 |
+| Stage (SPDD 0.6) | Rochan | Adhishree |
 | :--- | :--- | :--- |
 | 0. Setup | In progress (S0.5 done, S0.6 pending) | Not started |
 | 1. Foundations | Not started | Not started |
@@ -41,21 +41,21 @@ Update only your own column.
 
 **Next:** fix the current issues (SPDD 0.2), starting with Stage 0.
 
-### 15 December 2026 — Member 2 setup guide
-- Added `MEMBER2_SETUP.md`: tasks that can start now, environment setup after the repository exists, daily git workflow.
-- **Next:** Stage 0 (repository and shared files), then share the link with Member 2.
+### 15 December 2026 — Adhishree setup guide
+- Added `ADHISHREE_SETUP.md`: tasks that can start now, environment setup after the repository exists, daily git workflow.
+- **Next:** Stage 0 (repository and shared files), then share the link with Adhishree.
 
 ### 15 December 2026 — Working rules and member labels
 - Added working rules (SPDD 0.7) and Stage 0 steps (SPDD 0.8).
 - Labelled every phase, step and module in the SPDD with its member.
 - **Next:** S0.1, waiting for approval.
 
-### 15 December 2026 — S0.1 Make the folder safe to commit [Member 1]
+### 15 December 2026 — S0.1 Make the folder safe to commit [Rochan]
 - Added root `.gitignore`; updated `chandrapur-mine-compliance/.gitignore` (models, rasters and outputs excluded; river and vector files now included).
 - Removed the personal contact address from the User-Agent in `build_vectors.py`.
 - Dry run: 29 files, about 800 KB, no model files, no email address.
 - Repository: https://github.com/Macbeth1501/Mine_Environmental_Compliance_and_Ground_Stability (empty and public at the time of checking).
-- Added the repository URL to `MEMBER2_SETUP.md`.
+- Added the repository URL to `ADHISHREE_SETUP.md`.
 - No deviations in this step.
 - **Pending:** `git init` and first commit (run manually). **Next:** S0.2 `requirements.txt`.
 
@@ -63,37 +63,41 @@ Update only your own column.
 - Added rule 5 to SPDD 0.7: one author per commit, no co-author or attribution lines.
 - No deviations. `git init` and first commit still pending.
 
-### 15 December 2026 — First push [S0.1 done, Member 1]
+### 15 December 2026 — First push [S0.1 done, Rochan]
 - Commit `3da5823` pushed to `main`: 29 files, single author, no model files.
 - No deviations.
 - **Next:** S0.2 `requirements.txt`.
 
-### 15 December 2026 — S0.2 Requirement files [Member 1]
+### 15 December 2026 — S0.2 Requirement files [Rochan]
 - Added `requirements.txt` and `requirements-ml.txt` with versions from the `mine_comp` environment; conda packages listed as an install command.
 - Dry run: every pip requirement already satisfied; `pip check` reports no broken requirements. A fresh install on a second machine is not yet tested.
-- Updated `MEMBER2_SETUP.md` section B2. Deviation: DEV-S-05.
+- Updated `ADHISHREE_SETUP.md` section B2. Deviation: DEV-S-05.
 - **Pending:** commit and push (manual). **Next:** S0.3 `contracts.py`.
 
-### 15 December 2026 — S0.3 Interface contract [Member 1; Member 2 to review]
+### 15 December 2026 — S0.3 Interface contract [Rochan; Adhishree to review]
 - Added `src/common/__init__.py` and `src/common/contracts.py` (grid, raster specs, vector layers, mine IDs, `raster_path`, `raster_profile`, `check_raster`).
 - Verified: grid bounds and size match the AOI; layers, columns, mine IDs and reach types match the current GeoPackage and config.
 - `check_raster` accepts correct test files and rejects wrong dtype, shifted grid and wrong nodata. It does not check pixel values.
 - No deviations.
-- **Pending:** Member 2 review. S0.2 and S0.3 committed and pushed (`6b22119`).
+- **Pending:** Adhishree review. S0.2 and S0.3 committed and pushed (`6b22119`).
 
-### 15 December 2026 — S0.4 Config split [Member 1; Member 2 to review]
-- `aoi_mines.yaml` now holds only the area and mines; added `thresholds.yaml` (Member 1) and `scoring.yaml` (Member 2).
+### 15 December 2026 — S0.4 Config split [Rochan; Adhishree to review]
+- `aoi_mines.yaml` now holds only the area and mines; added `thresholds.yaml` (Rochan) and `scoring.yaml` (Adhishree).
 - Marked simulation-derived limits as provisional; added `delta_ndti_crit: 0.15` and `critical_hue_max_deg: 65.0`.
 - Verified: no previous value lost or changed. Deviation DEV-S-02 done.
 
-### 15 December 2026 — S0.5 Move vector script [Member 1]
+### 15 December 2026 — S0.5 Move vector script [Rochan]
 - `src/ingest/build_vectors.py` moved to `src/vectors/build_vectors.py` (run as `python -m src.vectors.build_vectors`).
 - Verified in a scratch folder with Overpass stubbed: all layers identical to the current GeoPackage. Deviation DEV-S-03 done.
-- **Pending:** commit and push (manual). **Next:** S0.6 invite Member 2.
+- **Pending:** commit and push (manual). **Next:** S0.6 invite Adhishree.
+
+### 15 December 2026 — Names instead of member numbers
+- Rochan and Adhishree replace the member labels in all documents and code comments; the setup guide is now `ADHISHREE_SETUP.md`; branch prefixes are `rochan/` and `adhishree/`; deviation IDs are `DEV-R-nn` and `DEV-A-nn`.
+- S0.4 and S0.5 committed (`5e8a4cc`).
 
 ---
 
-## Member 1
+## Rochan
 
 - [x] Stage 0: repository, `.gitignore`, `requirements.txt`, `contracts.py`, config split, move `build_vectors.py`
 - [ ] Problems 8-10 (offline model load, `flush_gpu`, `PROJ_DATA`)
@@ -109,7 +113,7 @@ _None yet._
 
 ---
 
-## Member 2
+## Adhishree
 
 - [ ] Stage 0: review and agree the interface contract
 - [ ] Trace mine outlines and water reaches
