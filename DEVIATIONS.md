@@ -24,6 +24,7 @@ Everything that differs from the original plan (`SPDD_v1_original_backup.md`): c
 | DEV-R-04 | 2026-12-15 | Prithvi with HLS base statistics | Checkpoint's Sen1Floods11 statistics, `backbone_pretrained=False` | Wrong inputs; offline load failed | Planned |
 | DEV-R-05 | 2026-12-15 | `TSS_proxy` output | Removed | Nearly constant | Planned |
 | DEV-R-06 | 2026-12-15 | Satlas and Clay semantic masks in Module 1 | Indices plus WorldCover; Satlas optional; Clay dropped | No classification head; Clay not staged | Planned |
+| DEV-R-07 | 2026-12-15 | `flush_gpu(model)` in shared `env_guards.py` | `flush_gpu()` with no argument; callers `del` their own reference first. `env_guards` also sets `PROJ_DATA`/`PROJ_LIB` | Old form freed nothing; a PostGIS path broke CRS calls | Done |
 
 ## Adhishree
 

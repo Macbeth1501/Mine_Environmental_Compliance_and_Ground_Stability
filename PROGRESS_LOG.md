@@ -9,7 +9,7 @@ Chandrapur Mine Environmental Compliance and Ground Stability.
 | Stage (SPDD 0.6) | Rochan | Adhishree |
 | :--- | :--- | :--- |
 | 0. Setup | In progress (S0.5 done, S0.6 pending) | Not started |
-| 1. Foundations | Not started | Not started |
+| 1. Foundations | In progress (F1 done) | Not started |
 | 2. Go/No-Go | Not started | Not started |
 | 3. Core | Not started | Not started |
 | 4. Integration | Not started | Not started |
@@ -109,7 +109,12 @@ Update only your own column.
 - [ ] Calibration and hardware profiling
 
 ### Entries
-_None yet._
+### 15 December 2026 — F1 GPU memory release and PROJ path (SPDD 0.2, problems 9 and 10)
+- `config/env_guards.py`: `flush_gpu()` no longer takes a model; PROJ path forced to the conda environment's copy.
+- `scripts/stage_models.py`: deletes its model before calling `flush_gpu()` (syntax checked; script not re-run).
+- Verified: CRS calls succeed with the PostGIS `PROJ_LIB` set (they fail without the guard); GPU memory 1.29 GB loaded, 0.01 GB after cleanup.
+- Shared file changed (DEV-R-07): Adhishree should pull.
+- **Pending:** commit and push (manual). **Next:** F2 offline model loading (problem 8).
 
 ---
 
