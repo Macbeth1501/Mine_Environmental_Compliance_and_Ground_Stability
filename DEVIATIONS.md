@@ -17,6 +17,7 @@ Everything that differs from the original plan (`SPDD_v1_original_backup.md`): c
 | DEV-S-07 | 2026-12-15 | Satlas used for land-cover and mine-feature context | Satlas removed from MVP claims (Phase 2); Prithvi water shown as a separate `ai_*.tif` layer next to the spectral mask, never merged; scoring works without AI | Satlas gives feature maps only; Adhishree's hybrid suggestion (SPDD 0.9) | Done (SPDD) |
 | DEV-S-08 | 2026-12-15 | Bank-ochre rule `-0.35 < MNDWI <= 0.15`, `NDVI < 0.25`, `B11/B8A > 1.4` as written | Rule needs a 30 m water/outfall gate, `B4/B2`, and calibration; shown as an unvalidated indicator beside the water result; no AMD override | Test on 5 sites: 0-0.4% of flagged pixels near water (`docs/progress/05_bank_ochre_test.png`) | Done (SPDD); raster not built |
 | DEV-S-09 | 2026-12-15 | Dashboard Tabs 1 (map) and 2 (scorecard) separate | One combined tab, map on top, scorecard below, linked by `mine_id` | Adhishree's suggestion; UI only | Done (SPDD) |
+| DEV-S-10 | 2026-12-15 | Two-person split (Adhishree owns dashboard, PDF, Monte Carlo; Rochan owns WorldCover/DEM, profiling) | Three-person split with Bhavna (SPDD 0.3, 0.4, 0.10); `contracts.py` gains `slope_deg` and the proposed results columns | Bhavna joined; work taken from both sides | Done (docs and contract); Adhishree to confirm result columns |
 
 ## Rochan
 
@@ -41,3 +42,8 @@ Everything that differs from the original plan (`SPDD_v1_original_backup.md`): c
 | DEV-A-05 | 2026-12-15 | Trace mine polygons from scratch (DEV-A-01) | Start from OpenStreetMap polygons, checked on imagery (`docs/outline_verification.md`), and correct or trace only where missing | Polygons found for all five areas; placeholders are 2+ km off for four mines | Done 15 Dec (rebuilt by Rochan on `rochan/fix-mine-outlines`; Adhishree to review) |
 | DEV-A-06 | 2026-12-15 | Overpass servers in `build_vectors.py` | Use `overpass.openstreetmap.fr` and `maps.mail.ru`; the old servers fail | Tested 15 Dec 2026 | Done 15 Dec (rebuilt by Rochan on `rochan/fix-mine-outlines`; Adhishree to review) |
 | DEV-A-07 | 2026-12-15 | Mine locations from Global Energy Monitor points and clearance bounds | Corrected locations for Durgapur, Bhatadi (pit) and Ghugus; Padmapur and Lalpeth unconfirmed | See `docs/outline_verification.md` | Done 15 Dec (rebuilt by Rochan on `rochan/fix-mine-outlines`; Adhishree to review) |
+
+## Bhavna
+
+| ID | Date | Original plan | What changed | Reason | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |

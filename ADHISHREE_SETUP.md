@@ -4,7 +4,9 @@ Project: Chandrapur Mine Environmental Compliance and Ground Stability.
 
 ## What you own
 
-You turn polygons and rasters into per-mine results and the product: map layers, zonal statistics, compliance score, dashboard, PDF and GeoJSON export. You do **not** need a GPU, PyTorch or the model files.
+You turn polygons and rasters into per-mine results: mine outlines, water reaches, TATR boundary, zonal statistics, upstream/downstream deltas, bank-ochre statistic and the compliance score. You do **not** need a GPU, PyTorch or the model files.
+
+> **Update (SPDD 0.10):** Bhavna has joined and now owns the dashboard, PDF and GeoJSON export, the Monte Carlo interval and the MPCB notice check. Your new first task is the **results file** she reads: confirm or change `contracts.RESULT_COLUMNS` and write a mock `compliance_scores` file so she can start. The mine outlines are already fixed on `main` (OSM polygons); Part A2's outline tracing is replaced by checking them. The schedule is in `PLAN.md`.
 
 Read SPDD **Part 0** first (`SPDD_Solution_and_Implementation_Plan.md`), mainly 0.3 (work split), 0.4 (which files are yours) and 0.5 (file formats you exchange with Rochan).
 
@@ -102,5 +104,6 @@ Then open a pull request into `main`.
 2. Read the interface contract and raise any problem with it.
 3. Rewrite `src/vectors/build_vectors.py` to use your traced files.
 4. Write `scripts/make_mock_outputs.py` (fake rasters in the SPDD 0.5 format).
-5. Zonal statistics, score and Monte Carlo.
-6. Dashboard, GeoJSON and PDF.
+5. Zonal statistics, deltas, bank-ochre statistic and score.
+6. Results files (`compliance_scores.geojson` and `.csv`) and `scripts/run_compliance.py`.
+(Monte Carlo, dashboard, GeoJSON and PDF now belong to Bhavna.)

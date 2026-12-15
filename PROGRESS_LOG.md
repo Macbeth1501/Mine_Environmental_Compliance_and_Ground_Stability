@@ -113,6 +113,14 @@ Update only your own column.
 
 ---
 
+### 15 December 2026 — Third team member (Bhavna) and new plan [Rochan]
+- Bhavna joined. Work was taken from both Rochan and Adhishree: Bhavna owns WorldCover/DEM/slope, the dashboard, PDF and GeoJSON export, Monte Carlo, hardware profiling, the offline test, source verification (MPCB notice) and the pitch materials.
+- SPDD: Sections 0.3 to 0.8 rewritten, new 0.10 (handoffs H1-H6), owner labels updated in 4.3, 5.4, Phases 2, 6 and 7 and the master matrix.
+- `src/common/contracts.py`: added `slope_deg` and the proposed results file (`RESULT_COLUMNS`, `check_results`). **Adhishree must confirm or change the columns** (shared file, DEV-S-10).
+- New `BHAVNA_SETUP.md`; `ADHISHREE_SETUP.md` updated; `PLAN.md` rewritten as a three-person schedule to 16 Dec night.
+- Verified: contracts import and `check_results` run. Nothing else was run.
+- **Pending:** commit (manual); tell Adhishree and add Bhavna on GitHub.
+
 ## Rochan
 
 - [x] Stage 0: repository, `.gitignore`, `requirements.txt`, `contracts.py`, config split, move `build_vectors.py`
@@ -166,3 +174,15 @@ _None yet._
 - Deviations: DEV-A-05 to DEV-A-07 done.
 - **Pending:** commit and push (manual); tell Adhishree.
 
+## Bhavna
+
+### Checklist
+- [ ] Setup and smoke test
+- [ ] WorldCover, DEM and slope on the common grid
+- [ ] Dashboard on the mock results
+- [ ] Monte Carlo, PDF and GeoJSON export
+- [ ] Hardware profiling, offline test, MPCB notice check
+- [ ] Slides, demo video, README
+
+### Entries
+(Bhavna adds entries here.)
