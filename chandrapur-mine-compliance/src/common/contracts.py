@@ -1,5 +1,5 @@
-"""Interface contract between Rochan (module rasters), Adhishree (vectors, scores) and Bhavna
-(ancillary rasters, dashboard, reports).
+"""Interface contract between Rochan (rasters), Adhishree (vectors, scores, map) and Bhavna
+(scorecard, reports).
 
 The three people exchange files only. Every shared name, path, grid value and nodata
 value is defined here (SPDD section 0.5). This file is shared: change it only when
@@ -39,7 +39,7 @@ INPUT_RASTERS = {
     "s2_baseline_10b": (RAW_DIR, "float32", len(S2_BANDS)),
     "worldcover_2021": (RAW_DIR, "uint8", 1),
     "glo30_dem": (RAW_DIR, "float32", 1),
-    "slope_deg": (RAW_DIR, "float32", 1),  # produced by Bhavna from glo30_dem
+    "slope_deg": (RAW_DIR, "float32", 1),  # produced by Rochan from glo30_dem
 }
 
 # Produced by Rochan, read by Adhishree. The baseline epoch adds a "_baseline" suffix.
@@ -79,7 +79,7 @@ RESULT_CSV = RESULT_DIR / "compliance_scores.csv"
 RESULT_COLUMNS = (
     "mine_id", "name", "status",
     "s1_score", "s2_score", "crs_total", "risk_category",   # risk_category: Low / Watch / Critical
-    "crs_ci_low", "crs_ci_high", "confidence_tier",          # filled by Bhavna's Monte Carlo; empty until then
+    "crs_ci_low", "crs_ci_high", "confidence_tier",          # filled by Adhishree's Monte Carlo; empty until then
     "green_belt_pct", "dust_500m_ha", "fcd_500m_p90",
     "delta_fi_rb", "delta_alpha_deg", "water_status",        # water_status: ok / insufficient data
     "up_water_px", "down_water_px", "bank_ochre_frac",

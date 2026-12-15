@@ -6,7 +6,7 @@ Project: Chandrapur Mine Environmental Compliance and Ground Stability.
 
 You turn polygons and rasters into per-mine results: mine outlines, water reaches, TATR boundary, zonal statistics, upstream/downstream deltas, bank-ochre statistic and the compliance score. You do **not** need a GPU, PyTorch or the model files.
 
-> **Update (SPDD 0.10):** Bhavna has joined and now owns the dashboard, PDF and GeoJSON export, the Monte Carlo interval and the MPCB notice check. Your new first task is the **results file** she reads: confirm or change `contracts.RESULT_COLUMNS` and write a mock `compliance_scores` file so she can start. The mine outlines are already fixed on `main` (OSM polygons); Part A2's outline tracing is replaced by checking them. The schedule is in `PLAN.md`.
+> **Update (SPDD 0.10):** Bhavna has joined. She owns the scorecard section of the dashboard, the PDF and GeoJSON export, the MPCB notice check and the demo materials. You own the dashboard page and map (`app/streamlit_app.py`, `app/map_view.py`) and the Monte Carlo interval, in addition to the polygons, statistics and score. Your first task is the **results file** she reads: confirm or change `contracts.RESULT_COLUMNS` and write a mock `compliance_scores` file so she can start. The mine outlines are already fixed on `main` (OSM polygons); Part A2's outline tracing is replaced by checking them. The schedule is in `PLAN.md`.
 
 Read SPDD **Part 0** first (`SPDD_Solution_and_Implementation_Plan.md`), mainly 0.3 (work split), 0.4 (which files are yours) and 0.5 (file formats you exchange with Rochan).
 
@@ -106,4 +106,4 @@ Then open a pull request into **`dev`** (not `main`). Rochan checks `dev` and me
 4. Write `scripts/make_mock_outputs.py` (fake rasters in the SPDD 0.5 format).
 5. Zonal statistics, deltas, bank-ochre statistic and score.
 6. Results files (`compliance_scores.geojson` and `.csv`) and `scripts/run_compliance.py`.
-(Monte Carlo, dashboard, GeoJSON and PDF now belong to Bhavna.)
+7. Monte Carlo interval, then the map page and layers (`app/map_view.py`). The scorecard, PDF and GeoJSON belong to Bhavna.
