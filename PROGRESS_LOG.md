@@ -8,7 +8,7 @@ Chandrapur Mine Environmental Compliance and Ground Stability.
 
 | Stage (SPDD 0.6) | Member 1 | Member 2 |
 | :--- | :--- | :--- |
-| 0. Setup | In progress (S0.1) | Not started |
+| 0. Setup | In progress (S0.3 done) | Not started |
 | 1. Foundations | Not started | Not started |
 | 2. Go/No-Go | Not started | Not started |
 | 3. Core | Not started | Not started |
@@ -62,6 +62,24 @@ Update only your own column.
 ### 15 December 2026 — Commit authorship rule
 - Added rule 5 to SPDD 0.7: one author per commit, no co-author or attribution lines.
 - No deviations. `git init` and first commit still pending.
+
+### 15 December 2026 — First push [S0.1 done, Member 1]
+- Commit `3da5823` pushed to `main`: 29 files, single author, no model files.
+- No deviations.
+- **Next:** S0.2 `requirements.txt`.
+
+### 15 December 2026 — S0.2 Requirement files [Member 1]
+- Added `requirements.txt` and `requirements-ml.txt` with versions from the `mine_comp` environment; conda packages listed as an install command.
+- Dry run: every pip requirement already satisfied; `pip check` reports no broken requirements. A fresh install on a second machine is not yet tested.
+- Updated `MEMBER2_SETUP.md` section B2. Deviation: DEV-S-05.
+- **Pending:** commit and push (manual). **Next:** S0.3 `contracts.py`.
+
+### 15 December 2026 — S0.3 Interface contract [Member 1; Member 2 to review]
+- Added `src/common/__init__.py` and `src/common/contracts.py` (grid, raster specs, vector layers, mine IDs, `raster_path`, `raster_profile`, `check_raster`).
+- Verified: grid bounds and size match the AOI; layers, columns, mine IDs and reach types match the current GeoPackage and config.
+- `check_raster` accepts correct test files and rejects wrong dtype, shifted grid and wrong nodata. It does not check pixel values.
+- No deviations.
+- **Pending:** Member 2 review; commit and push of S0.2 and S0.3 (manual). **Next:** S0.4 config split.
 
 ---
 

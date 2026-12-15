@@ -63,7 +63,7 @@ Git repository root is the folder holding this document. Paths below are inside 
 | :--- | :--- |
 | **Member 1** | `src/ingest/`, `src/engine/`, `src/modules/`, `config/thresholds.yaml`, `scripts/smoke_test.py`, `scripts/stage_models.py`, `scripts/run_rasters.py`, `scripts/profile_hardware.py`, `tests/member1/` |
 | **Member 2** | `src/vectors/` (receives `build_vectors.py`), `src/fusion/`, `src/reporting/`, `app/`, `config/aoi_mines.yaml`, `config/scoring.yaml`, `data/vectors/`, `scripts/clip_hydrorivers.py`, `scripts/check_vectors.py`, `scripts/check_overpass.py`, `scripts/make_mock_outputs.py`, `scripts/run_compliance.py`, `tests/member2/` |
-| **Shared, frozen after Phase 0** | `src/common/contracts.py`, `config/env_guards.py`, `requirements.txt`, `.gitignore`, `scripts/run_mvp_pipeline.py` (only calls `run_rasters` then `run_compliance`) |
+| **Shared, frozen after Phase 0** | `src/common/contracts.py`, `config/env_guards.py`, `requirements.txt`, `requirements-ml.txt`, `.gitignore`, `scripts/run_mvp_pipeline.py` (only calls `run_rasters` then `run_compliance`) |
 
 Rules:
 1. Edit only files you own. To change a shared or partner-owned file, ask the owner and record it in `DEVIATIONS.md`.
@@ -72,6 +72,8 @@ Rules:
 4. Do not commit `data/models/`, `data/raw_stac/` or `data/outputs/`. Exchange real rasters through a shared drive. Only Member 2 commits `chandrapur_zones.gpkg`.
 
 ## 0.5 Interface Contract
+
+**Implemented in `src/common/contracts.py`; both members import names, paths, grid and nodata values from it instead of typing them again.**
 
 **Common grid:** `EPSG:32644`, 10 m, bounds `(295440, 2164680, 332740, 2223760)`, 3730 x 5908 pixels. Float rasters are `float32` with nodata `-9999`; class rasters are `uint8` with nodata `255`.
 
@@ -119,7 +121,7 @@ Composites (`s2_live_10b.tif`, `s2_baseline_10b.tif`, reflectance 0-1, band orde
 | Step | What | Owner |
 | :--- | :--- | :--- |
 | S0.1 | Make the folder safe to commit: root `.gitignore`, remove personal contact details from code, initialise git | Member 1 |
-| S0.2 | `requirements.txt` | Member 1 |
+| S0.2 | `requirements.txt` (common) and `requirements-ml.txt` (imagery and models) | Member 1 |
 | S0.3 | Interface contract file `src/common/contracts.py` | Member 1; Member 2 reviews |
 | S0.4 | Split config into `aoi_mines.yaml`, `thresholds.yaml`, `scoring.yaml` | Member 1; Member 2 reviews |
 | S0.5 | Move `build_vectors.py` to `src/vectors/` | Member 1 |

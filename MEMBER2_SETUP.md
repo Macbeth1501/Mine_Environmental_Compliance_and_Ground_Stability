@@ -53,14 +53,14 @@ cd Mine_Environmental_Compliance_and_Ground_Stability\chandrapur-mine-compliance
 ```
 
 ### B2. Create the environment
+Run from `chandrapur-mine-compliance`:
 ```powershell
 conda create -n mine_comp python=3.11 -y
 conda activate mine_comp
-conda install -c conda-forge gdal=3.12.3 rasterio=1.4.4 rioxarray=0.19.0 geopandas=1.2.1 shapely=2.2.0 pyogrio=0.12.1 localtileserver=0.11.0 -y
-pip install streamlit==1.68.0 streamlit-folium==0.28.1 folium plotly fpdf2==2.9.0 pyyaml requests matplotlib
+conda install -c conda-forge gdal=3.12.3 rasterio=1.4.4 rioxarray=0.19.0 geopandas=1.2.1 shapely=2.2.0 pyogrio=0.12.1 pyproj=3.7.2 numpy=2.4.6 pandas=3.1.2 scipy=1.17.1 localtileserver=0.11.0 folium=1.0.0 matplotlib=3.10.9 pillow=13.0.0 requests=2.34.2 -y
+pip install -r requirements.txt
 ```
-
-If `requirements.txt` in the repository differs from this, follow the repository and tell Member 1.
+You do not need `requirements-ml.txt`. If you need another package, ask Member 1 to add it.
 
 ### B3. Fix the PROJ path (only if B4 fails with a PROJ or CRS error)
 Another program (for example PostgreSQL/PostGIS) may have set a wrong PROJ path.

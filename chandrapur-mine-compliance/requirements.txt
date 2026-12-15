@@ -1,0 +1,15 @@
+# Common packages (both members). Windows 11, Python 3.11.
+#
+# Step 1: create the environment with the conda packages (pip cannot build these reliably on Windows):
+#   conda create -n mine_comp python=3.11 -y
+#   conda activate mine_comp
+#   conda install -c conda-forge gdal=3.12.3 rasterio=1.4.4 rioxarray=0.19.0 geopandas=1.2.1 shapely=2.2.0 pyogrio=0.12.1 pyproj=3.7.2 numpy=2.4.6 pandas=3.1.2 scipy=1.17.1 localtileserver=0.11.0 folium=1.0.0 matplotlib=3.10.9 pillow=13.0.0 requests=2.34.2 -y
+#
+# Step 2: install the pip packages:
+#   pip install -r requirements.txt
+
+streamlit==1.68.0
+streamlit-folium==0.28.1
+plotly==7.2.0
+fpdf2==2.9.0
+PyYAML==6.0.5
