@@ -9,7 +9,7 @@ Chandrapur Mine Environmental Compliance and Ground Stability.
 | Stage (SPDD 0.6) | Rochan | Adhishree |
 | :--- | :--- | :--- |
 | 0. Setup | In progress (S0.5 done, S0.6 pending) | Not started |
-| 1. Foundations | In progress (F1 done) | Not started |
+| 1. Foundations | In progress (F1, F2 done) | Not started |
 | 2. Go/No-Go | Not started | Not started |
 | 3. Core | Not started | Not started |
 | 4. Integration | Not started | Not started |
@@ -100,7 +100,7 @@ Update only your own column.
 ## Rochan
 
 - [x] Stage 0: repository, `.gitignore`, `requirements.txt`, `contracts.py`, config split, move `build_vectors.py`
-- [ ] Problems 8-10 (offline model load, `flush_gpu`, `PROJ_DATA`)
+- [x] Problems 8-10 (offline model load, `flush_gpu`, `PROJ_DATA`)
 - [ ] Ingestion and median composites
 - [ ] AMD go/no-go test
 - [ ] Tile engine
@@ -114,7 +114,16 @@ Update only your own column.
 - `scripts/stage_models.py`: deletes its model before calling `flush_gpu()` (syntax checked; script not re-run).
 - Verified: CRS calls succeed with the PostGIS `PROJ_LIB` set (they fail without the guard); GPU memory 1.29 GB loaded, 0.01 GB after cleanup.
 - Shared file changed (DEV-R-07): Adhishree should pull.
-- **Pending:** commit and push (manual). **Next:** F2 offline model loading (problem 8).
+- Committed and pushed (`7abe5d9`).
+
+### 15 December 2026 — F2 Offline Prithvi loader (SPDD 0.2, problems 7 and 8)
+- Added `src/engine/prithvi.py`: `load_prithvi`, `prepare_input`, `water_probability`.
+- Verified with Hugging Face offline: strict weight load; inputs match terratorch normalisation (max difference 0.001); 2.02 GB peak at 256 px, batch 2.
+- Sample image: water 47.0% against 45.4% from MNDWI, overlap (IoU) 0.93. This is agreement with an index, not accuracy against labels.
+- The originally listed statistics gave IoU 0.92 on the same image, so their effect there was small.
+- Open risk: the model was fine-tuned on top-of-atmosphere (L1C) images, we feed surface reflectance (L2A). Check on Chandrapur pixels at the AMD go/no-go test.
+- Deviation DEV-R-04 done.
+- **Pending:** commit, push, pull request (manual). **Next:** ingestion of Sentinel-2 composites.
 
 ---
 
