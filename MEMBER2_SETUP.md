@@ -44,7 +44,7 @@ Keep these files. They go into `chandrapur-mine-compliance/data/vectors/external
 
 ## Part B — After Member 1 shares the repository
 
-Member 1 creates the repository and the shared files (SPDD Stage 0) first. Wait for the link before writing code.
+The repository and shared files (SPDD Stage 0) are ready. Accept the collaborator invite first.
 
 ### B1. Clone
 ```powershell
@@ -77,7 +77,7 @@ python -c "import config.env_guards; import geopandas as gpd, pyogrio; p='data/v
 ```
 Expected: nine layers, including `zone_a_mines` with 5 rows.
 
-Do **not** run `build_vectors.py` yet. It overwrites the GeoPackage and still builds placeholder shapes; rewriting it is your first coding task.
+Do **not** run `src/vectors/build_vectors.py` yet. It overwrites the GeoPackage and still builds placeholder shapes; rewriting it is your first coding task (later run it as `python -m src.vectors.build_vectors`).
 
 ## Part C — Daily workflow
 
@@ -100,7 +100,7 @@ Then open a pull request into `main`.
 ## Your task order
 1. Part A.
 2. Read the interface contract and raise any problem with it.
-3. Rewrite the vector build to use your traced files (moved to `src/vectors/`).
+3. Rewrite `src/vectors/build_vectors.py` to use your traced files.
 4. Write `scripts/make_mock_outputs.py` (fake rasters in the SPDD 0.5 format).
 5. Zonal statistics, score and Monte Carlo.
 6. Dashboard, GeoJSON and PDF.

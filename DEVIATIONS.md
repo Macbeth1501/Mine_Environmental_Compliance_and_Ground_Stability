@@ -9,8 +9,8 @@ Everything that differs from the original plan (`SPDD_v1_original_backup.md`): c
 | ID | Date | Original plan | New approach | Reason | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | DEV-S-01 | 2026-12-15 | One builder, hour-by-hour plan | Two members with file ownership and a file-based interface contract | Group project; avoid merge conflicts | Done (documented) |
-| DEV-S-02 | 2026-12-15 | Thresholds, mines and weights in `aoi_mines.yaml` | Split into `aoi_mines.yaml`, `thresholds.yaml`, `scoring.yaml` | One owner per file | Planned |
-| DEV-S-03 | 2026-12-15 | `build_vectors.py` in `src/ingest/` | Move to `src/vectors/` | Ingestion and vectors have different owners | Planned |
+| DEV-S-02 | 2026-12-15 | Thresholds, mines and weights in `aoi_mines.yaml` | Split into `aoi_mines.yaml`, `thresholds.yaml`, `scoring.yaml` | One owner per file | Done |
+| DEV-S-03 | 2026-12-15 | `build_vectors.py` in `src/ingest/` | Move to `src/vectors/` | Ingestion and vectors have different owners | Done |
 | DEV-S-04 | 2026-12-15 | Stages run on an hour-by-hour schedule | One step at a time, explained and approved before implementation; git commands run manually | Team working rule (SPDD 0.7) | Done |
 | DEV-S-05 | 2026-12-15 | One `requirements.txt` | `requirements.txt` (common) plus `requirements-ml.txt` (includes the common file) | Member 2 can install without PyTorch and model libraries | Done |
 

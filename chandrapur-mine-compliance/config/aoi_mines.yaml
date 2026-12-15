@@ -1,13 +1,9 @@
+# Area of interest and mine registry. Owner: Member 2.
+
 aoi:
   bbox: [79.05, 19.57, 79.40, 20.10]
   crs: "EPSG:32644"
   roi_buffer_m: 5000
-
-epochs:
-  live: "2026-11-01/2026-12-14"
-  baseline: "2024-11-01/2024-12-15"
-  max_cloud_cover: 15
-  min_clear_pixel_ratio: 0.75
 
 mines:
   durgapur_oc:
@@ -50,25 +46,3 @@ mines:
     lease_ha: 1020.00
     status: "active"
     river: "Wardha"
-
-thresholds:
-  green_belt_norm_pct: 33.0
-  coal_albedo_max: 0.08
-  amd_fi_rb_min: 2.8
-  amd_ndti_min: 0.18
-  amd_hue_max_deg: 65.0
-  delta_fi_rb_warn: 1.0
-  delta_fi_rb_crit: 1.5
-  delta_alpha_warn_deg: -20.0
-  slope_warn_deg: 28.0
-  slope_crit_deg: 33.7
-
-crs_weights:
-  full:
-    m1: 0.30
-    m2: 0.30
-    m3: 0.20
-    m4: 0.20
-  mvp:
-    m1: 0.50
-    m2: 0.50

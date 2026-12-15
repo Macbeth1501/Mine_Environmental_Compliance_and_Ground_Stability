@@ -1,0 +1,14 @@
+# Imagery dates and pixel-level limits. Owner: Member 1.
+
+epochs:
+  live: "2026-11-01/2026-12-14"
+  baseline: "2024-11-01/2024-12-15"
+  max_cloud_cover: 15
+  min_clear_pixel_ratio: 0.75
+
+# PROVISIONAL: derived from simulated spectra, not yet calibrated on Chandrapur pixels
+pixel_thresholds:
+  coal_albedo_max: 0.08
+  amd_fi_rb_min: 2.8
+  amd_ndti_min: 0.18
+  amd_hue_max_deg: 65.0

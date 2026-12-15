@@ -1,0 +1,25 @@
+# Per-mine scoring limits and weights. Owner: Member 2.
+
+green_belt_norm_pct: 33.0
+
+# Downstream minus upstream. PROVISIONAL: not yet calibrated on Chandrapur pixels
+water_change:
+  delta_fi_rb_warn: 1.0
+  delta_fi_rb_crit: 1.5
+  delta_alpha_warn_deg: -20.0
+  delta_ndti_crit: 0.15
+  critical_hue_max_deg: 65.0
+
+slope:
+  warn_deg: 28.0
+  crit_deg: 33.7
+
+crs_weights:
+  full:
+    m1: 0.30
+    m2: 0.30
+    m3: 0.20
+    m4: 0.20
+  mvp:
+    m1: 0.50
+    m2: 0.50
