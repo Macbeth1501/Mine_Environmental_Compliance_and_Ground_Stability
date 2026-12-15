@@ -11,12 +11,11 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 HEADERS = {
-    "User-Agent": "chandrapur-mine-compliance/0.1 (hackathon prototype)"
+    "User-Agent": "chandrapur-mine-compliance-check/0.1"
 }
 OVERPASS_URLS = [
-    "https://overpass.kumi.systems/api/interpreter",
-    "https://overpass.private.coffee/api/interpreter",
-    "https://overpass-api.de/api/interpreter",
+    "https://overpass.openstreetmap.fr/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 ]
 
 SURROGATE_TAG = "Open Surrogate - Swap with Official Cadastral KML for Statutory Enforcement"
@@ -123,9 +122,39 @@ def load_external_mining(ext_dir: Path, aoi_utm: Polygon, target_crs: str) -> gp
     )
 
 
-def build_mine_zones(cfg: dict, osm_q_utm: gpd.GeoDataFrame, ext_m_utm: gpd.GeoDataFrame, target_crs: str) -> gpd.GeoDataFrame:
+def load_outlines(ext_dir: Path, target_crs: str) -> dict:
+    """Outlines from scripts/fetch_osm_mine_polygons.py, keyed by mine_id. Empty if the file is missing."""
+    path = ext_dir / "mine_outlines_osm.gpkg"
+    if not path.exists():
+        print("[outlines] mine_outlines_osm.gpkg not found: falling back to circles/boxes")
+        return {}
+    gdf = gpd.read_file(path).to_crs(target_crs)
+    return {r.mine_id: r for r in gdf.itertuples()}
+
+
+def build_mine_zones(cfg: dict, osm_q_utm: gpd.GeoDataFrame, ext_m_utm: gpd.GeoDataFrame, target_crs: str,
+                     outlines: dict | None = None) -> gpd.GeoDataFrame:
     rows = []
+    outlines = outlines or {}
     for mine_id, info in cfg["mines"].items():
+        if mine_id in outlines:
+            o = outlines[mine_id]
+            # A verified outline replaces the placeholder; no quarry/external polygons are merged into it.
+            rows.append({
+                "mine_id": mine_id,
+                "name": info["name"],
+                "status": info["status"],
+                "lease_ha": float(info["lease_ha"]),
+                "mapped_ha": round(o.geometry.area / 10000.0, 2),
+                "osm_merged": 0,
+                "ext_merged": 0,
+                "river": info["river"],
+                "source_tag": SURROGATE_TAG,
+                "outline_source": o.outline_source,
+                "outline_confidence": o.outline_confidence,
+                "geometry": o.geometry,
+            })
+            continue
         if "bounds_wgs84" in info:
             b = info["bounds_wgs84"]
             base_poly = gpd.GeoSeries([box(b[0], b[1], b[2], b[3])], crs="EPSG:4326").to_crs(target_crs).iloc[0]
@@ -161,6 +190,8 @@ def build_mine_zones(cfg: dict, osm_q_utm: gpd.GeoDataFrame, ext_m_utm: gpd.GeoD
             "ext_merged": n_ext,
             "river": info["river"],
             "source_tag": SURROGATE_TAG,
+            "outline_source": "placeholder circle/box (unverified)",
+            "outline_confidence": "none",
             "geometry": merged,
         })
     return gpd.GeoDataFrame(rows, crs=target_crs)
@@ -230,7 +261,7 @@ def main():
     osm_q_utm = osm_q_wgs.to_crs(target_crs) if not osm_q_wgs.empty else gpd.GeoDataFrame(columns=["geometry"], crs=target_crs)
     ext_m_utm = load_external_mining(ext_dir, aoi_utm, target_crs)
 
-    zone_a = build_mine_zones(cfg, osm_q_utm, ext_m_utm, target_crs)
+    zone_a = build_mine_zones(cfg, osm_q_utm, ext_m_utm, target_crs, load_outlines(ext_dir, target_crs))
 
     zone_b_500 = zone_a.copy()
     zone_b_500["geometry"] = [g.buffer(500.0).difference(g) for g in zone_a.geometry]

@@ -156,3 +156,13 @@ Update only your own column.
 
 ### Entries
 _None yet._
+
+### 15 December 2026 — Mine outlines fixed [Rochan, on Adhishree's files]
+- `scripts/fetch_osm_mine_polygons.py` fetched five OSM outlines (`overpass.openstreetmap.fr`; the working User-Agent is `chandrapur-mine-compliance-check/0.1`).
+- `src/vectors/build_vectors.py`: uses the outlines instead of circles/boxes (no quarry merge on them), working Overpass servers, new columns `outline_source` and `outline_confidence` in `zone_a_mines`.
+- `config/aoi_mines.yaml`: corrected coordinates and `outline:` blocks.
+- Rebuilt `chandrapur_zones.gpkg` (not committed; Adhishree commits it). Checked: no overlaps between mines, all nine layers and contract columns present, ash bund overlaps no mine. Mapped area: Durgapur 1156 ha, Bhatadi 993 (OSM pit plus clearance box), Lalpeth 340, Padmapur 101, Ghugus 350.
+- Still open (Adhishree): river reaches (not re-measured; they are still 30 m buffers of river lines), official TATR KML (placeholder still covers 92% of Padmapur, 6% of Durgapur), Padmapur and Lalpeth identity, Bhatadi lease shape. Progress pictures 02 and 04 not regenerated.
+- Deviations: DEV-A-05 to DEV-A-07 done.
+- **Pending:** commit and push (manual); tell Adhishree.
+
