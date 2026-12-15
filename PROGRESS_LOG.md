@@ -95,6 +95,15 @@ Update only your own column.
 - Rochan and Adhishree replace the member labels in all documents and code comments; the setup guide is now `ADHISHREE_SETUP.md`; branch prefixes are `rochan/` and `adhishree/`; deviation IDs are `DEV-R-nn` and `DEV-A-nn`.
 - S0.4 and S0.5 committed (`5e8a4cc`).
 
+### 15 December 2026 — Progress pictures and mine location check [Rochan]
+- `docs/progress/01-03`: study area on a real Sentinel-2 image, each mine with current layers and water-model mask, model check on its sample image.
+- `docs/progress/04_outline_verification.png` and `docs/outline_verification.md`: placeholders compared with OpenStreetMap mine polygons, Global Energy Monitor points and place names.
+- Result: Durgapur, Bhatadi (pit) and Ghugus located with high confidence, 2.2-2.5 km from the placeholders; Padmapur and Lalpeth candidates only (low to medium). Two official documents could not be read.
+- Found working OpenStreetMap servers (the ones in `build_vectors.py` fail).
+- Pull request #1 merged (F1, F2).
+- Deviations: DEV-S-06, DEV-A-05 to DEV-A-07 (for Adhishree to act on).
+- **Pending:** commit and push (manual); tell Adhishree. **Next:** I1 Sentinel-2 composites.
+
 ---
 
 ## Rochan
