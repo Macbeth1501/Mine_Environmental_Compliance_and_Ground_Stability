@@ -1,4 +1,10 @@
 # Area of interest and mine registry. Owner: Adhishree.
+#
+# Locations corrected 15 Dec 2026 (see docs/outline_verification.md).
+# `outline` points to the OpenStreetMap way that traces the pit; confidence is
+# high / medium / low. Outlines are NOT legal lease boundaries.
+# `bounds_wgs84` is a bounding box taken from clearance documents. When
+# `include_bounds` is true it is added to the pit polygon (expansion block).
 
 aoi:
   bbox: [79.05, 19.57, 79.40, 20.10]
@@ -8,41 +14,61 @@ aoi:
 mines:
   durgapur_oc:
     name: "Durgapur OC / Deep Ext."
-    lat: 20.0081
-    lon: 79.2989
-    osm_lat: 20.0170
-    osm_lon: 79.3155
+    lat: 20.0197
+    lon: 79.3164
     lease_ha: 1622.50
     status: "active"
     river: "Erai (Motghat Nalla)"
+    outline:
+      osm_way: 62114555
+      confidence: high
+      note: "OSM 'Western Coal Durgapur Coal Mine'. Earlier config point (20.0081, 79.2989) was a Global Energy Monitor approximate point"
   bhatadi_oc:
     name: "Bhatadi Expansion OC"
-    lat: 20.0786
-    lon: 79.2668
+    lat: 20.0568
+    lon: 79.2738
     bounds_wgs84: [79.2558, 20.0639, 79.2778, 20.0933]
     lease_ha: 847.37
     status: "active"
     river: "Erai"
+    outline:
+      osm_way: 981685476
+      confidence: high
+      include_bounds: true
+      note: "OSM pit plus clearance-document box (probably the expansion block). Lease shape unknown"
   hindustan_lalpeth_oc:
     name: "Hindustan Lalpeth OC"
-    lat: 19.8971
-    lon: 79.3097
+    lat: 19.9163
+    lon: 79.3067
     bounds_wgs84: [79.3011, 19.8931, 79.3250, 19.9011]
     lease_ha: 311.66
     status: "active"
     river: "Erai"
+    outline:
+      osm_way: 101962668
+      confidence: low
+      include_bounds: true
+      note: "UNCONFIRMED. Unnamed OSM coal quarry near Lalpeth plus the clearance-document box (forest block, Compartment 485). Which one is the working mine is not established"
   padmapur_oc:
     name: "Padmapur OC"
-    lat: 20.0304
-    lon: 79.3142
+    lat: 20.0431
+    lon: 79.3039
     lease_ha: 733.00
     status: "mothballed_control"
     river: "Erai"
+    outline:
+      osm_way: 985848588
+      confidence: low
+      note: "UNCONFIRMED. Unnamed OSM water-filled coal quarry, 0.7 km from Padmapur village. Global Energy Monitor's Padmapur point lies inside Durgapur's polygon"
   ghugus_oc:
     name: "Ghugus OC"
-    lat: 19.9384
-    lon: 79.1215
-    bounds_wgs84: [79.1129, 19.9300, 79.1300, 19.9467]
+    lat: 19.9382
+    lon: 79.1002
+    bounds_wgs84: [79.1129, 19.9300, 79.1300, 19.9467]  # reference only: this box is on Ghugus town
     lease_ha: 1020.00
     status: "active"
     river: "Wardha"
+    outline:
+      osm_way: 195858877
+      confidence: high
+      note: "OSM coal quarry; Global Energy Monitor 'Ghughus' point lies inside it. Earlier config location (79.12 E) was the town"
