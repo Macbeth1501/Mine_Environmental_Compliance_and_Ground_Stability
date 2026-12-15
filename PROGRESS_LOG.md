@@ -1,0 +1,96 @@
+# Progress Log
+
+Chandrapur Mine Environmental Compliance and Ground Stability.
+
+**How to use:** add an entry after each step, only in your own section (or in Shared for joint work). Newest entry goes at the bottom of its section. Plan changes go in `DEVIATIONS.md`. Early setup history is in `Logs.txt`.
+
+## Status Board
+
+| Stage (SPDD 0.6) | Member 1 | Member 2 |
+| :--- | :--- | :--- |
+| 0. Setup | In progress (S0.1) | Not started |
+| 1. Foundations | Not started | Not started |
+| 2. Go/No-Go | Not started | Not started |
+| 3. Core | Not started | Not started |
+| 4. Integration | Not started | Not started |
+
+Update only your own column.
+
+---
+
+## Shared
+
+### Before 15 December 2026 (from `Logs.txt`)
+- Conda env `mine_comp` (Python 3.11), geospatial stack, PyTorch 2.5.1+cu121 and libraries installed; PROJ path fixed.
+- Smoke test passed: CUDA FP16 and remote Sentinel-2 read.
+- `config/env_guards.py` and `config/aoi_mines.yaml` created.
+- Pillow DLL load order fixed; Satlas SwinT and Prithvi-Sen1Floods11 staged.
+- HydroRIVERS clipped; `chandrapur_zones.gpkg` built with placeholder geometry (all Overpass servers failed).
+
+### 15 December 2026 — Review of SPDD and code (read-only)
+- Verified: Sentinel-2 availability (29 live, 20 baseline scenes); Prithvi loads and uses 2.02 GB; Satlas runs.
+- Found: river reaches hold almost no water; mine polygons are placeholders that overlap; several formula errors; `flush_gpu` frees nothing.
+- Full list: SPDD Section 0.2.
+
+### 15 December 2026 — SPDD Revision 2
+- Added Part 0: status, known problems, team division, file ownership, interface contract, build order.
+- Corrected formulas and model settings in Part I and Part II.
+- Saved the previous version as `SPDD_v1_original_backup.md`.
+- Created `PROGRESS_LOG.md` and `DEVIATIONS.md`.
+- No code changed.
+
+**Next:** fix the current issues (SPDD 0.2), starting with Stage 0.
+
+### 15 December 2026 — Member 2 setup guide
+- Added `MEMBER2_SETUP.md`: tasks that can start now, environment setup after the repository exists, daily git workflow.
+- **Next:** Stage 0 (repository and shared files), then share the link with Member 2.
+
+### 15 December 2026 — Working rules and member labels
+- Added working rules (SPDD 0.7) and Stage 0 steps (SPDD 0.8).
+- Labelled every phase, step and module in the SPDD with its member.
+- **Next:** S0.1, waiting for approval.
+
+### 15 December 2026 — S0.1 Make the folder safe to commit [Member 1]
+- Added root `.gitignore`; updated `chandrapur-mine-compliance/.gitignore` (models, rasters and outputs excluded; river and vector files now included).
+- Removed the personal contact address from the User-Agent in `build_vectors.py`.
+- Dry run: 29 files, about 800 KB, no model files, no email address.
+- Repository: https://github.com/Macbeth1501/Mine_Environmental_Compliance_and_Ground_Stability (empty and public at the time of checking).
+- Added the repository URL to `MEMBER2_SETUP.md`.
+- No deviations in this step.
+- **Pending:** `git init` and first commit (run manually). **Next:** S0.2 `requirements.txt`.
+
+### 15 December 2026 — Commit authorship rule
+- Added rule 5 to SPDD 0.7: one author per commit, no co-author or attribution lines.
+- No deviations. `git init` and first commit still pending.
+
+---
+
+## Member 1
+
+- [ ] Stage 0: repository, `.gitignore`, `requirements.txt`, `contracts.py`, config split, move `build_vectors.py`
+- [ ] Problems 8-10 (offline model load, `flush_gpu`, `PROJ_DATA`)
+- [ ] Ingestion and median composites
+- [ ] AMD go/no-go test
+- [ ] Tile engine
+- [ ] Module 1
+- [ ] Module 2
+- [ ] Calibration and hardware profiling
+
+### Entries
+_None yet._
+
+---
+
+## Member 2
+
+- [ ] Stage 0: review and agree the interface contract
+- [ ] Trace mine outlines and water reaches
+- [ ] Official TATR ESZ KML; redraw ash bund
+- [ ] Mock rasters
+- [ ] Zonal statistics, score, Monte Carlo
+- [ ] Dashboard, GeoJSON, PDF
+- [ ] Verify the MPCB notice
+- [ ] Sanity check and offline test
+
+### Entries
+_None yet._

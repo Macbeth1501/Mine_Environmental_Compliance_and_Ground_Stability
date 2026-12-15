@@ -1,0 +1,9 @@
+# Large or regenerable data (share through a drive, not git)
+data/models/
+data/raw_stac/
+data/outputs/
+
+# QGIS and GDAL side files
+*.aux.xml
+*.gpkg-wal
+*.gpkg-shm

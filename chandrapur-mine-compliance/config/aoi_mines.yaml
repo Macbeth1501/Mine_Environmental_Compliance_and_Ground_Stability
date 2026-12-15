@@ -1,0 +1,74 @@
+aoi:
+  bbox: [79.05, 19.57, 79.40, 20.10]
+  crs: "EPSG:32644"
+  roi_buffer_m: 5000
+
+epochs:
+  live: "2026-11-01/2026-12-14"
+  baseline: "2024-11-01/2024-12-15"
+  max_cloud_cover: 15
+  min_clear_pixel_ratio: 0.75
+
+mines:
+  durgapur_oc:
+    name: "Durgapur OC / Deep Ext."
+    lat: 20.0081
+    lon: 79.2989
+    osm_lat: 20.0170
+    osm_lon: 79.3155
+    lease_ha: 1622.50
+    status: "active"
+    river: "Erai (Motghat Nalla)"
+  bhatadi_oc:
+    name: "Bhatadi Expansion OC"
+    lat: 20.0786
+    lon: 79.2668
+    bounds_wgs84: [79.2558, 20.0639, 79.2778, 20.0933]
+    lease_ha: 847.37
+    status: "active"
+    river: "Erai"
+  hindustan_lalpeth_oc:
+    name: "Hindustan Lalpeth OC"
+    lat: 19.8971
+    lon: 79.3097
+    bounds_wgs84: [79.3011, 19.8931, 79.3250, 19.9011]
+    lease_ha: 311.66
+    status: "active"
+    river: "Erai"
+  padmapur_oc:
+    name: "Padmapur OC"
+    lat: 20.0304
+    lon: 79.3142
+    lease_ha: 733.00
+    status: "mothballed_control"
+    river: "Erai"
+  ghugus_oc:
+    name: "Ghugus OC"
+    lat: 19.9384
+    lon: 79.1215
+    bounds_wgs84: [79.1129, 19.9300, 79.1300, 19.9467]
+    lease_ha: 1020.00
+    status: "active"
+    river: "Wardha"
+
+thresholds:
+  green_belt_norm_pct: 33.0
+  coal_albedo_max: 0.08
+  amd_fi_rb_min: 2.8
+  amd_ndti_min: 0.18
+  amd_hue_max_deg: 65.0
+  delta_fi_rb_warn: 1.0
+  delta_fi_rb_crit: 1.5
+  delta_alpha_warn_deg: -20.0
+  slope_warn_deg: 28.0
+  slope_crit_deg: 33.7
+
+crs_weights:
+  full:
+    m1: 0.30
+    m2: 0.30
+    m3: 0.20
+    m4: 0.20
+  mvp:
+    m1: 0.50
+    m2: 0.50

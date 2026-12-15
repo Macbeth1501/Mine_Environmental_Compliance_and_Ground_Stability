@@ -1,0 +1,17 @@
+# Repository-wide ignores. Project data rules are in chandrapur-mine-compliance/.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Credentials
+.env
+.netrc
+*.pem
+
+# Editor and tool files
+.vscode/
+.github/modernize/
+Thumbs.db
+.DS_Store
