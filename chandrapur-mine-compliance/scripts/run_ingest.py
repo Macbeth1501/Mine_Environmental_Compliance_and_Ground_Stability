@@ -10,4 +10,4 @@ from src.ingest.composite import run_full
 
 if __name__ == "__main__":
     epochs = tuple(sys.argv[1:]) or ("live", "baseline")
-    run_full(epochs)
+    run_full(epochs, log=lambda m: print(m, flush=True))

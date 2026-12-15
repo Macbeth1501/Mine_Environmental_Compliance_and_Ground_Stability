@@ -12,6 +12,7 @@ Run the full job with:  python -m scripts.run_ingest
 """
 import config.env_guards  # noqa: F401  (must come before rasterio/torch)
 
+import time
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -31,11 +32,13 @@ from src.common import contracts as C
 
 STAC_URL = "https://planetarycomputer.microsoft.com/api/stac/v1"
 COLLECTION = "sentinel-2-l2a"
-SCENES_AT_ONCE = 3
+SCENES_AT_ONCE = 4
 BLOCK = 1024  # pixels; one block of ~20 scenes x 10 bands x float32 is about 0.8 GB
 THRESHOLDS = C.PROJECT_ROOT / "config" / "thresholds.yaml"
 GDAL_ENV = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tif",
-            "GDAL_HTTP_MAX_RETRY": "4", "GDAL_HTTP_RETRY_DELAY": "2"}
+            "GDAL_HTTP_MAX_RETRY": "4", "GDAL_HTTP_RETRY_DELAY": "2",
+            "GDAL_HTTP_TIMEOUT": "60", "GDAL_HTTP_CONNECTTIMEOUT": "20"}  # a stalled read must fail, not hang
+READ_TIMEOUT_S = 300
 
 
 def load_settings() -> dict:
@@ -87,7 +90,7 @@ def read_scene(item, transform, width: int, height: int, bad_scl) -> np.ndarray:
     jobs = {"SCL": Resampling.nearest, **{b: Resampling.bilinear for b in C.S2_BANDS}}
     with ThreadPoolExecutor(max_workers=6) as pool:
         futures = {k: pool.submit(_read, item.assets[k].href, transform, width, height, r) for k, r in jobs.items()}
-        data = {k: f.result() for k, f in futures.items()}
+        data = {k: f.result(timeout=READ_TIMEOUT_S) for k, f in futures.items()}
     clear = ~np.isin(data["SCL"], bad_scl)
     dn = np.stack([data[b] for b in C.S2_BANDS]).astype("float32")
     clear &= (dn > 0).all(axis=0)  # DN 0 is no data
@@ -144,14 +147,22 @@ def run_full(epochs=("live", "baseline"), log=print) -> None:
                         x0 = C.GRID_BOUNDS[0] + col * C.PIXEL_SIZE_M
                         y1 = C.GRID_BOUNDS[3] - row * C.PIXEL_SIZE_M
                         bounds = (x0, y1 - h * C.PIXEL_SIZE_M, x0 + w * C.PIXEL_SIZE_M, y1)
-                        data, n_clear = composite_block(items, bounds, bad, w, h)
+                        t0 = time.time()
+                        for attempt in (1, 2):  # one retry: a stalled network read raises after its timeout
+                            try:
+                                data, n_clear = composite_block(items, bounds, bad, w, h)
+                                break
+                            except Exception as ex:  # noqa: BLE001
+                                log(f"[{epoch}] block at col {col}, row {row} failed (attempt {attempt}): {ex!r}")
+                                if attempt == 2:
+                                    raise
                         win = Window(col, row, w, h)
                         dst.write(data, window=win)
                         if extra:
                             extra["nclear"].write(n_clear, 1, window=win)
                             extra["quality"].write((n_clear >= min_obs).astype("uint8"), 1, window=win)
                         done += 1
-                        log(f"[{epoch}] block {done}/{nblocks}")
+                        log(f"[{epoch}] block {done}/{nblocks} done in {time.time() - t0:.0f}s")
         finally:
             for f in extra.values():
                 f.close()
