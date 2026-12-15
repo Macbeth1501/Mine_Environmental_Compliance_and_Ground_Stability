@@ -127,6 +127,35 @@ Composites (`s2_live_10b.tif`, `s2_baseline_10b.tif`, reflectance 0-1, band orde
 | S0.5 | Move `build_vectors.py` to `src/vectors/` | Rochan |
 | S0.6 | Create a private GitHub repository, push, invite Adhishree | Rochan |
 
+## 0.9 Revision 3: Decisions on Adhishree's Suggestions
+
+Adhishree proposed three changes. Each was checked against the code and real imagery. None changes `contracts.py`, the shared raster filenames, nodata values, file ownership or the polygon and scoring workflow. Priority order: 1, 3, 2.
+
+| # | Suggestion | Decision | Owner |
+| :--- | :--- | :--- | :--- |
+| 1 | Hybrid AI + spectral | **Accepted, Satlas claim removed** (details below) | Rochan (rasters); Adhishree (display) |
+| 2 | Bank-ochre supplement for narrow drains | **Accepted as an experimental indicator; the current rule is rejected** (details below) | Rochan (raster); Adhishree (30 m zonal stat, display) |
+| 3 | Map and scorecard in one dashboard tab | **Accepted as written** | Adhishree |
+
+**1. Hybrid AI + spectral.**
+- The spectral indices are the core. Scoring must run when no AI model has run.
+- Prithvi is used for extra water analysis in Module 2. It is checked against the spectral water mask (93% overlap on the sample image) and shown as a separate layer.
+- Satlas `SwinT_SI_MS` returns feature maps only, with no classes, so it **cannot give land-cover or mine-feature masks without training**. It is removed from the MVP claims and listed as Phase 2. Optional later: a linear probe or LightGBM on frozen Satlas features, labelled from WorldCover.
+- Model confidence and spectral values are never merged into one number. The dashboard shows "Prithvi water", "MNDWI/AWEI water" and an agreement map separately.
+- AI outputs are written as extra rasters outside the contract, named `ai_*.tif` (for example `ai_prithvi_water.tif`). Adhishree reads them if present and skips them if missing.
+- Open risk: Prithvi was trained on L1C imagery and we feed L2A. It stays supporting evidence until validated.
+
+**2. Bank-ochre supplement.**
+- Test on 28 Nov 2026 imagery at all five sites (`docs/progress/05_bank_ochre_test.png`): the Section 3.2 bank rule flags 2.8-4.8% of bare ground, but only 0.0-0.4% of the flagged pixels lie within 30 m of water. The flagged pixels are dry pit floors, benches and roofs, and their median `B11/B8A` (1.43) is close to other bare ground (1.14-1.30). The rule is **not specific to drain banks**.
+- `m2_bank_ochre.tif` is not generated yet (Module 2 is not built).
+- Before use it needs: (a) a spatial gate, only pixels within 30 m of water or of the traced outfall; (b) an iron cue (`B4/B2`) added to the SWIR ratio; (c) thresholds calibrated on real pixels at the Durgapur outfall.
+- Display: where a reach has 30 or more water pixels, the water deltas stay as they are. Adhishree adds the bank-ochre fraction inside a 30 m buffer around the traced outfall or confluence polygon. Where water is insufficient, the water result stays `insufficient data` and the ochre result is shown separately next to it.
+- It is labelled "bank-ochre indicator, unvalidated" and **does not feed the +15 AMD override** until validated.
+
+**3. One dashboard tab for map and scorecard.** The map (five mines, layers) is on top and the ranking table and per-mine scores are below. Selecting a mine on the map selects its scorecard. Both use the same `mine_id` (`contracts.MINE_IDS`, the `mine_id` column of `zone_a_mines`). This is a UI change inside `app/` only. Cache the GeoPackage load because Streamlit reruns on every click.
+
+**Time fit (48 h):** item 3 is easy; item 1 without Satlas is nearly free; item 2 needs about half a day after the outfall polygon exists.
+
 ---
 
 # PART I: SYSTEM AND PRODUCT DESIGN DOCUMENT (`SPDD_Solution.md`)
@@ -336,6 +365,7 @@ Pyrite ($\text{FeS}_2$) oxidation in Chandrapur's Barakar coal seams and spoil h
    $$\text{FI}_{R/B} = \frac{\rho_{B4}}{\rho_{B2}}, \qquad \text{FI}_{\text{bank, SWIR}} = \frac{\rho_{B11}}{\rho_{B8A}}, \qquad \text{Gossan}_{\text{bank}} = \frac{\rho_{B11}}{\rho_{B4}}$$
    Because the Lusatia Sentinel-2 AMD study found no reliable correlation between solid-surface SWIR iron ratios (`B11/B8A`, `B11/B4`) and dissolved Fe3+ over open water (liquid water absorbs SWIR strongly), Module 2 enforces a **Split-Medium Regime**:
    - **Open Water & Pit Sumps (`MNDWI > 0.15`):** AMD triage uses **VNIR Ferric Charge-Transfer (`FI_RB > 2.8`) + High `NDTI` (`> 0.18`) + Hue Angle collapse ($\alpha_{\text{corr}} < 65^\circ$)**, exploiting deep Fe3+ absorption near 488-492 nm (`B2`) versus strong ochre scattering at 665 nm (`B4`) (`FI_RB = 4.25` for simulated pH 2-3 ferric ochre vs. `1.88` for clay silt).
+   - > **Revision 3:** the bank rule below was tested on real imagery and is **not specific** (0-0.4% of flagged pixels are near water; see Section 0.9). It must be gated to within 30 m of water or the traced outfall, add `B4/B2`, and be calibrated before use. It is an unvalidated indicator and does not feed the AMD override.
    - **Exposed Nalla Banks & Tailings (`-0.35 < MNDWI <= 0.15`, `NDVI < 0.25`):** Adds `B11/B8A > 1.4` to map desiccated jarosite/goethite/schwertmannite crusts. When archive **NASA EMIT V002** granules intersect Chandrapur, Spectral Angle Mapper (SAM) quantifies continuum-removed absorption depths at **~950-972 nm** (goethite 953 nm, schwertmannite 952 nm, ferrihydrite 972 nm) and **jarosite's diagnostic 2,270 nm Fe-OH bend** against **USGS Spectral Library Version 7** (`doi:10.3133/ds1035`).
 
 #### 2. Tier A — Primary Pretrained / Zero-Training Pipeline
@@ -622,6 +652,8 @@ For multi-date compositing prior to tiled inference, open STAC COGs lazily via `
 
 ### 5.4 Interactive GIS Dashboard Design (Streamlit + Folium/Leafmap + Plotly + `fpdf2`) — [Adhishree]
 
+> **Revision 3:** Tabs 1 and 2 below are combined into one tab. The map is on top; underneath are the ranking table with Module 1 and 2 scores, risk category and bank-ochre indicator. Clicking a mine selects its scorecard through the shared `mine_id`. The other tabs are unchanged.
+
 The regulatory front-end runs locally in **Streamlit** as a four-tab command center:
 1. **Tab 1 — Basin Risk Overview & Before/After Swipe Inspector:** Uses a **plain `folium.Map`** (avoiding un-converted `leafmap.foliumap.Map` subclasses that cause stale renders in Streamlit) paired with **`folium.plugins.SideBySideLayers`** (swiping Nov 2024 vs. Dec 2026 True Color, or Dec 2026 True Color vs. M1 Dust/NDRE Stress and M2 AMD Ferric-Ochre Plumes). Local GeoTIFFs serve via **`localtileserver`** (installed via `conda-forge`) with an automatic zero-dependency fallback to georeferenced RGBA PNG `folium.raster_layers.ImageOverlay` layers (`EPSG:4326`), rendered via `st_folium(..., key="chandrapur_map", returned_objects=["last_object_clicked"])` and persisted in `st.session_state` to prevent click-triggered full reruns.
 2. **Tab 2 — Per-Mine MPCB/DMF Scorecard:** Displays KPI cards for Lease Green-Belt % (vs. 33% norm), Downwind Dust Footprint (ha), Downstream AMD Shift ($\Delta\text{FI}_{R/B}$, $\Delta\alpha$), Confidence Tier, and Monte Carlo 90% CI.
@@ -864,7 +896,7 @@ chandrapur-mine-compliance/
 
 #### Step 7.1: Build the 4-Tab Streamlit Command Center (`app/streamlit_app.py`, Hours 24-34) — [Adhishree]
 1. **Substep 7.1.1 — Tab 1 (Basin Map & Before/After Swipe):** Build plain `folium.Map` + `folium.plugins.SideBySideLayers` (`control=False` on split layers), serving GeoTIFFs via `localtileserver.get_folium_tile_layer()` with try/except fallback to pre-rendered RGBA `ImageOverlay` (`pixelated=True`). Overlay mine boundaries, official `chanda.nic.in` TATR ESZ KML, static `> 28 deg` slope preview, and outfall markers; render via `st_folium(..., key="chandrapur_map", returned_objects=["last_object_clicked"])` persisted in `st.session_state`.
-2. **Substep 7.1.2 — Tab 2 (Per-Mine Scorecard):** Display KPI cards, Plotly horizontal CRS chart with Watch (50) and Critical (80) tiers + 90% CI error bars, and mandatory Satellite Triage Disclaimer.
+2. **Substep 7.1.2 — Scorecard section (below the map in the combined map + scorecard tab, Revision 3):** Link it to the map by `mine_id`. Display KPI cards, Plotly horizontal CRS chart with Watch (50) and Critical (80) tiers + 90% CI error bars, and mandatory Satellite Triage Disclaimer.
 3. **Substep 7.1.3 — Tab 3 (Spectral Diagnostics — Plotly):** Bind map clicks and preset hotspot buttons (*Durgapur Motghat Nalla*, *Bhatadi Green Belt*, *Clean TATR Reference*, *CSTPS Ash Bund*) to plot 10-band S2 BOA reflectance (+ EMIT V002 if archived) over convolved USGS v7 curves.
 4. **Substep 7.1.4 — Tab 4 (One-Click Audit Export):** Implement `src/reporting/pdf_brief.py` using pure-Python `fpdf2` generating a multi-page MPCB / DMF / Forest Dept PDF Audit Brief (rankings, KPI tables, spectral PNGs, statutory clauses, WGS84 coordinates) paired with GeoJSON download via `st.download_button`.
 

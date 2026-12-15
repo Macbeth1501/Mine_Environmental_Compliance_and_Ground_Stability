@@ -14,6 +14,9 @@ Everything that differs from the original plan (`SPDD_v1_original_backup.md`): c
 | DEV-S-04 | 2026-12-15 | Stages run on an hour-by-hour schedule | One step at a time, explained and approved before implementation; git commands run manually | Team working rule (SPDD 0.7) | Done |
 | DEV-S-05 | 2026-12-15 | One `requirements.txt` | `requirements.txt` (common) plus `requirements-ml.txt` (includes the common file) | Adhishree can install without PyTorch and model libraries | Done |
 | DEV-S-06 | 2026-12-15 | Progress shown in text only | Progress pictures in `docs/progress/` (study area, per-mine layers and water mask, model check, outline verification) | Rochan wants visual progress | Done |
+| DEV-S-07 | 2026-12-15 | Satlas used for land-cover and mine-feature context | Satlas removed from MVP claims (Phase 2); Prithvi water shown as a separate `ai_*.tif` layer next to the spectral mask, never merged; scoring works without AI | Satlas gives feature maps only; Adhishree's hybrid suggestion (SPDD 0.9) | Done (SPDD) |
+| DEV-S-08 | 2026-12-15 | Bank-ochre rule `-0.35 < MNDWI <= 0.15`, `NDVI < 0.25`, `B11/B8A > 1.4` as written | Rule needs a 30 m water/outfall gate, `B4/B2`, and calibration; shown as an unvalidated indicator beside the water result; no AMD override | Test on 5 sites: 0-0.4% of flagged pixels near water (`docs/progress/05_bank_ochre_test.png`) | Done (SPDD); raster not built |
+| DEV-S-09 | 2026-12-15 | Dashboard Tabs 1 (map) and 2 (scorecard) separate | One combined tab, map on top, scorecard below, linked by `mine_id` | Adhishree's suggestion; UI only | Done (SPDD) |
 
 ## Rochan
 
