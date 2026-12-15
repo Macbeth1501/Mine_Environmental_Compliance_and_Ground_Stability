@@ -71,7 +71,7 @@ Git repository root is the folder holding this document. Paths below are inside 
 
 Rules:
 1. Edit only files you own. To change a shared or partner-owned file, ask the owner and record it in `DEVIATIONS.md`.
-2. Work on `rochan/<task>` and `adhishree/<task>` branches; merge to `main` in small, frequent pull requests.
+2. Work on `rochan/<task>`, `adhishree/<task>` and `bhavna/<task>` branches taken from `dev`; open small pull requests into `dev`. Only Rochan merges `dev` into `main` (Section 0.11).
 3. In `PROGRESS_LOG.md` and `DEVIATIONS.md`, write only in your own section and the section agreed for shared entries.
 4. Do not commit `data/models/`, `data/raw_stac/` or `data/outputs/`. Exchange real rasters through a shared drive. Only Adhishree commits `chandrapur_zones.gpkg`.
 
@@ -181,6 +181,32 @@ Bhavna joined. Work was taken from both Rochan and Adhishree, not only from one.
 | H6 | Adhishree | Bhavna | Real `compliance_scores` | 16 Dec 16:00 | Dashboard shows the mock result |
 
 No handoff blocks anyone completely. Bhavna depends on both others; Rochan and Adhishree depend on her only for optional inputs. The day-by-day schedule is in `PLAN.md`.
+
+## 0.11 Branch Structure and Merge Process
+
+| Branch | Purpose | Who can change it |
+| :--- | :--- | :--- |
+| `main` | Stable code only. It always runs and is what gets submitted. | Only Rochan, by merging `dev` after verification |
+| `dev` | Integration. Everyone's finished work meets here and is tested together. | Pull requests from personal branches |
+| `rochan/<task>`, `adhishree/<task>`, `bhavna/<task>` | One person's work on one task. Branch from `dev`. | Its owner only |
+
+Flow: personal branch, pull request into `dev`, test on `dev`, Rochan verifies, `dev` merged into `main`.
+
+**Rules**
+1. Never commit directly to `main` or `dev`. Everything goes through a pull request.
+2. Start each task from the latest `dev` (`git checkout dev`, `git pull`, `git checkout -b <name>/<task>`). Pull `dev` again before opening the pull request.
+3. A pull request into `dev` touches only the author's own files (SPDD 0.4). Anything else needs the owner's agreement.
+4. Keep pull requests small. Delete the personal branch after merging.
+5. Rochan merges `dev` into `main` only at the merge points in `PLAN.md` and only if the **verification gate** passes:
+   - the smoke test runs on `dev`;
+   - every raster passes `contracts.check_raster` and the results file passes `contracts.check_results`, where those files exist;
+   - `run_mvp_pipeline.py` runs end to end (once it exists);
+   - no model files, raw rasters or outputs are committed;
+   - `PROGRESS_LOG.md` and `DEVIATIONS.md` are updated.
+6. If `dev` breaks, fix it on a personal branch before anything else is merged. `main` is never fixed directly.
+7. Tag the submission on `main` (`v1.0`).
+
+One-time setup (Rochan): create `dev` from `main` and push it; in GitHub settings protect `main` (require a pull request, block direct pushes) and also `dev` (require a pull request). Branch protection on a private repository may need a paid GitHub plan; if it is not available, the rules above still apply by agreement.
 
 ---
 

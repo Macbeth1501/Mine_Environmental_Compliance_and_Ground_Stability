@@ -113,6 +113,11 @@ Update only your own column.
 
 ---
 
+### 15 December 2026 — Branch structure [Rochan]
+- Rochan set the structure: `main` (stable, only Rochan merges), `dev` (integration), personal branches `<name>/<task>` from `dev`. Written in SPDD 0.11 (rules and the verification gate), 0.4, `PLAN.md` and both setup guides.
+- **Rochan to do once:** create `dev` from `main` and push it; protect `main` and `dev` in GitHub settings (may need a paid plan for private repositories). Merge the `rochan/add-bhavna` pull request into `main` first so `dev` starts with these documents.
+- Deviation: DEV-S-11.
+
 ### 15 December 2026 — Third team member (Bhavna) and new plan [Rochan]
 - Bhavna joined. Work was taken from both Rochan and Adhishree: Bhavna owns WorldCover/DEM/slope, the dashboard, PDF and GeoJSON export, Monte Carlo, hardware profiling, the offline test, source verification (MPCB notice) and the pitch materials.
 - SPDD: Sections 0.3 to 0.8 rewritten, new 0.10 (handoffs H1-H6), owner labels updated in 4.3, 5.4, Phases 2, 6 and 7 and the master matrix.

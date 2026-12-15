@@ -45,7 +45,7 @@ Expected: nine layers, `zone_a_mines` with 5 rows.
 
 ## Part C: Daily workflow
 ```powershell
-git checkout main
+git checkout dev
 git pull
 git checkout -b bhavna/<task>
 # work, then:
@@ -53,7 +53,7 @@ git add <your files>
 git commit -m "Short description"
 git push -u origin bhavna/<task>
 ```
-Then open a pull request into `main`.
+Then open a pull request into **`dev`** (not `main`). Rochan checks `dev` and merges it into `main`. Never commit directly to `main` or `dev` (SPDD 0.11).
 
 - Edit only your own files (SPDD 0.4). For anything else, ask the owner.
 - Commits have **one author only**: you. No co-author lines.

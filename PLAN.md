@@ -4,6 +4,8 @@ Three people: **Rochan** (imagery to rasters), **Adhishree** (polygons and raste
 
 Deadline: **16 Dec, night.** Hard code freeze at **16 Dec 18:00**; the last hours are for the demo and offline test only.
 
+Branches (SPDD 0.11): personal branch `<name>/<task>` from `dev`, pull request into `dev`, Rochan verifies and merges `dev` into `main`. Never commit directly to `main` or `dev`.
+
 Rules: one step at a time; each person edits only their own files; one author per commit; small pull requests; update `PROGRESS_LOG.md` and `DEVIATIONS.md` after each step; mock files first, real files at the merge point; a missing optional file is skipped, never a crash. If a block slips, use the cut list at the bottom instead of moving the freeze.
 
 ## Who starts first
@@ -27,7 +29,7 @@ Three independent starts tonight:
 
 | Block | Rochan | Adhishree | Bhavna |
 | :--- | :--- | :--- | :--- |
-| **Now** | Merge state check, then start I1 | Pull `main`, set up env, smoke test; confirm or change `contracts.RESULT_COLUMNS` | Accept invite, clone, set up env, smoke test |
+| **Now** | Merge state check, then start I1 | Pull `dev`, set up env, smoke test; confirm or change `contracts.RESULT_COLUMNS` | Accept invite, clone, set up env, smoke test |
 | **Evening (3 h)** | **I1:** `src/ingest/composite.py` (mosaic of four tiles, -1000 offset, cloud mask, live and baseline medians, `quality_clear`); test on a window around Durgapur first | Results schema and mock file (**H1**), then water reaches and the Durgapur outfall polygon | `src/ingest/ancillary.py`: WorldCover, DEM, slope on the common grid |
 | **Night (2 h)** | Run composites for the full AOI (**H2**) | `make_mock_outputs.py`; zonal statistics and upstream/downstream deltas on mocks | Dashboard skeleton on the mock results: map, ranking table |
 | Sleep | | | |
@@ -40,12 +42,12 @@ Done tonight when: composites pass `check_raster`; mock results file exists; Wor
 | :--- | :--- | :--- | :--- |
 | **08:00-10:00** | Tile engine; Module 1 spectral part (water mask first, albedo-gated FCD, NDRE, green-belt) | Compliance score, MVP mode stamp, risk categories | Combined map + scorecard tab linked by `mine_id`; start Monte Carlo (`monte_carlo.py`) |
 | **10:00-13:00** | Module 2: MNDWI/AWEI water, FI_RB, NDTI, hue; Prithvi water layer; AMD go/no-go check (**H3, H4 needed here**) | Bank-ochre zonal stat, `run_compliance.py`; deliver reaches and outfall (**H4**) | PDF brief and GeoJSON export; start MPCB notice and source checks |
-| **13:00-14:00** | **Merge point:** all three open pull requests, pull each other's `main` (**H5**) | | |
+| **13:00-14:00** | **Merge point:** all three open pull requests into `dev` and pull `dev` (**H5**); Rochan runs the verification gate and merges `dev` into `main` | | |
 | **14:00-16:00** | Full raster run on live data; threshold calibration on real pixels; bank-ochre raster only if on schedule | Real rasters through the score (**H6** by 16:00) | Real rasters and scores in the dashboard; spectral tab |
 | **16:00-18:00** | Raster sanity checks (Padmapur low; cropland and water not flagged as coal) | Cross-site sanity check of the scores | Hardware profiling; offline cache of basemap and overlays |
-| **18:00** | **Code freeze** | | |
+| **18:00** | **Code freeze.** Rochan verifies `dev` and merges it into `main` | | |
 | **18:00-21:00** | Model and hardware slide content | Regulatory story content | Slide assembly, demo video, Wi-Fi-off test, README |
-| **21:00-night** | Final fixes only; tag `v1.0` | Final rehearsal | Final rehearsal; submit |
+| **21:00-night** | Final fixes only (through `dev`); Rochan merges to `main` and tags `v1.0` | Final rehearsal | Final rehearsal; submit |
 
 Done by 13:00: real `m1_*` and `m2_*` rasters for the full AOI. Done by 16:00: five real scores. Done by 18:00: PDF and GeoJSON generate, dashboard runs from local caches.
 

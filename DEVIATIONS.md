@@ -18,6 +18,7 @@ Everything that differs from the original plan (`SPDD_v1_original_backup.md`): c
 | DEV-S-08 | 2026-12-15 | Bank-ochre rule `-0.35 < MNDWI <= 0.15`, `NDVI < 0.25`, `B11/B8A > 1.4` as written | Rule needs a 30 m water/outfall gate, `B4/B2`, and calibration; shown as an unvalidated indicator beside the water result; no AMD override | Test on 5 sites: 0-0.4% of flagged pixels near water (`docs/progress/05_bank_ochre_test.png`) | Done (SPDD); raster not built |
 | DEV-S-09 | 2026-12-15 | Dashboard Tabs 1 (map) and 2 (scorecard) separate | One combined tab, map on top, scorecard below, linked by `mine_id` | Adhishree's suggestion; UI only | Done (SPDD) |
 | DEV-S-10 | 2026-12-15 | Two-person split (Adhishree owns dashboard, PDF, Monte Carlo; Rochan owns WorldCover/DEM, profiling) | Three-person split with Bhavna (SPDD 0.3, 0.4, 0.10); `contracts.py` gains `slope_deg` and the proposed results columns | Bhavna joined; work taken from both sides | Done (docs and contract); Adhishree to confirm result columns |
+| DEV-S-11 | 2026-12-15 | Merge personal branches straight into `main` | `main` (stable, Rochan merges) + `dev` (integration) + personal branches; verification gate before `dev` goes to `main` (SPDD 0.11) | Rochan wants every merge into `main` verified | Done (docs); `dev` branch to be created |
 
 ## Rochan
 
