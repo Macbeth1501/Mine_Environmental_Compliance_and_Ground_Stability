@@ -12,6 +12,13 @@ epochs:
 # PROVISIONAL: derived from simulated spectra, not yet calibrated on Chandrapur pixels
 pixel_thresholds:
   coal_albedo_max: 0.08
+  a_coal: 0.04                # FCD end members (SPDD 3.1). To be calibrated on real pixels
+  a_soil: 0.10
+  water_mndwi_min: 0.15       # water = MNDWI above this AND AWEI_sh above 0; masked out before the dust gate
+  bare_ndvi_max: 0.25         # bare surface for FCD
+  veg_ndvi_min: 0.30          # vegetation for the NDRE anomaly
+  greenbelt_ndvi_min: 0.45    # healthy canopy
+  greenbelt_ndre_min: 0.30
   amd_fi_rb_min: 2.8
   amd_ndti_min: 0.18
   amd_hue_max_deg: 65.0
