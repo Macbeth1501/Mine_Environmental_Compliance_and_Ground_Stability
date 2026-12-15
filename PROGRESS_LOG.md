@@ -104,6 +104,13 @@ Update only your own column.
 - Deviations: DEV-S-06, DEV-A-05 to DEV-A-07 (for Adhishree to act on).
 - **Pending:** commit and push (manual); tell Adhishree. **Next:** I1 Sentinel-2 composites.
 
+### 15 December 2026 — Adhishree's three suggestions evaluated [Rochan]
+- Checked hybrid AI + spectral, bank-ochre and combined map/scorecard against code and imagery; decisions recorded in SPDD Section 0.9 (also edited: Sections 3.2, 5.4, Step 7.1).
+- Bank-ochre test on 28 Nov 2026 imagery at five sites: rule is not specific (picture `docs/progress/05_bank_ochre_test.png`). `m2_bank_ochre.tif` is not built yet.
+- Satlas dropped from MVP claims (feature maps only).
+- Deviations: DEV-S-07 to DEV-S-09. No code changed; contract unchanged.
+- **Pending:** commit (manual); tell Adhishree. Outline fix (DEV-A-05 to A-07) is paused.
+
 ---
 
 ## Rochan
