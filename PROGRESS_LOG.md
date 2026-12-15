@@ -113,6 +113,18 @@ Update only your own column.
 
 ---
 
+### 15 December 2026 — Branch structure [Rochan]
+- Rochan set the structure: `main` (stable, only Rochan merges), `dev` (integration), personal branches `<name>/<task>` from `dev`. Written in SPDD 0.11 (rules and the verification gate), 0.4, `PLAN.md` and both setup guides.
+- **Rochan to do once:** create `dev` from `main` and push it; protect `main` and `dev` in GitHub settings (may need a paid plan for private repositories). Merge the `rochan/add-bhavna` pull request into `main` first so `dev` starts with these documents.
+- Deviation: DEV-S-11.
+
+### 15 December 2026 — Task list rebalanced [Rochan]
+- Tasks redistributed across the three people (SPDD 0.3, 0.4, 0.5, 0.6, 0.9, 0.10 and the labels in 4.3, 5.4, Phases 2, 6, 7 updated; `PLAN.md`, `BHAVNA_SETUP.md`, `ADHISHREE_SETUP.md` rewritten).
+- Rochan: WorldCover, DEM, slope and hardware profiling. Adhishree: Monte Carlo, dashboard page and map, overlays. Bhavna: scorecard, PDF and GeoJSON export, MPCB notice check, offline test, slides, video, README.
+- Handoffs renumbered H1-H5 (SPDD 0.10). `contracts.py` comments updated (no change to names or columns).
+- Deviation: DEV-S-12.
+- **Pending:** commit (manual); ask Adhishree and Bhavna to pull `dev` after the merge.
+
 ### 15 December 2026 — Third team member (Bhavna) and new plan [Rochan]
 - Bhavna joined. Work was taken from both Rochan and Adhishree: Bhavna owns WorldCover/DEM/slope, the dashboard, PDF and GeoJSON export, Monte Carlo, hardware profiling, the offline test, source verification (MPCB notice) and the pitch materials.
 - SPDD: Sections 0.3 to 0.8 rewritten, new 0.10 (handoffs H1-H6), owner labels updated in 4.3, 5.4, Phases 2, 6 and 7 and the master matrix.
@@ -151,6 +163,22 @@ Update only your own column.
 
 ---
 
+### 15 December 2026 — I1 Sentinel-2 composites [Rochan]
+- New `src/ingest/composite.py` and `scripts/run_ingest.py`; `config/thresholds.yaml` gains `min_clear_obs: 3` and `bad_scl_classes: [0, 1, 3, 8, 9, 10, 11]`.
+- Method: scenes under 15% cloud, per-pixel cloud/shadow mask from SCL, minus 1000 DN (baseline 05.x), 0-1 reflectance, per-band median, written in 1024-pixel blocks.
+- Bug found and fixed: scene footprints are on the assets (`proj:bbox`), not on the item, so the first version read scenes that did not touch a block and stalled. It now skips them (the code raises an error if a footprint is missing).
+- Durgapur 5 km test (`docs/progress/06_composite_test.png`): live 29 scenes, 7-8 clear observations per pixel; baseline 20 scenes, 4-6; all values in [0, 1]; live and baseline medians agree (B03 0.078 / 0.079), so no offset bias; no tile seams or visible cloud. Water patches lose one scene as shadow, which is harmless.
+- Full-area run started in the background (live, then baseline). Not yet verified.
+- Handoff H2 (composites to everyone) is pending until the run passes `check_raster`.
+- **Pending:** wait for the run; check outputs; commit (manual).
+
+### 15 December 2026 — Module 1 (dust and green belt) code [Rochan]
+- New `src/modules/spectral.py` (NDVI, NDRE, MNDWI, AWEI_sh, VNIR albedo, water mask; Module 2 reuses it), `src/modules/m1_dust_greenbelt.py` and `scripts/run_rasters.py`; `config/thresholds.yaml` gains `a_coal`, `a_soil`, `water_mndwi_min`, `bare_ndvi_max`, `veg_ndvi_min`, `greenbelt_ndvi_min`, `greenbelt_ndre_min` (all provisional).
+- Rules as in SPDD 3.1 (Revision 2): water masked first; FCD is albedo-based and only on bare, non-water pixels under the albedo gate; green belt = NDVI >= 0.45 and NDRE >= 0.30; NDRE anomaly = NDRE minus the upwind control mean on vegetated pixels. WorldCover (cropland exclusion) is optional.
+- Tested on the Durgapur 5 km window (`docs/progress/07_module1_test.png`): FCD is nodata on all water pixels; 2.5% of bare pixels have FCD above 0.5 (live) and 4.3% (baseline). Flagged pixels are small patches (rail sidings, a few dark pit ponds), not whole areas. FCD values are provisional until `a_coal` and `a_soil` are calibrated on real pixels. The test used a dense-forest patch as the control; the real run uses Adhishree's `upwind_forest_control` polygon.
+- Not yet run on the full grid: needs the composites (run in progress). Not yet checked at the other four mines.
+- **Pending:** full-grid run and contract checks, check at all five mines, commit (manual).
+
 ## Adhishree
 
 - [ ] Stage 0: review and agree the interface contract
@@ -178,10 +206,9 @@ _None yet._
 
 ### Checklist
 - [ ] Setup and smoke test
-- [ ] WorldCover, DEM and slope on the common grid
-- [ ] Dashboard on the mock results
-- [ ] Monte Carlo, PDF and GeoJSON export
-- [ ] Hardware profiling, offline test, MPCB notice check
+- [ ] Scorecard table and cards on the mock results
+- [ ] PDF and GeoJSON export
+- [ ] MPCB notice check, offline test
 - [ ] Slides, demo video, README
 
 ### Entries
