@@ -8,8 +8,8 @@ Chandrapur Mine Environmental Compliance and Ground Stability.
 
 | Stage (SPDD 0.6) | Rochan | Adhishree |
 | :--- | :--- | :--- |
-| 0. Setup | In progress (S0.5 done, S0.6 pending) | Not started |
-| 1. Foundations | In progress (F1, F2 done) | Not started |
+| 0. Setup | In progress (S0.5 done, S0.6 pending) | Done (contract reviewed, env ready) |
+| 1. Foundations | In progress (F1, F2 done) | In progress (H1 mock results & rasters done) |
 | 2. Go/No-Go | Not started | Not started |
 | 3. Core | Not started | Not started |
 | 4. Integration | Not started | Not started |
@@ -158,10 +158,10 @@ Update only your own column.
 
 ## Adhishree
 
-- [ ] Stage 0: review and agree the interface contract
+- [x] Stage 0: review and agree the interface contract
 - [ ] Trace mine outlines and water reaches
 - [ ] Official TATR ESZ KML; redraw ash bund
-- [ ] Mock rasters
+- [x] Mock rasters
 - [ ] Zonal statistics, score, Monte Carlo
 - [ ] Dashboard, GeoJSON, PDF
 - [ ] Verify the MPCB notice
@@ -169,6 +169,12 @@ Update only your own column.
 
 ### Entries
 _None yet._
+
+### 15 December 2026 — Stage 0 contract confirmation and H1 mock outputs [Adhishree]
+- Confirmed contracts.RESULT_COLUMNS (22 columns) and config/scoring.yaml.
+- Added scripts/make_mock_outputs.py and generated data/outputs/compliance_scores.geojson, data/outputs/compliance_scores.csv (5 mines, including insufficient data cases and empty MC fields for Bhavna), and 9 verified mock module rasters in data/outputs/rasters/.
+- Shared compliance_scores files with Bhavna via team chat (Handoff H1).
+- **Next:** fix water reaches + Durgapur outfall polygon and stage official TATR ESZ KML (Handoff H4).
 
 ### 15 December 2026 — Mine outlines fixed [Rochan, on Adhishree's files]
 - `scripts/fetch_osm_mine_polygons.py` fetched five OSM outlines (`overpass.openstreetmap.fr`; the working User-Agent is `chandrapur-mine-compliance-check/0.1`).
