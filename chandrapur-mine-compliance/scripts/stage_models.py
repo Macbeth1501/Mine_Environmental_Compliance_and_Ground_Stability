@@ -12,7 +12,8 @@ def stage_satlas():
     model = weights_manager.get_pretrained_model("Sentinel2_SwinT_SI_MS", fpn=True)
     param_m = sum(p.numel() for p in model.parameters()) / 1e6
     print(f"Satlas Sentinel2_SwinT_SI_MS (FPN) cached | Params: {param_m:.2f}M")
-    env_guards.flush_gpu(model)
+    del model
+    env_guards.flush_gpu()
 
 
 def stage_prithvi():
