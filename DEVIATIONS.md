@@ -13,6 +13,7 @@ Everything that differs from the original plan (`SPDD_v1_original_backup.md`): c
 | DEV-S-03 | 2026-12-15 | `build_vectors.py` in `src/ingest/` | Move to `src/vectors/` | Ingestion and vectors have different owners | Done |
 | DEV-S-04 | 2026-12-15 | Stages run on an hour-by-hour schedule | One step at a time, explained and approved before implementation; git commands run manually | Team working rule (SPDD 0.7) | Done |
 | DEV-S-05 | 2026-12-15 | One `requirements.txt` | `requirements.txt` (common) plus `requirements-ml.txt` (includes the common file) | Adhishree can install without PyTorch and model libraries | Done |
+| DEV-S-06 | 2026-12-15 | Progress shown in text only | Progress pictures in `docs/progress/` (study area, per-mine layers and water mask, model check, outline verification) | Rochan wants visual progress | Done |
 
 ## Rochan
 
@@ -34,3 +35,6 @@ Everything that differs from the original plan (`SPDD_v1_original_backup.md`): c
 | DEV-A-02 | 2026-12-15 | 30 m buffered HydroRIVERS reaches | Traced water polygons | Reaches held 0-3% water | Planned |
 | DEV-A-03 | 2026-12-15 | Upstream/downstream deltas inside Module 2 | Computed in fusion from Module 2 rasters | Clean ownership boundary | Planned |
 | DEV-A-04 | 2026-12-15 | Example score table with TATR override in MVP | Marked illustrative; only AMD override in MVP | Module 4 is inactive in MVP | Done (documented) |
+| DEV-A-05 | 2026-12-15 | Trace mine polygons from scratch (DEV-A-01) | Start from OpenStreetMap polygons, checked on imagery (`docs/outline_verification.md`), and correct or trace only where missing | Polygons found for all five areas; placeholders are 2+ km off for four mines | Planned |
+| DEV-A-06 | 2026-12-15 | Overpass servers in `build_vectors.py` | Use `overpass.openstreetmap.fr` and `maps.mail.ru`; the old servers fail | Tested 15 Dec 2026 | Planned |
+| DEV-A-07 | 2026-12-15 | Mine locations from Global Energy Monitor points and clearance bounds | Corrected locations for Durgapur, Bhatadi (pit) and Ghugus; Padmapur and Lalpeth unconfirmed | See `docs/outline_verification.md` | Planned |
