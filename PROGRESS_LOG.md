@@ -616,6 +616,19 @@ Update only your own column.
 - Checks: identical when recomputed from raw bands; Padmapur is +37% to +44% across three water thresholds. Cause not established.
 - Picture `17_water_change_2024_2026.png`; Technical_details 10.12.
 
+### 16 Dec 2026: Bhavna's research checked (Rochan)
+- TATR boundary: verified. Our KML is the file linked from chanda.nic.in (same file id).
+- Padmapur and Lalpeth: not confirmed. The Padmapur point is inside our Durgapur outline; the Lalpeth box is 80% farmland (`docs/progress/20_lalpeth_which_pit.png`). Outlines unchanged.
+- MPCB notice B-2501140004: **verified**. The first copy of the PDF had no links; the second has the direct MPCB download, which I opened and read (pH 2-3 into Motghat Nalla). Saved as `docs/research/mpcb_notice_2025-01-14.pdf`.
+- Lalpeth Google Maps plus code in the research decodes to 19.9277, 79.3121, 0.9 km from our pit. Consistent, not proof.
+- Ghugus: research says the Wardha is ~3 km east; our mapped river line is 0.14 km from the pit outline. To recheck before it goes on a slide.
+
+### 16 Dec 2026: coal dust calibration and false-alarm check (Rochan)
+- 12 largest dust detections checked against the photo: all real coal. Bare farmland away from coal: 0.63% flagged (2026), 0.38% (2024).
+- Measured end members on our composite; kept the existing a_coal / a_soil (better precision). No rasters or scores changed.
+- Found that the 2026 composite is ~10% darker than 2024, so dust change between years is not reported (DEV-R-14). Fly-ash test inconclusive.
+- Pictures `18_dust_audit.png`, `19_dust_false_alarms.png`.
+
 ## Adhishree
 
 - [x] Stage 0: review and agree the interface contract

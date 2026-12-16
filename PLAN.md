@@ -21,10 +21,10 @@ Rules: one step at a time; each person edits only their own files; one author pe
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Q1 | Module 1 on the full area, both years | **Done 16 Dec 08:00.** Uncalibrated; findings for Q2-Q5 in `PROGRESS_LOG.md` | Rasters for both years, checked at all 5 mines | Rochan | 16 Dec 12:00 |
 | Q2 | NDRE stress reference | **Done 16 Dec.** Trees compared with trees far from any mine (DEV-R-10); control polygon no longer needed | Real `upwind_forest_control` verified and used | Adhishree (polygon), Rochan (run) | 16 Dec 13:00 |
-| Q3 | Coal dust | Low confidence, uncalibrated | `a_coal` / `a_soil` measured on our composites; false positives checked | Rochan | 16 Dec 15:00 |
+| Q3 | Coal dust | **Done 16 Dec.** End members measured, current values kept; black soil tested (0.63% false flags); no year-to-year dust claims (DEV-R-14). Ash pond inconclusive | `a_coal` / `a_soil` measured on our composites; false positives checked | Rochan | 16 Dec 15:00 |
 | Q4 | Green belt | **Crops removed 16 Dec** (restricted to WorldCover trees). No measured accuracy until Q9 | Thresholds checked at all 5 mines, cross-checked with WorldCover | Rochan | 16 Dec 16:00 |
-| Q5 | Padmapur and Lalpeth outlines | Low confidence. Lalpeth cut to the pit only on 16 Dec (DEV-S-17); identity of both still unconfirmed | Confirmed or corrected; if neither, labelled "unconfirmed" in the product | Bhavna (research), Adhishree (polygons) | 16 Dec 15:00 |
-| Q6 | Tadoba ESZ boundary | Placeholder box | Official boundary on the map, or clearly labelled placeholder | Bhavna (source), Adhishree (map) | 16 Dec 15:00 |
+| Q5 | Padmapur and Lalpeth outlines | Low confidence. Lalpeth cut to the pit only on 16 Dec (DEV-S-17). Research of 16 Dec did not confirm either (Padmapur point is inside Durgapur, Lalpeth box is farmland): keep the "unconfirmed" label | Confirmed or corrected; if neither, labelled "unconfirmed" in the product | Bhavna (research), Adhishree (polygons) | 16 Dec 15:00 |
+| Q6 | Tadoba ESZ boundary | **Done 16 Dec.** KML from chanda.nic.in, source verified by file id | Official boundary on the map, or clearly labelled placeholder | Bhavna (source), Adhishree (map) | 16 Dec 15:00 |
 | Q7 | Bank-ochre ("rust crust") rule | **Decided 16 Dec: dropped from the MVP** (DEV-S-16) | Decision: fix with a water gate and iron ratio, or remove from the MVP (recommended: remove) | Rochan | 16 Dec 13:00 |
 | Q8 | Prithvi on our imagery | Sample image only | Run on the composites, agreement with MNDWI/AWEI mask reported | Rochan | 16 Dec 18:00 |
 | Q9 | Measured accuracy | None for any output | About 200-300 hand-labelled points; precision and recall for water, coal, vegetation; labelling method stated | Rochan, with Adhishree | 16 Dec 22:00 |
@@ -65,7 +65,7 @@ End of day 1: the whole chain runs at least once on real data, even if it looks 
 | **16:00** | **Prototype presentation** | | |
 
 ## Open items (no blockers)
-- MPCB 14 Jan 2025 notice (Bhavna). If not found by 18:00 on 16 Dec, remove it from the demo script.
+- MPCB 14 Jan 2025 notice (Bhavna). **Found and verified 16 Dec:** `docs/research/mpcb_notice_2025-01-14.pdf`. Can stay in the demo script, described as a show-cause notice.
 - Make the GitHub repository private (Rochan), after the submission rules are checked.
 - Bhatadi lease shape (research: Bhavna; polygon changes: Adhishree).
 

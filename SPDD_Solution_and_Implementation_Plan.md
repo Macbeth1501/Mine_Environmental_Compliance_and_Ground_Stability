@@ -40,7 +40,7 @@
 | 9 | `flush_gpu(model)` frees nothing (1.29 GB stayed allocated) | Caller deletes its own reference, then calls `flush_gpu()` | Rochan |
 | 10 | Scripts fail if `PROJ_DATA` is unset | Set it in `config/env_guards.py` | Rochan |
 | 11 | `.gitignore` omits models and rasters; no requirements file | Add both in Phase 0 | Rochan |
-| 12 | The 14 January 2025 MPCB notice has not been verified | Obtain the document before citing it in the demo | Bhavna |
+| 12 | The 14 January 2025 MPCB notice has not been verified | **Closed 16 Dec:** document obtained, see `docs/research/mpcb_notice_2025-01-14.pdf` | Bhavna |
 
 ## 0.3 Team Division
 
@@ -301,7 +301,7 @@ Three verifiable regulatory pain points drive operational demand across MPCB, Ch
 
 1. **Acute Acid Mine Drainage (AMD) into the Erai River Lifeline:** The Erai River supplies **304 MLD** to the Chandrapur Super Thermal Power Station (CSTPS) and **54 MLD** for domestic municipal water across Chandrapur city and adjacent villages. On **14 January 2025**, MPCB Regional Office Chandrapur issued formal Proposed Directions (`No. MPCB/ROC/TB/PD/B-2501140004`) under Section 33A of the Water Act, 1974 and/or Section 31A of the Air Act, 1981 against **WCL Durgapur Opencast Mine** after an 11 January 2025 site inspection confirmed mine water discharge with **pH 2-3 into Motghat Nalla**, which empties directly into the Erai River—violating Consent to Operate (CTO) zero-discharge clauses and MoEFCC Coal Mine Standards (`G.S.R. 742(E)`, pH 5.5-9.0). Statutory fortnightly grab-sampling leaves wide blind spots for episodic acidic releases.
 
-   > **Revision 2 — unverified:** two web searches found no source for this MPCB notice. Do not present it as fact until the document is obtained.
+   > **Verified 16 Dec 2026:** the notice was obtained from [MPCB's portal](https://www.ecmpcb.in/cms/download_legal/MDg0REUwQjI0M0Q5NEE2M0IzQTU3QzlENTc1NkM0MzAucGRm) (copy: `docs/research/mpcb_notice_2025-01-14.pdf`). It is a show-cause notice (proposed directions) citing pH 2-3 mine water into Motghat Nalla; present it as that, not as a final finding.
 2. **Fugitive Coal Dust and Green-Belt Deficits Near Sensitive Receptors:** Under MoEFCC `G.S.R. 742(E)` (25 September 2000), 24-hour SPM and RPM (PM10) at 500 m downwind of dust sources are capped at **500-600 ug/m3** and **250-300 ug/m3** (new vs. existing mines), tightening to National Ambient Air Quality Standards (`G.S.R. 826(E)`, November 2009: 24-hour PM10 **100 ug/m3**) wherever habitations lie within 500 m—such as Chincholi Village, 0.5 km from Bhatadi Expansion OC. Concurrently, MoEFCC Environmental Clearances mandate **>= 33% green-belt cover** across project leaseholds (with recent EAC coal-sector minutes urging expansion toward 40% where feasible) and advance peripheral tree barriers, yet verifying actual canopy vitality versus dust-choked foliage across WCL Chandrapur's ~4,000 ha footprint through manual audits is slow and sparse.
 3. **Ecological Encroachment Pressure and Overburden (OB) Dump Instability:** Durgapur Extension Deep OC sits **1.25 km from the TATR Buffer Zone** and involves **121.58 ha of forest diversion** bordering the TATR southern tiger corridor, while Bhatadi Expansion OC lies **0.95 km from the TATR Eco-Sensitive Zone (ESZ)**, borders **Bhandak Reserved Forest**, and encompasses a stretch of the **Erai River directly inside its mining lease**. On geotechnical safety, MPCB Chandrapur CTO orders mandate OB dump slopes **<= 28 deg** to the horizontal—stricter than Coal Mines Regulations (CMR) 2017 Regulation 108(4), which mandates benching above 30 m height and overall slopes <= 1V:1.5H (33.7 deg), with a hard statutory ceiling of 37.5 deg—prohibit dumping hard OB over Chandrapur's expansive **Black Cotton Soil**, and require vegetative stabilization before monsoon downpours (~591 mm combined July–September OpenWeather station average).
 
@@ -471,6 +471,8 @@ Tier B activates only if zero-shot `Clay v1.5` cosine similarity plus physical g
 - **Chandrapur False-Positive Traps and Guardrails:** (1) Dark **Black Cotton Soil (Vertisols/Regur)** exposed after harvest mimics coal dust in RGB and raw `ECDI` (0.91 vs. coal 0.86); guarded by the low VNIR albedo gate (< 0.08 vs. Regur 0.103), ESA WorldCover cropland exclusion (`class 40`), and a 2 km buffer around active pits/CHPs. (2) **March–May dry deciduous teak leaf-off** drops healthy forest NDVI from ~0.82 to ~0.35; guarded by auditing green-belt compliance strictly during the **Oct–Dec peak leaf-on window** (or via same-month inter-annual differencing plus upwind TATR forest normalization).
 
 ---
+
+> **Revision 4 (16 Dec, Module 1 dust as measured):** `a_coal` = 0.04 and `a_soil` = 0.10 were checked on the 2026 composite and kept (88.8% of pixels in 12 confirmed coal yards caught, 0.63% of bare farmland away from coal flagged). The 2026 composite is about 10% darker than the 2024 one on stable surfaces, so FCD is reported per year and dust change between years is not reported (DEV-R-14). Details: `Technical_details.md` section 9.
 
 ### 3.2 Module 2: Acid Mine Drainage (AMD) and Water Chemical/Color Shift (48-Hour MVP Core) — [Rochan; upstream/downstream deltas: Adhishree]
 
