@@ -9,10 +9,10 @@ Chandrapur Mine Environmental Compliance and Ground Stability.
 | Stage (SPDD 0.6) | Rochan | Adhishree |
 | :--- | :--- | :--- |
 | 0. Setup | In progress (S0.5 done, S0.6 pending) | Done (contract reviewed, env ready) |
-| 1. Foundations | In progress (F1, F2 done) | In progress (H1 mock results & rasters done) |
-| 2. Go/No-Go | Not started | Not started |
-| 3. Core | Not started | Not started |
-| 4. Integration | Not started | Not started |
+| 1. Foundations | In progress (F1, F2 done) | Done (H1 mock outputs & H4 vectors/TATR KML done) |
+| 2. Go/No-Go | Not started | Done (reach pixel & vector checks passed) |
+| 3. Core | Not started | Done (zonal_stats, compliance, Monte Carlo) |
+| 4. Integration | Not started | Done (M1+M2 scoring & offline dashboard) |
 
 Update only your own column.
 
@@ -278,12 +278,12 @@ Update only your own column.
 ## Adhishree
 
 - [x] Stage 0: review and agree the interface contract
-- [ ] Trace mine outlines and water reaches
-- [ ] Official TATR ESZ KML; redraw ash bund
+- [x] Trace mine outlines and water reaches
+- [x] Official TATR ESZ KML; redraw ash bund
 - [x] Mock rasters
-- [ ] Zonal statistics, score, Monte Carlo
-- [ ] Dashboard: map, scorecard, GeoJSON and PDF download buttons
-- [ ] Sanity check of the scores
+- [x] Zonal statistics, score, Monte Carlo
+- [x] Dashboard: map, scorecard, GeoJSON and PDF download buttons
+- [x] Sanity check of the scores
 
 ### Entries
 _None yet._
@@ -308,6 +308,18 @@ _None yet._
 - Executed on real 2024/2026 Module 1 rasters (--m1-only, water_status = "insufficient data" until Module 2 arrives at 21:00) with 2,000-trial Monte Carlo 90% confidence intervals (compliance_scores.csv & compliance_scores.geojson): ghugus_oc (35.2, [28.3, 41.5]), hatadi_oc (24.9, [17.9, 31.2]), padmapur_oc (24.0, [17.1, 30.3]), durgapur_oc (12.6, [5.7, 19.0]), hindustan_lalpeth_oc ( .0, [0.0, 6.3]).
 - Built the offline-capable Streamlit dashboard (pp/streamlit_app.py, pp/map_view.py, pp/scorecard.py) with interactive Folium layers, local raster PNG overlays, five-mine ranked scorecard, provisional triage disclaimer, and GeoJSON/PDF download buttons.
 
+### 16 December 2026 ? H4 Vectors, Official TATR ESZ KML & Durgapur Mainstem Reach Extension [Adhishree]
+- Integrated official Chandrapur District TATR Eco-Sensitive Zone boundary (`data/vectors/tatr_esz.kml`, 10,491.22 ha; 0.00 ha overlap with all five mines) and committed updated `chandrapur_zones.gpkg` (including Rochan's 118.51 ha Lalpeth pit-only update per DEV-S-17), `aoi_mines.yaml`, `mine_outlines_osm.gpkg`, and `src/vectors/build_vectors.py` (`PR #18`, commit `c8e8420`).
+- Extended `durgapur_oc` `downstream_impact` reach into the mainstem Erai River below the Motghat Nalla confluence (820.48 ha; DEV-A-08), increasing captured water pixels on `m2_water.tif` from `0` to `303` (`>= 30` minimum; `243` upstream) so all five mines compute valid Module 2 water indicators.
+
+### 16 December 2026 ? Full M1 + M2 Compliance Scoring, Offline Map & Dashboard Finalization [Adhishree]
+- Ran full Module 1 + Module 2 compliance scoring (`scripts/run_compliance.py`) on Rochan's `3_module2_rasters.zip` using reach medians (`downstream - upstream`) and `< 30` pixel gating (`water_status = ok` across all five mines).
+- Applied final scoring and dashboard updates (`PR #19`, DEV-A-09 to DEV-A-14):
+  - **Offline map rendering (`app/map_view.py`, `app/streamlit_app.py`):** Cached local Leaflet, jQuery, and Bootstrap JS/CSS assets in `app/static/` and inlined them directly into the rendered HTML (stripping external CDN URLs) so the interactive map loads with Wi-Fi off in a fresh browser window.
+  - **Water score (`S2`) & dust threshold (`src/fusion/compliance.py`, `src/fusion/zonal_stats.py`):** Removed uncalibrated hue angle from `S2` (scored on ferric iron ratio `delta_fi_rb` only) and updated the dust area threshold from `FCD > 0.25` to `FCD > 0.5`.
+  - **Risk cut-offs & mine labels (`compliance.py`, `scorecard.py`, `map_view.py`, `aoi_mines.yaml`, `chandrapur_zones.gpkg`):** Updated risk tier cut-offs to `50 / 80` (`Low` < 50, `Watch` 50?79.9, `Critical` >= 80) to match SPDD; changed `ghugus_oc` status to `"coal exhausted"`; added `"outline unconfirmed"` labels on `padmapur_oc` and `hindustan_lalpeth_oc`; added red map pins and `"Unusual water, sample recommended"` warning badges for mines with flagged pools in `m2_water_pools.geojson` without altering `CRS`.
+  - **Live analysis UI (`app/streamlit_app.py`):** Wired the `"Analyse a mine"` (`src.analyse`) UI block into the dashboard (awaiting `dev` merge of `src/analyse.py` and the three `data/raw_stac/` GeoTIFFs).
+
 ## Bhavna
 
 ### Checklist
@@ -329,10 +341,10 @@ Chandrapur Mine Environmental Compliance and Ground Stability.
 | Stage (SPDD 0.6) | Rochan | Adhishree |
 | :--- | :--- | :--- |
 | 0. Setup | In progress (S0.5 done, S0.6 pending) | Done (contract reviewed, env ready) |
-| 1. Foundations | In progress (F1, F2 done) | In progress (H1 mock results & rasters done) |
-| 2. Go/No-Go | Not started | Not started |
-| 3. Core | Not started | Not started |
-| 4. Integration | Not started | Not started |
+| 1. Foundations | In progress (F1, F2 done) | Done (H1 mock outputs & H4 vectors/TATR KML done) |
+| 2. Go/No-Go | Not started | Done (reach pixel & vector checks passed) |
+| 3. Core | Not started | Done (zonal_stats, compliance, Monte Carlo) |
+| 4. Integration | Not started | Done (M1+M2 scoring & offline dashboard) |
 
 Update only your own column.
 
@@ -619,12 +631,12 @@ Update only your own column.
 ## Adhishree
 
 - [x] Stage 0: review and agree the interface contract
-- [ ] Trace mine outlines and water reaches
-- [ ] Official TATR ESZ KML; redraw ash bund
+- [x] Trace mine outlines and water reaches
+- [x] Official TATR ESZ KML; redraw ash bund
 - [x] Mock rasters
-- [ ] Zonal statistics, score, Monte Carlo
-- [ ] Dashboard: map, scorecard, GeoJSON and PDF download buttons
-- [ ] Sanity check of the scores
+- [x] Zonal statistics, score, Monte Carlo
+- [x] Dashboard: map, scorecard, GeoJSON and PDF download buttons
+- [x] Sanity check of the scores
 
 ### Entries
 _None yet._
