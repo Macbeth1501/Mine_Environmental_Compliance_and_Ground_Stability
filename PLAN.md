@@ -8,12 +8,13 @@ Branches (SPDD 0.11): personal branch `<name>/<task>` from `dev`, pull request i
 
 Rules: one step at a time; each person edits only their own files; one author per commit; small pull requests; update `PROGRESS_LOG.md` and `DEVIATIONS.md` after each step; if the design changes, update `docs/diagrams/`; a missing optional file is skipped, never a crash. If a block slips, use the cut list at the bottom instead of moving the freeze.
 
-## Already done
-- Mine outlines from OpenStreetMap (Padmapur and Lalpeth still low confidence).
-- Interface contract agreed; mock results and mock rasters available.
-- Live (Nov-Dec 2026) and baseline (Nov-Dec 2024) Sentinel-2 composites built for the full area and checked.
-- Module 1 code written, tested on a Durgapur window only.
-- Prithvi loads offline; tested on its sample image only.
+## Already done (as of 16 Dec, evening)
+- Live (Nov-Dec 2026) and baseline (Nov-Dec 2024) Sentinel-2 composites for the full area.
+- Mine outlines from OpenStreetMap (Padmapur and Lalpeth still unconfirmed), river reaches, official Tadoba boundary.
+- Module 1 and Module 2 run on the full area, both years. Accuracy measured on 200 labelled points.
+- Prithvi run on our images as a cross-check for water.
+- Per-mine risk scores and a first dashboard on real data.
+- Live Analyse function for the five mines.
 
 ## Quality items to close before new features
 
@@ -27,7 +28,7 @@ Rules: one step at a time; each person edits only their own files; one author pe
 | Q6 | Tadoba ESZ boundary | **Done 16 Dec.** KML from chanda.nic.in, source verified by file id | Official boundary on the map, or clearly labelled placeholder | Bhavna (source), Adhishree (map) | 16 Dec 15:00 |
 | Q7 | Bank-ochre ("rust crust") rule | **Decided 16 Dec: dropped from the MVP** (DEV-S-16) | Decision: fix with a water gate and iron ratio, or remove from the MVP (recommended: remove) | Rochan | 16 Dec 13:00 |
 | Q8 | Prithvi on our imagery | **Done 16 Dec.** 73% overlap with our water map at the 5 mines; 92% of Prithvi's water is also ours | Run on the composites, agreement with MNDWI/AWEI mask reported | Rochan | 16 Dec 18:00 |
-| Q9 | Measured accuracy | None for any output | About 200-300 hand-labelled points; precision and recall for water, coal, vegetation; labelling method stated | Rochan, with Adhishree | 16 Dec 22:00 |
+| Q9 | Measured accuracy | **Done 16 Dec.** 200 blind-labelled points: right when flagged: water 98%, trees 100%, coal 73%. Misses trees; area-weighted overall 62% | About 200-300 hand-labelled points; precision and recall for water, coal, vegetation; labelling method stated | Rochan, with Adhishree | 16 Dec 22:00 |
 
 ## Handoffs
 
@@ -82,7 +83,7 @@ The user picks a mine or draws a box, presses Analyse and sees vegetation, tree 
 Comes before the agentic layer. If behind, drop step 3 first, then the whole feature; the precomputed dashboard does not depend on it.
 
 ## Optional, only if time permits: agentic inspection briefs
-An extra layer on top of the finished project: an investigator agent drafts a short inspection brief per mine, a verifier agent checks it against our data and a reasoning agent agent checks whether something else could explain it, with a plain-Python orchestrator running the self-correcting loop between them. A fourth Q&A agent (chatbot) answers typed questions about a mine. Design: SPDD 0.12.
+An extra layer on top of the finished project: an investigator agent drafts a short inspection brief per mine, a verifier agent checks it against our data and a reasoning agent checks whether something else could explain it, with a plain-Python orchestrator running the self-correcting loop between them. A fourth Q&A agent (chatbot) answers typed questions about a mine. Design: SPDD 0.12.
 
 **The project works with or without it.** Nothing in the schedule above depends on it, and no task above waits for it.
 

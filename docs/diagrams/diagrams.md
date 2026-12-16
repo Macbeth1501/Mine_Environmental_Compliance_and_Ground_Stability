@@ -10,7 +10,7 @@ flowchart TB
     A1["Sentinel-2 L2A"]
     A2["OSM mine outlines"]
     A3["HydroRIVERS + water reaches"]
-    A4["GLO-30 DEM + WorldCover"]
+    A4["ESA WorldCover 2021"]
     A5["Tiger reserve zone"]
   end
   subgraph I["2. Ingestion"]

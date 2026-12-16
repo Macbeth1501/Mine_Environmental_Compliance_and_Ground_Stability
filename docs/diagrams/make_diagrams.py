@@ -104,7 +104,7 @@ def layer(cls, name, note, boxes):
     return f'<div class="layer {cls}"><div class="name">{name}<i>{note}</i></div><div class="row">{bx}</div></div>'
 A = '<div class="arrow">▼</div>'
 body = ('<h1>System architecture</h1><p class="sub">Chandrapur Mine Environmental Compliance · solid = MVP · dashed = optional or Phase 2</p>' +
- layer("a","1. Data sources","free, open data",[("Sentinel-2 L2A","10 bands, 10–20 m<br>Microsoft Planetary Computer",""),("Mine outlines","OpenStreetMap polygons<br>for 5 open-cast mines",""),("Rivers","HydroRIVERS +<br>traced water reaches",""),("Terrain and land cover","Copernicus GLO-30 DEM<br>ESA WorldCover 2021",""),("Protected area","Tadoba-Andhari<br>Eco-Sensitive Zone","")]) + A +
+ layer("a","1. Data sources","free, open data",[("Sentinel-2 L2A","10 bands, 10–20 m<br>Microsoft Planetary Computer",""),("Mine outlines","OpenStreetMap polygons<br>for 5 open-cast mines",""),("Rivers","HydroRIVERS +<br>traced water reaches",""),("Land cover","ESA WorldCover 2021<br>(terrain DEM: Phase 2)",""),("Protected area","Tadoba-Andhari<br>Eco-Sensitive Zone","")]) + A +
  layer("b","2. Ingestion","rasterio, pystac",[("Scene search","Nov–Dec 2026 (live)<br>Nov–Dec 2024 (baseline)<br>&lt;15% cloud",""),("Cleaning","SCL cloud and shadow mask<br>−1000 DN offset<br>scale to 0–1 reflectance",""),("Median composite","per-band median on a common grid<br>EPSG:32644, 10 m, 3730 × 5908",""),("Vector build","mines, 500 m / 2 km buffers,<br>reaches, control forest<br><code>chandrapur_zones.gpkg</code>","")]) + A +
  layer("c","3. Analysis modules","pixel level",[("Module 1: Dust and green belt","NDVI, NDRE, VNIR albedo<br>coal-dust fraction, tree canopy mask,<br>tree stress vs trees far from mines",""),("Module 2: Water / AMD","MNDWI + AWEI water mask<br>NDTI turbidity, B04/B02 iron ratio,<br>hue angle",""),("Geospatial foundation model","Prithvi-EO-2.0-300M (IBM + NASA)<br>water segmentation,<br>cross-check for Module 2",""),("Module 3: Dump stability","DEM slope + InSAR<br>Phase 2","dash"),("Module 4: Encroachment","lease and forest boundary<br>Phase 2","dash")]) + A +
  layer("f","Optional models","NOT IN MVP<br>can plug in later",[("Dynamic World / WorldCover","ready-made 10 m land cover<br>cross-check for green belt","dash"),("SAM 2","automatic mine and pit boundaries<br>for Module 4","dash"),("Clay","satellite foundation features<br>for pit, dump, vegetation classes","dash"),("U-Net / SegFormer","coal and dump segmentation<br>once labelled data exists","dash")]) + A +
@@ -153,7 +153,7 @@ flowchart TB
     A1["Sentinel-2 L2A"]
     A2["OSM mine outlines"]
     A3["HydroRIVERS + water reaches"]
-    A4["GLO-30 DEM + WorldCover"]
+    A4["ESA WorldCover 2021"]
     A5["Tiger reserve zone"]
   end
   subgraph I["2. Ingestion"]
