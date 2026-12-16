@@ -4,7 +4,7 @@ Project: Chandrapur Mine Environmental Compliance and Ground Stability.
 
 ## What you own
 
-You turn polygons and rasters into per-mine results: mine outlines, water reaches, TATR boundary, zonal statistics, upstream/downstream deltas, bank-ochre statistic and the compliance score. You do **not** need a GPU, PyTorch or the model files.
+You turn polygons and rasters into per-mine results: mine outlines, water reaches, TATR boundary, zonal statistics, upstream/downstream deltas and the compliance score. You do **not** need a GPU, PyTorch or the model files.
 
 > **Update (16 Dec, SPDD 0.10):** You own the whole dashboard: page and map (`app/streamlit_app.py`, `app/map_view.py`), the scorecard (`app/scorecard.py`) and the GeoJSON and PDF download buttons, in addition to the polygons, statistics, score and Monte Carlo interval. Rochan builds the PDF itself. Bhavna owns research and documentation, and will send you the TATR boundary source and notes on the mines. The mine outlines are already fixed (OSM polygons); Part A2's outline tracing is replaced by checking them. The prototype presentation is on **17 Dec at 16:00**, code freeze 17 Dec 12:00. The schedule with times is in `PLAN.md`.
 
@@ -103,7 +103,7 @@ Then open a pull request into **`dev`** (not `main`). Rochan checks `dev` and me
 2. Read the interface contract and raise any problem with it.
 3. Rewrite `src/vectors/build_vectors.py` to use your traced files.
 4. Write `scripts/make_mock_outputs.py` (fake rasters in the SPDD 0.5 format).
-5. Zonal statistics, deltas, bank-ochre statistic and score.
+5. Zonal statistics, deltas and score.
 6. Results files (`compliance_scores.geojson` and `.csv`) and `scripts/run_compliance.py`.
 7. Monte Carlo interval, then the map page and layers (`app/map_view.py`).
 8. Scorecard below the map (`app/scorecard.py`): one row per mine sorted by total score, risk colours (Low green, Watch amber, Critical red), KPI cards for the selected mine, the satellite-triage disclaimer. Empty values show "no data"; `insufficient data` shows as written, never as zero.

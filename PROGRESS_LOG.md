@@ -203,6 +203,78 @@ Update only your own column.
 - Baseline composite (Nov-Dec 2024) built for the full area on 16 Dec 06:33 and passed the contract check. No nodata in a downsampled read; green band (B03) median 0.084 against 0.076 in the live composite.
 - **Pending:** commit on `rochan/composite-resume` and pull request into `dev` (manual); Module 1 full-area run.
 
+### 16 December 2026 — Q1 Module 1 on the full area [Rochan]
+- Ran `python -m scripts.run_rasters m1` with no code or threshold changes (13 s). Six `m1_*` rasters written for 2026 and 2024, all pass `contracts.check_raster`.
+- Value checks pass in both years: FCD within 0-1, no dust, green-belt or stress value on any water pixel, nodata matches the composites.
+- Looked at all five mines in both years. Picture (2026): `docs/progress/08_module1_full_run.png`. All numbers below are uncalibrated; there is no measured accuracy.
+- Looks right: large dark areas appear on visible coal yards southwest of Durgapur and northeast and east of Ghugus, in both years.
+- Problem for Q3 (dust): pond and river edges are flagged as dark. 24% (2026) and 39% (2024) of pixels with FCD > 0.5 are within 30 m of detected water, which is under 2% of the area. At Padmapur inside the outline it is 98%, at Durgapur inside the outline 89% (2026).
+- Problem for Q4 (green belt): the rule also flags crop fields. Flagged share of the whole area is 74.5% in 2024 and 52.1% in 2026, so the year-on-year change must not be reported as vegetation loss.
+- Problem for Q2 (stress): the control circle is dense forest (94% with NDVI >= 0.6), but farmland scores as "stressed" against it. Median anomaly of vegetation within 500 m of the mines is -0.173, and more than 5 km from any mine -0.185 (2024: -0.145 and -0.113). The layer is not usable as a mine-stress signal as it is.
+- For Q5 (outlines): the Lalpeth outline includes a southern rectangle that is village and farmland, and the northern Bhatadi box is mostly fields and scrub.
+- No deviations.
+- **Pending:** send rasters over Drive (H4a); commit on `rochan/m1-full-run` (manual).
+
+### 16 December 2026 — WorldCover 2021 on the common grid [Rochan]
+- New `src/ingest/worldcover.py`; `scripts/run_ingest.py` gains a `worldcover` option. Output `data/raw_stac/worldcover_2021.tif` (one ESA tile, 8 s), passes `contracts.check_raster`.
+- Whole area: cropland 52.5%, trees 24.8%, grassland 13.1%, built-up 3.1%, shrubland 2.7%, bare 2.5%, water 1.5%.
+- Alignment check: the control forest circle is 94.0% trees in WorldCover.
+- Supports the Q4 diagnosis: of the pixels the current green-belt rule flags, 47% (2026) and 56% (2024) are WorldCover cropland. Of WorldCover tree pixels, 88.0% (2026) and 93.2% (2024) pass the rule.
+- Module 1 does not use it yet; its rasters are unchanged. No deviations.
+- **Pending:** commit (manual). **Next:** water-edge fix for the dust map.
+
+### 16 December 2026 — Q3 (part): water-edge fix for the dust map [Rochan]
+- `m1_dust_greenbelt.py` gives no FCD within 20 m of water in either year; new `water_buffer_m: 20` in `thresholds.yaml`. Deviation DEV-R-08.
+- Distance chosen by comparing 0, 10, 20 and 30 m (`docs/progress/09_water_edge_fix.png`). At 20 m, dark area (FCD > 0.5, 2026) inside the Padmapur outline goes 3.8 to 0.1 ha and inside Durgapur 10.7 to 1.4 ha, while the large coal yards near Durgapur (47.5 ha) and Ghugus (30 ha) are unchanged. 30 m adds almost nothing.
+- Whole area: dark area 1335 to 996 ha (2026), 646 to 393 ha (2024).
+- Rerun on both years: contract and value checks pass; green-belt and stress rasters are byte-identical to before.
+- Still open for Q3: `a_coal` / `a_soil` are uncalibrated; shadows, ash pond and dark soil not checked. No measured accuracy.
+- **Pending:** commit (manual). **Next:** green belt restricted to trees (Q4).
+
+### 16 December 2026 — Q4: green belt restricted to trees [Rochan]
+- `m1_dust_greenbelt.py`: a pixel is green belt only if it passes the NDVI/NDRE rule and is trees in WorldCover 2021. If WorldCover is missing the run logs it and continues without the restriction. Deviation DEV-R-09.
+- Whole area: 52.1% to 21.9% (2026), 74.5% to 23.1% (2024). The gap between the years goes from 22.4 points to 1.2.
+- Looked at Bhatadi, Durgapur and Lalpeth before and after (`docs/progress/10_greenbelt_fix.png`): fields drop out, forest and riverside trees stay.
+- Rerun on both years: contract and value checks pass; dust and stress rasters are byte-identical to before.
+- Limits: WorldCover is from 2021, so newer plantations are missed, and vegetated dumps it calls grass or shrub do not count (Padmapur outline drops from 13.8% to 0.3%). NDVI/NDRE thresholds were not retuned. No measured accuracy.
+- **Pending:** commit (manual). **Next:** stress layer, trees against trees (Q2).
+
+### 16 December 2026 — Q2: stress layer test, trees against trees [Rochan]
+- Read-only test, no code or raster changes. Median NDRE of WorldCover tree pixels within 500 m of each mine, ranked against the same-shaped ring at 300 random locations more than 5 km from any mine. Pass mark fixed beforehand: lowest 5% in both years.
+- Durgapur, Bhatadi, Lalpeth, Padmapur: no signal. Ghugus: NDRE 0.350 in 2026 (lowest 1%) and 0.427 in 2024 (lowest 3%), against 0.447 and 0.486 for trees far from any mine.
+- Not evidence of cause: Ghugus also has a town and heavy industry next to it.
+- Approved and implemented the same day, see the next entry.
+
+### 16 December 2026 — Stress layer changed, Lalpeth outline fixed, bank-ochre dropped [Rochan]
+- `m1_ndre_anomaly` is now tree pixels only, minus the median NDRE of trees more than 5 km from any mine (0.449 in 2026, 0.487 in 2024). DEV-R-10. Median within 500 m, 2026: Durgapur -0.019, Bhatadi +0.028, Lalpeth +0.015, Padmapur +0.008, Ghugus -0.098.
+- Rerun on both years: contract and value checks pass; dust and green-belt rasters are byte-identical. Placebo test repeated with the new Lalpeth outline: same result, only Ghugus passes.
+- Lalpeth outline is now the pit only (340 to 119 ha). Lalpeth buffers, both Lalpeth reaches and the ROI rebuilt offline; checked that the other four mines and all other layers are unchanged. DEV-S-17. The two GeoPackages and `aoi_mines.yaml` go to Adhishree to commit.
+- Bank-ochre indicator dropped from the MVP (DEV-S-16). The rest of Module 2 is unchanged.
+- Diagrams regenerated for the new Module 1 rules.
+- **Pending:** commit, Drive upload and message to Adhishree (manual). **Next:** Module 2.
+
+### 16 December 2026 — Final Module 1 picture [Rochan]
+- `docs/progress/11_module1_final.png`: all five mines with the current dust, green-belt and tree-health maps. Replaces 08.
+- Robustness check for the Ghugus result: with only still-green tree pixels (NDVI >= 0.45), Ghugus is still lowest (0% in 2026, 1% in 2024) and no other mine passes. Land cleared since 2021 does not explain it.
+
+### 16 December 2026 — Padmapur outline is a flooding pit [Rochan]
+- Read-only check for Q5. Water inside the Padmapur outline: 26% in Nov-Dec 2024, 37% in Nov-Dec 2026 (WorldCover 2021: 5%). Consistent with a mothballed pit filling up. Identity still unconfirmed; to be checked by Bhavna.
+
+### 16 December 2026 — Module 1 verified before handoff [Rochan]
+- Rerun from scratch reproduces all six rasters byte for byte; contract, value and fix-specific checks pass; handoff zips match the current files.
+- Still open: a_coal / a_soil calibration and remaining dust false-positive checks (Q3), measured accuracy (Q9), run_manifest.json.
+
+### 16 Dec 2026: chatbot agent and Module 5 added to the plan (Rochan)
+- Added a third optional agent (Q&A chatbot) to SPDD 0.12, PLAN.md and the architecture and pipeline diagrams. Deviation DEV-S-18. Not built.
+- Added Module 5 (coal-dust impact on solar panels) as future scope in SPDD 0.13 and PLAN.md. Not in the diagrams. Not built.
+
+### 16 Dec 2026: 2024 vs 2026 comparison picture, Module 6 as future scope (Rochan)
+- New picture `docs/progress/12_change_2024_2026.png`: green belt kept / lost / new at all five mines. Share of 2024-green trees no longer green: Ghugus 29%, Durgapur 11%, Lalpeth 9%, Padmapur 6%, Bhatadi 6%, against 6% for trees more than 5 km from any mine. Not validated, cause not established.
+- Farmland class and vegetation impact added as future scope Module 6 (SPDD 0.14, PLAN.md). Not built, not in the diagrams.
+
+### 16 Dec 2026: soil contamination added to future Module 6 (Rochan, proposal by Adhishree)
+- Module 6 is now soil contamination plus farmland and vegetation impact (SPDD 0.14, PLAN.md). Future scope only: not built, not in the diagrams.
+
 ## Adhishree
 
 - [x] Stage 0: review and agree the interface contract

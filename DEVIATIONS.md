@@ -23,6 +23,9 @@ Everything that differs from the original plan (`SPDD_v1_original_backup.md`): c
 | DEV-S-13 | 2026-12-16 | DEV-S-12 task split (Bhavna owns scorecard, PDF/GeoJSON, offline test) | Scorecard and GeoJSON/PDF download buttons to Adhishree; PDF report and offline test to Rochan; Bhavna owns research and documentation | Code ownership consolidated for the final day (SPDD 0.3, 0.4, 0.10) | Done (docs) |
 | DEV-S-14 | 2026-12-16 | No LLM or agent component in the MVP | Optional agentic layer after scoring: investigator and verifier agents with a plain-Python orchestrator, writing inspection briefs (SPDD 0.12) | Adds explanation and demo value; isolated so the base system is unchanged without it | Planned, only if time permits |
 | DEV-S-15 | 2026-12-16 | Deadline 16 Dec night, code freeze 16 Dec 18:00 | Prototype presentation 17 Dec 16:00, code freeze 17 Dec 12:00; quality items Q1-Q9 scheduled before new features | Deadline moved by a day (`PLAN.md`) | Done (docs) |
+| DEV-S-16 | 2026-12-16 | Bank-ochre kept as an unvalidated indicator, 20% of the water score (DEV-S-08) | Dropped from the MVP: no raster, no display, not scored. `bank_ochre_frac` stays as an empty column. Adhishree reweights `S2` over the two remaining terms | It failed its test and there is no time to fix and calibrate it before the freeze | Done (docs); score to be built without it |
+| DEV-S-17 | 2026-12-16 | Lalpeth outline = OSM pit plus clearance-document box (DEV-A-05) | Pit only, 340 to 119 ha; Lalpeth buffers, reaches and the ROI rebuilt, other mines unchanged | The box covers a village and farmland. Done by Rochan in Adhishree's files; Adhishree commits the GeoPackages | Done (local); Adhishree to commit |
+| DEV-S-18 | 2026-12-16 | Agentic layer has two agents; a chatbot over the results was rejected (on stage it could say anything) | Third optional agent: a Q&A chatbot for questions about one mine, on the same read-only tools, with a code check that every number comes from a tool result. Online only, off in the offline demo. Built last or not at all | Lets a user ask things like vegetation change at a mine since 2024; the restrictions address the original objection | Planned |
 
 ## Rochan
 
@@ -35,6 +38,11 @@ Everything that differs from the original plan (`SPDD_v1_original_backup.md`): c
 | DEV-R-05 | 2026-12-15 | `TSS_proxy` output | Removed | Nearly constant | Planned |
 | DEV-R-06 | 2026-12-15 | Satlas and Clay semantic masks in Module 1 | Indices plus WorldCover; Satlas optional; Clay dropped | No classification head; Clay not staged | Planned |
 | DEV-R-07 | 2026-12-15 | `flush_gpu(model)` in shared `env_guards.py` | `flush_gpu()` with no argument; callers `del` their own reference first. `env_guards` also sets `PROJ_DATA`/`PROJ_LIB` | Old form freed nothing; a PostGIS path broke CRS calls | Done |
+
+| DEV-R-08 | 2026-12-16 | Dust scored on all bare pixels that are not water (SPDD 3.1) | Also no dust score within 20 m of water in either epoch (`water_buffer_m`) | Shoreline pixels are dark mixes of water and bank: 24% (2026) of dark pixels were within 30 m of water. Trade-off: real coal right on a bank is not counted | Done |
+
+| DEV-R-09 | 2026-12-16 | Green belt = NDVI and NDRE thresholds on any non-water pixel (SPDD 3.1) | Also requires the pixel to be trees in ESA WorldCover 2021 | 47% (2026) and 56% (2024) of flagged pixels were cropland. Trade-off: plantations since 2021 and dumps mapped as grass or shrub do not count | Done |
+| DEV-R-10 | 2026-12-16 | NDRE anomaly = NDRE of any vegetated pixel minus the mean of the upwind forest control | NDRE of tree pixels (WorldCover, 1-pixel edge removed) minus the median NDRE of trees more than 5 km from any mine, per year. `upwind_forest_control` is no longer used by Module 1 | Against dense forest, ordinary farmland scored as stressed and mines could not be told apart. Trees against trees separates Ghugus in both years (placebo test) | Done |
 
 ## Adhishree
 
