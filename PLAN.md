@@ -1,18 +1,33 @@
-# Delivery Plan: to 16 Dec 2026 night
+# Delivery Plan: prototype presentation on 17 Dec 2026, 16:00
 
 Three people: **Rochan** (imagery to rasters, PDF report, integration), **Adhishree** (polygons and rasters to scores, full dashboard), **Bhavna** (research and documentation). Who owns which file: SPDD 0.4. Who waits on whom: SPDD 0.10.
 
-Deadline: **16 Dec, night.** Hard code freeze at **16 Dec 18:00**; the last hours are for the demo and offline test only.
+**Deadline: Thu 17 Dec, 16:00, prototype presentation.** Code freeze at **17 Dec 12:00**. After the freeze: offline test, slides, video and rehearsal only.
 
 Branches (SPDD 0.11): personal branch `<name>/<task>` from `dev`, pull request into `dev`, Rochan verifies and merges `dev` into `main`. Never commit directly to `main` or `dev`.
 
-Rules: one step at a time; each person edits only their own files; one author per commit; small pull requests; update `PROGRESS_LOG.md` and `DEVIATIONS.md` after each step; mock files first, real files at the merge point; a missing optional file is skipped, never a crash. If a block slips, use the cut list at the bottom instead of moving the freeze.
+Rules: one step at a time; each person edits only their own files; one author per commit; small pull requests; update `PROGRESS_LOG.md` and `DEVIATIONS.md` after each step; if the design changes, update `docs/diagrams/`; a missing optional file is skipped, never a crash. If a block slips, use the cut list at the bottom instead of moving the freeze.
 
-## Already done (15 Dec to early 16 Dec)
-- Mine outlines fixed (OpenStreetMap polygons).
+## Already done
+- Mine outlines from OpenStreetMap (Padmapur and Lalpeth still low confidence).
 - Interface contract agreed; mock results and mock rasters available.
-- Live and baseline Sentinel-2 composites built for the full area and checked.
-- Module 1 code written and tested on Durgapur.
+- Live (Nov-Dec 2026) and baseline (Nov-Dec 2024) Sentinel-2 composites built for the full area and checked.
+- Module 1 code written, tested on a Durgapur window only.
+- Prithvi loads offline; tested on its sample image only.
+
+## Quality items to close before new features
+
+| # | Item | Now | Target | Owner | By |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Q1 | Module 1 on the full area, both years | Tested on Durgapur only | Rasters for both years, checked at all 5 mines | Rochan | 16 Dec 12:00 |
+| Q2 | NDRE stress reference | Tested against a stand-in forest | Real `upwind_forest_control` verified and used | Adhishree (polygon), Rochan (run) | 16 Dec 13:00 |
+| Q3 | Coal dust | Low confidence, uncalibrated | `a_coal` / `a_soil` measured on our composites; false positives checked | Rochan | 16 Dec 15:00 |
+| Q4 | Green belt | Low to medium confidence | Thresholds checked at all 5 mines, cross-checked with WorldCover | Rochan | 16 Dec 16:00 |
+| Q5 | Padmapur and Lalpeth outlines | Low confidence | Confirmed or corrected; if neither, labelled "unconfirmed" in the product | Bhavna (research), Adhishree (polygons) | 16 Dec 15:00 |
+| Q6 | Tadoba ESZ boundary | Placeholder box | Official boundary on the map, or clearly labelled placeholder | Bhavna (source), Adhishree (map) | 16 Dec 15:00 |
+| Q7 | Bank-ochre ("rust crust") rule | Failed its test | Decision: fix with a water gate and iron ratio, or remove from the MVP (recommended: remove) | Rochan | 16 Dec 13:00 |
+| Q8 | Prithvi on our imagery | Sample image only | Run on the composites, agreement with MNDWI/AWEI mask reported | Rochan | 16 Dec 18:00 |
+| Q9 | Measured accuracy | None for any output | About 200-300 hand-labelled points; precision and recall for water, coal, vegetation; labelling method stated | Rochan, with Adhishree | 16 Dec 22:00 |
 
 ## Handoffs
 
@@ -20,38 +35,46 @@ Rules: one step at a time; each person edits only their own files; one author pe
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | H1 | Adhishree | Rochan | Results schema and mock results file | Done | n/a |
 | H2 | Rochan | Everyone | `s2_live_10b.tif`, `quality_clear.tif` | Done | n/a |
-| H3 | Adhishree | Rochan | Water reaches and outfall polygon | 16 Dec 10:00 | Module 2 is checked at the pit sumps only |
-| H4 | Rochan | Adhishree | Real `m1_*` and `m2_*` rasters | 16 Dec 13:00 | Adhishree stays on mocks |
-| H5 | Adhishree | Rochan, Bhavna | Real `compliance_scores` | 16 Dec 16:00 | PDF, scorecard and slides use the mock result, labelled as mock |
-| H6 | Bhavna | Adhishree | TATR boundary source and research notes on the mines | 16 Dec 12:00 | Placeholder boundary stays, labelled as placeholder |
+| H3 | Adhishree | Rochan | Water reaches and outfall polygon | 16 Dec 13:00 | Module 2 is checked at the pit sumps only |
+| H4a | Rochan | Adhishree | Real `m1_*` rasters (sent over Drive) | 16 Dec 14:00 | Adhishree stays on mocks |
+| H4b | Rochan | Adhishree | Real `m2_*` rasters (sent over Drive) | 16 Dec 21:00 | Scores run with Module 1 only, water shows "insufficient data" |
+| H5 | Adhishree | Rochan, Bhavna | Real `compliance_scores` | 17 Dec 10:00 | PDF, scorecard and slides use what exists, anything mock labelled as mock |
+| H6 | Bhavna | Adhishree | TATR boundary source and research on the mines | 16 Dec 12:00 | Placeholder boundary stays, labelled as placeholder |
 
-## Schedule: Tue 16 Dec
+## Day 1: Wed 16 Dec
 
 | Time | Rochan | Adhishree | Bhavna |
 | :--- | :--- | :--- | :--- |
-| **08:00-10:00** | Module 1 full-grid run and checks; WorldCover, DEM and slope; start Module 2 | Water reaches and outfall polygon (**H3**); compliance score, MVP mode stamp, risk categories | MPCB notice check; TATR boundary source |
-| **10:00-13:00** | Tile engine; Module 2 (water mask, FI_RB, NDTI, hue); Prithvi water layer; AMD go/no-go check | Monte Carlo interval; bank-ochre statistic; map page and scorecard on mock results | Notes on the five mines, including Padmapur and Lalpeth identity (**H6** by 12:00); data sources and references |
-| **13:00-14:00** | **Merge point:** open pull requests into `dev` and pull `dev` (**H4**); Rochan runs the verification gate and merges `dev` into `main` | | |
-| **14:00-16:00** | Full raster run; threshold calibration; PDF report on the mock results; bank-ochre raster only if on schedule | Real rasters through the score; `run_compliance.py` (**H5** by 16:00); GeoJSON and PDF download buttons | Slide draft; demo script |
-| **16:00-18:00** | PDF with real results; raster sanity checks; hardware profiling; offline (Wi-Fi off) test | Real results in the scorecard and map; cross-site sanity check; offline cache of basemap and overlays | README text; judge Q&A sheet |
-| **18:00** | **Code freeze.** Rochan verifies `dev` and merges it into `main` | | |
-| **18:00-21:00** | Model and hardware slide content | Regulatory story content; record the dashboard walkthrough with Bhavna | Final slides with real numbers and screenshots; demo video |
-| **21:00-night** | Final fixes only (through `dev`); Rochan merges to `main` and tags `v1.0` | Final rehearsal | Final rehearsal; submission documents |
+| **08:00-13:00** | Q1 Module 1 full run; WorldCover, DEM and slope; Q7 bank-ochre decision | Water reaches and outfall (**H3**); Q2 control forest; zonal statistics on mocks | MPCB notice; TATR source; Padmapur and Lalpeth research (**H6** by 12:00) |
+| **13:00-18:00** | Send Module 1 rasters (**H4a**); Q3 dust calibration; Q4 green belt; Q8 Prithvi; start Module 2 | Q5 outlines, Q6 boundary; score and risk categories; first dashboard on real Module 1 data | References and data sources; slide draft |
+| **18:00-22:00** | Module 2 full run (**H4b** by 21:00); Q9 validation | Map layers and scorecard; Monte Carlo interval; Q9 labelling with Rochan | Demo script; README text |
+| **22:00** | **Merge point:** all open pull requests into `dev`; Rochan runs the verification gate and merges `dev` into `main` | | |
 
-Done by 13:00: real `m1_*` and `m2_*` rasters for the full AOI. Done by 16:00: five real scores. Done by 18:00: PDF and GeoJSON generate, dashboard runs from local caches.
+End of day 1: the whole chain runs at least once on real data, even if it looks rough.
+
+## Day 2: Thu 17 Dec
+
+| Time | Rochan | Adhishree | Bhavna |
+| :--- | :--- | :--- | :--- |
+| **08:00-10:00** | PDF report | Real scores with Module 2 (**H5** by 10:00) | Judge Q&A sheet |
+| **10:00-12:00** | PDF with real results; sanity checks; hardware profiling; bug fixes | Real results in dashboard; download buttons; offline cache; bug fixes | Slides with real numbers and screenshots |
+| **12:00** | **Code freeze.** Rochan verifies `dev`, merges into `main`, tags `v1.0` | | |
+| **12:00-14:00** | Offline (Wi-Fi off) test on the presentation laptop | Record the dashboard walkthrough | Demo video; final slides |
+| **14:00-15:30** | Full rehearsal, at least twice, with judge questions | Full rehearsal | Full rehearsal |
+| **15:30-16:00** | Buffer. No changes | Buffer | Buffer |
+| **16:00** | **Prototype presentation** | | |
 
 ## Open items (no blockers)
-- Official TATR ESZ KML: source found by Bhavna, added to the map by Adhishree. The placeholder box covers 92% of Padmapur until then.
-- MPCB 14 Jan 2025 notice (Bhavna). If not found by 14:00 on 16 Dec, remove it from the demo script.
-- Padmapur and Lalpeth identity, and the Bhatadi lease shape (research: Bhavna; polygon changes: Adhishree).
+- MPCB 14 Jan 2025 notice (Bhavna). If not found by 18:00 on 16 Dec, remove it from the demo script.
 - Make the GitHub repository private (Rochan), after the submission rules are checked.
+- Bhatadi lease shape (research: Bhavna; polygon changes: Adhishree).
 
 ## Optional, only if time permits: agentic inspection briefs
 An extra layer on top of the finished project: an investigator agent and a verifier agent, coordinated by a plain-Python orchestrator, write a short inspection brief per mine. Design: SPDD 0.12.
 
 **The project works with or without it.** Nothing in the schedule above depends on it, and no task above waits for it.
 
-Start only if real scores are showing in the dashboard by **14:00 on 16 Dec**; otherwise it becomes a roadmap slide.
+Start only if real scores are showing in the dashboard by **08:00 on 17 Dec**; otherwise it becomes a roadmap slide.
 
 | Phase | What | Who | Time |
 | :--- | :--- | :--- | :--- |
@@ -59,14 +82,15 @@ Start only if real scores are showing in the dashboard by **14:00 on 16 Dec**; o
 | B | Verifier and orchestrator loop, all five mines | Rochan | 1.5 h |
 | C | Show the brief in the dashboard and PDF, only when its file exists | Adhishree (dashboard), Rochan (PDF) | 1 h |
 
-It does not move the 18:00 freeze. If it is not working by then, it is left out.
+It does not move the 12:00 freeze. If it is not working by then, it is left out.
 
 ## Cut list (apply in this order if behind)
-0. Agentic inspection briefs (first thing to drop).
-1. Bank-ochre raster (keep only the SPDD note).
-2. Prithvi water layer (MNDWI/AWEI only).
+0. Agentic inspection briefs.
+1. Bank-ochre rule.
+2. Tile engine and hardware profiling.
 3. Spectral diagnostics tab and before/after swipe.
 4. Monte Carlo confidence interval (show the score only).
-5. Baseline epoch for Module 1.
+5. Reduce Q9 to water and vegetation only.
+6. Prithvi layer (MNDWI/AWEI only).
 
-**Never cut:** common grid and contract, water-first dust gate, Module 1 and Module 2 rasters, five-mine ranking, "insufficient data" handling, the satellite-triage disclaimer, the offline run.
+**Never cut:** common grid and contract, water-first dust gate, Module 1 and Module 2 rasters, five-mine ranking, "insufficient data" handling, the satellite-triage disclaimer, the offline run, the rehearsal.

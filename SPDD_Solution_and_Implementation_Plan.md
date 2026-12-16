@@ -175,9 +175,10 @@ Bhavna joined as the third member. Current split (16 Dec): Rochan and Adhishree 
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | H1 | Adhishree | Rochan | Results schema and mock results file | Done | n/a |
 | H2 | Rochan | Everyone | `s2_live_10b.tif`, `quality_clear.tif` | 15 Dec night | Others keep using mocks |
-| H3 | Adhishree | Rochan | Water reaches and outfall polygon | 16 Dec 10:00 | Module 2 is checked at the pit sumps only |
-| H4 | Rochan | Adhishree | Real `m1_*` and `m2_*` rasters | 16 Dec 13:00 | Adhishree stays on mocks |
-| H5 | Adhishree | Rochan, Bhavna | Real `compliance_scores` | 16 Dec 16:00 | PDF, scorecard and slides use the mock result, labelled as mock |
+| H3 | Adhishree | Rochan | Water reaches and outfall polygon | 16 Dec 13:00 | Module 2 is checked at the pit sumps only |
+| H4a | Rochan | Adhishree | Real `m1_*` rasters | 16 Dec 14:00 | Adhishree stays on mocks |
+| H4b | Rochan | Adhishree | Real `m2_*` rasters | 16 Dec 21:00 | Scores run with Module 1 only, water shows `insufficient data` |
+| H5 | Adhishree | Rochan, Bhavna | Real `compliance_scores` | 17 Dec 10:00 | PDF, scorecard and slides use what exists, anything mock labelled as mock |
 | H6 | Bhavna | Adhishree | TATR boundary source and research notes on the mines | 16 Dec 12:00 | Placeholder boundary stays, labelled as placeholder |
 
 The map (`app/map_view.py`) and the scorecard (`app/scorecard.py`), both Adhishree's, are separate files on one page. They share the selected mine through `st.session_state["selected_mine"]`, which holds a `mine_id` from `contracts.MINE_IDS`.
@@ -246,7 +247,7 @@ modules -> scoring -> compliance_scores.csv         (base system, unchanged)
 
 **Acceptance check:** delete `src/agents/` and `data/outputs/briefs/`; the pipeline, dashboard and PDF must still run.
 
-**Go/no-go:** build only if real scores are showing in the dashboard by 14:00 on 16 Dec. Otherwise it is presented as roadmap.
+**Go/no-go:** build only if real scores are showing in the dashboard by 08:00 on 17 Dec. Otherwise it is presented as roadmap.
 
 ---
 

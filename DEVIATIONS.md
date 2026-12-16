@@ -22,6 +22,7 @@ Everything that differs from the original plan (`SPDD_v1_original_backup.md`): c
 | DEV-S-12 | 2026-12-15 | DEV-S-10 task split (WorldCover/DEM/profiling, Monte Carlo, map with Bhavna) | WorldCover, DEM, slope, profiling back to Rochan; Monte Carlo, dashboard page and map to Adhishree; Bhavna keeps scorecard, PDF/GeoJSON, checks and demo materials | Task list rebalanced after review (SPDD 0.3, 0.10) | Done (docs) |
 | DEV-S-13 | 2026-12-16 | DEV-S-12 task split (Bhavna owns scorecard, PDF/GeoJSON, offline test) | Scorecard and GeoJSON/PDF download buttons to Adhishree; PDF report and offline test to Rochan; Bhavna owns research and documentation | Code ownership consolidated for the final day (SPDD 0.3, 0.4, 0.10) | Done (docs) |
 | DEV-S-14 | 2026-12-16 | No LLM or agent component in the MVP | Optional agentic layer after scoring: investigator and verifier agents with a plain-Python orchestrator, writing inspection briefs (SPDD 0.12) | Adds explanation and demo value; isolated so the base system is unchanged without it | Planned, only if time permits |
+| DEV-S-15 | 2026-12-16 | Deadline 16 Dec night, code freeze 16 Dec 18:00 | Prototype presentation 17 Dec 16:00, code freeze 17 Dec 12:00; quality items Q1-Q9 scheduled before new features | Deadline moved by a day (`PLAN.md`) | Done (docs) |
 
 ## Rochan
 

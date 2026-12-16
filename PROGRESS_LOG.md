@@ -144,6 +144,12 @@ Update only your own column.
 - Only if time permits and the rest of the project works. The base system does not depend on it. Nothing implemented yet.
 - Deviation: DEV-S-14.
 
+### 16 December 2026 — Plan redone for the 17 Dec presentation [Rochan]
+- Prototype presentation is 17 Dec at 16:00. Code freeze moved to 17 Dec 12:00.
+- `PLAN.md` rewritten as a two-day schedule, with quality items Q1-Q9 (full-area Module 1, calibration, low-confidence outlines, TATR boundary, bank-ochre decision, Prithvi on our imagery, measured accuracy) ahead of new features.
+- Handoff times updated in SPDD 0.10 and both guides. Diagram generator added as `docs/diagrams/make_diagrams.py`. No design change, so the diagrams themselves are unchanged.
+- Deviation: DEV-S-15.
+
 ## Rochan
 
 - [x] Stage 0: repository, `.gitignore`, `requirements.txt`, `contracts.py`, config split, move `build_vectors.py`
