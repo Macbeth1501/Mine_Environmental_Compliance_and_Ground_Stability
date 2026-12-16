@@ -35,7 +35,7 @@ flowchart TB
   end
   subgraph O["5. Delivery"]
     E1["compliance_scores.csv / .geojson"]
-    E2["Streamlit dashboard"]
+    E2["Streamlit dashboard<br/>+ live Analyse on a mine or area"]
     E3["PDF audit report"]
     E1 --> E2
     E1 --> E3

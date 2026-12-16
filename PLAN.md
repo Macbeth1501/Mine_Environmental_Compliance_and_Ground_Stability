@@ -37,7 +37,7 @@ Rules: one step at a time; each person edits only their own files; one author pe
 | H2 | Rochan | Everyone | `s2_live_10b.tif`, `quality_clear.tif` | Done | n/a |
 | H3 | Adhishree | Rochan | Water reaches and outfall polygon | 16 Dec 13:00 | Module 2 is checked at the pit sumps only |
 | H4a | Rochan | Adhishree | Real `m1_*` rasters (sent over Drive) | 16 Dec 14:00 | Adhishree stays on mocks |
-| H4b | Rochan | Adhishree | Real `m2_*` rasters (sent over Drive) | 16 Dec 21:00 | Scores run with Module 1 only, water shows "insufficient data" |
+| H4b | Rochan | Adhishree | Real `m2_*` rasters (sent over Drive). **Built 16 Dec, `3_module2_rasters.zip`; plus pool screening `m2_water_pools.geojson`** | 16 Dec 21:00 | Scores run with Module 1 only, water shows "insufficient data" |
 | H5 | Adhishree | Rochan, Bhavna | Real `compliance_scores` | 17 Dec 10:00 | PDF, scorecard and slides use what exists, anything mock labelled as mock |
 | H6 | Bhavna | Adhishree | TATR boundary source and research on the mines | 16 Dec 12:00 | Placeholder boundary stays, labelled as placeholder |
 
@@ -68,6 +68,18 @@ End of day 1: the whole chain runs at least once on real data, even if it looks 
 - MPCB 14 Jan 2025 notice (Bhavna). If not found by 18:00 on 16 Dec, remove it from the demo script.
 - Make the GitHub repository private (Rochan), after the submission rules are checked.
 - Bhatadi lease shape (research: Bhavna; polygon changes: Adhishree).
+
+## Run analysis on a mine or area (added 16 Dec)
+The user picks a mine or draws a box, presses Analyse and sees vegetation, tree change, dust or water computed live. Design: SPDD 0.12a.
+
+| Step | What | Who | Done by |
+| :--- | :--- | :--- | :--- |
+| 1 | Analysis function: area in, maps and numbers out, for the 5 mines | Rochan | 16 Dec 22:00 |
+| 2 | Analyse button and result panel in the dashboard | Adhishree | 17 Dec 09:00 |
+| 3 | Same thing for a box drawn on the map | Rochan + Adhishree | 17 Dec 10:00 |
+| 4 | Test with Wi-Fi off; hide the button if it is not reliable | Both | 17 Dec 12:00 |
+
+Comes before the agentic layer. If behind, drop step 3 first, then the whole feature; the precomputed dashboard does not depend on it.
 
 ## Optional, only if time permits: agentic inspection briefs
 An extra layer on top of the finished project: an investigator agent and a verifier agent, coordinated by a plain-Python orchestrator, write a short inspection brief per mine, and a third Q&A agent (chatbot) answers typed questions about a mine. Design: SPDD 0.12.
