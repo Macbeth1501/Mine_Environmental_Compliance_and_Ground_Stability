@@ -88,7 +88,7 @@ Rules:
 | `quality_clear.tif` | 1 = clear pixel in the live composite, 0 = not |
 | `m1_fcd.tif` | Coal/dust fraction 0-1 on bare, non-water pixels |
 | `m1_greenbelt.tif` | 1 = healthy canopy, 0 = other |
-| `m1_ndre_anomaly.tif` | NDRE minus upwind control mean |
+| `m1_ndre_anomaly.tif` | Tree pixels only: NDRE minus the median NDRE of trees more than 5 km from any mine (changed 16 Dec, DEV-R-10) |
 | `m2_water.tif` | 1 = water |
 | `m2_fi_rb.tif`, `m2_ndti.tif`, `m2_hue_deg.tif` | Values on water pixels, nodata elsewhere |
 | `m2_bank_ochre.tif` | 1 = ferric bank crust candidate |
@@ -155,6 +155,7 @@ Adhishree proposed three changes. Each was checked against the code and real ima
 - Open risk: Prithvi was trained on L1C imagery and we feed L2A. It stays supporting evidence until validated.
 
 **2. Bank-ochre supplement.**
+- **Decision, 16 December: dropped from the MVP (DEV-S-16).** No `m2_bank_ochre.tif` is produced, nothing is displayed, and it is not part of the score. `bank_ochre_frac` stays in the results columns and is left empty. The rest of Module 2 is unchanged. Wherever later text mentions bank-ochre (including the 0.20 term in the `S2` formula), this decision wins. The notes below are kept as the record of why.
 - Test on 28 Nov 2026 imagery at all five sites (`docs/progress/05_bank_ochre_test.png`): the Section 3.2 bank rule flags 2.8-4.8% of bare ground, but only 0.0-0.4% of the flagged pixels lie within 30 m of water. The flagged pixels are dry pit floors, benches and roofs, and their median `B11/B8A` (1.43) is close to other bare ground (1.14-1.30). The rule is **not specific to drain banks**.
 - `m2_bank_ochre.tif` is not generated yet (Module 2 is not built).
 - Before use it needs: (a) a spatial gate, only pixels within 30 m of water or of the traced outfall; (b) an iron cue (`B4/B2`) added to the SWIR ratio; (c) thresholds calibrated on real pixels at the Durgapur outfall.
@@ -217,12 +218,13 @@ One-time setup (Rochan): create `dev` from `main` and push it; in GitHub setting
 
 **What it does.** After scoring, it writes a short inspection brief per mine: why the mine got its risk category, what an officer should check on site, and what could not be assessed.
 
-**Components: two AI agents and one plain-Python orchestrator.**
+**Components: three AI agents and one plain-Python orchestrator.**
 
 | Component | Uses an LLM? | Job |
 | :--- | :--- | :--- |
 | Investigator agent | Yes | Chooses which read-only tools to call (`get_scores`, `compare_baseline`, `zone_stats`) and drafts the brief from the results |
 | Verifier agent | Yes, plus code checks | Rejects numbers that are not in the tool results, guessed causes, and claims about pH, legality or guilt |
+| Q&A agent (chatbot) | Yes, plus code checks | Answers a user's typed question about one mine, e.g. "how did vegetation change at Ghugus since 2024?". Uses the same read-only tools; an answer containing a number that is not in the tool results is not shown. Needs internet; hidden when there is no API key or connection (DEV-S-18) |
 | Orchestrator | No | Loops over the mines, skips deep investigation for Low-risk mines, sends a rejected draft back once, falls back to template text on failure |
 
 ```
@@ -243,11 +245,32 @@ modules -> scoring -> compliance_scores.csv         (base system, unchanged)
 3. It only reads existing outputs and only writes to `data/outputs/briefs/`. It never changes a score, raster or results column, and `contracts.RESULT_COLUMNS` does not change.
 4. The dashboard and the PDF show a brief only if its file exists. No file means no section, no error and no empty box.
 5. Its packages and API key are not required to install or run the base project. The key is read from an untracked `.env` file.
-6. Briefs are generated before the demo and cached, so the offline demo needs no LLM.
+6. Briefs are generated before the demo and cached, so the offline demo needs no LLM. The Q&A agent is the one online-only part and is switched off in the offline demo.
 
 **Acceptance check:** delete `src/agents/` and `data/outputs/briefs/`; the pipeline, dashboard and PDF must still run.
 
 **Go/no-go:** build only if real scores are showing in the dashboard by 08:00 on 17 Dec. Otherwise it is presented as roadmap.
+
+## 0.13 Future Scope: Module 5, Coal-Dust Impact on Solar Panels
+
+**Status: future scope. Not designed in detail, not built, not in the MVP or the diagrams.** Track solar installations in the Chandrapur region and study whether panels closer to or downwind of coal mines lose more output to dust. It would need: panel locations (OSM or very high resolution imagery; small rooftop arrays are not resolvable at Sentinel-2's 10 m), generation or performance data from plant owners, cleaning schedules, wind data, and reference plants far from the mines. Satellite imagery alone cannot establish an output loss or that coal dust caused it.
+
+## 0.14 Future Scope: Module 6, Soil Contamination and Vegetation Impact
+
+**Status: future scope (proposed by Adhishree, 16 Dec). Not built, not in the MVP or the diagrams.**
+
+It asks four separate questions, which must not be merged into one claim:
+
+| Question | What it needs |
+| :--- | :--- |
+| Is dark soil coal dust, fly ash or natural black cotton soil? | Soil survey map, hyperspectral imagery (EMIT, EnMAP, PRISMA), Sentinel-1 for moisture, lab-confirmed samples of local soil, coal and ash |
+| Is the soil becoming acidic or hazardous? | Lab reports over 5-10 years: pH, sulfate, heavy metals, PAHs, at 0-5 cm and 15-20 cm depth |
+| Are crops and other vegetation affected? | Farmland as its own class, crop type, sowing and harvest dates, irrigation, many dates across seasons, yield records or field surveys |
+| Is industrial expansion contributing? | Mine production and expansion, CSTPS generation and ash records, other industries, air quality (MPCB), wind and rain (IMD, ERA5), drainage from a DEM |
+
+**Phases:** (1) soil baseline map and reference areas, (2) historical lab, industry and weather data, (3) hyperspectral analysis validated on lab samples, (4) models for contamination likelihood, pH and metals (start with Random Forest or XGBoost, validate on unseen locations and years), (5) forecasting and risk indices (Igeo, PLI, Nemerow, PERI).
+
+**Limits:** satellite imagery cannot measure pH or metal concentrations. Estimated values must be shown separately from measured ones. An association with an industrial source does not prove that source caused the contamination. A consistent 5-10 year public soil dataset for these mines may not exist, so new sampling may be needed.
 
 ---
 

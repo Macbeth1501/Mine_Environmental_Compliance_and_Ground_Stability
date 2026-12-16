@@ -44,6 +44,7 @@ flowchart TB
     G1["Orchestrator (Python)"] --> G2["Investigator agent"] --> G3["Verifier agent"]
     G3 -- reject --> G1
     G3 -- pass --> G4["Inspection brief JSON"]
+    G5["Q&A agent (chatbot), read-only tools"]
   end
   A1 --> B1
   A2 --> B4
@@ -67,6 +68,8 @@ flowchart TB
   E1 -.-> G1
   G4 -.-> E2
   G4 -.-> E3
+  E1 -.-> G5
+  G5 -.-> E2
 ```
 
 ## Pipeline
@@ -93,6 +96,7 @@ flowchart TD
   S13 -->|pass| S14["Inspection brief"]
   S14 -.-> S9
   S14 -.-> S10
+  S9 -.->|optional: user question| S16["Q&A agent (chatbot)"]
   S9 --> S15["12. Officer inspects on site"]
   S10 --> S15
 ```

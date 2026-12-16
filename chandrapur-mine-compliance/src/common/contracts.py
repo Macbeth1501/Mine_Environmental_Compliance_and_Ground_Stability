@@ -47,7 +47,7 @@ OUTPUT_RASTERS = {
     "quality_clear": (RASTER_DIR, "uint8", 1),      # 1 = clear pixel
     "m1_fcd": (RASTER_DIR, "float32", 1),           # coal/dust fraction 0-1
     "m1_greenbelt": (RASTER_DIR, "uint8", 1),       # 1 = healthy canopy
-    "m1_ndre_anomaly": (RASTER_DIR, "float32", 1),  # NDRE minus upwind control mean
+    "m1_ndre_anomaly": (RASTER_DIR, "float32", 1),  # tree pixels only: NDRE minus median NDRE of trees > 5 km from any mine
     "m2_water": (RASTER_DIR, "uint8", 1),           # 1 = water
     "m2_fi_rb": (RASTER_DIR, "float32", 1),         # water pixels only
     "m2_ndti": (RASTER_DIR, "float32", 1),          # water pixels only

@@ -19,13 +19,13 @@ Rules: one step at a time; each person edits only their own files; one author pe
 
 | # | Item | Now | Target | Owner | By |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Q1 | Module 1 on the full area, both years | Tested on Durgapur only | Rasters for both years, checked at all 5 mines | Rochan | 16 Dec 12:00 |
-| Q2 | NDRE stress reference | Tested against a stand-in forest | Real `upwind_forest_control` verified and used | Adhishree (polygon), Rochan (run) | 16 Dec 13:00 |
+| Q1 | Module 1 on the full area, both years | **Done 16 Dec 08:00.** Uncalibrated; findings for Q2-Q5 in `PROGRESS_LOG.md` | Rasters for both years, checked at all 5 mines | Rochan | 16 Dec 12:00 |
+| Q2 | NDRE stress reference | **Done 16 Dec.** Trees compared with trees far from any mine (DEV-R-10); control polygon no longer needed | Real `upwind_forest_control` verified and used | Adhishree (polygon), Rochan (run) | 16 Dec 13:00 |
 | Q3 | Coal dust | Low confidence, uncalibrated | `a_coal` / `a_soil` measured on our composites; false positives checked | Rochan | 16 Dec 15:00 |
-| Q4 | Green belt | Low to medium confidence | Thresholds checked at all 5 mines, cross-checked with WorldCover | Rochan | 16 Dec 16:00 |
-| Q5 | Padmapur and Lalpeth outlines | Low confidence | Confirmed or corrected; if neither, labelled "unconfirmed" in the product | Bhavna (research), Adhishree (polygons) | 16 Dec 15:00 |
+| Q4 | Green belt | **Crops removed 16 Dec** (restricted to WorldCover trees). No measured accuracy until Q9 | Thresholds checked at all 5 mines, cross-checked with WorldCover | Rochan | 16 Dec 16:00 |
+| Q5 | Padmapur and Lalpeth outlines | Low confidence. Lalpeth cut to the pit only on 16 Dec (DEV-S-17); identity of both still unconfirmed | Confirmed or corrected; if neither, labelled "unconfirmed" in the product | Bhavna (research), Adhishree (polygons) | 16 Dec 15:00 |
 | Q6 | Tadoba ESZ boundary | Placeholder box | Official boundary on the map, or clearly labelled placeholder | Bhavna (source), Adhishree (map) | 16 Dec 15:00 |
-| Q7 | Bank-ochre ("rust crust") rule | Failed its test | Decision: fix with a water gate and iron ratio, or remove from the MVP (recommended: remove) | Rochan | 16 Dec 13:00 |
+| Q7 | Bank-ochre ("rust crust") rule | **Decided 16 Dec: dropped from the MVP** (DEV-S-16) | Decision: fix with a water gate and iron ratio, or remove from the MVP (recommended: remove) | Rochan | 16 Dec 13:00 |
 | Q8 | Prithvi on our imagery | Sample image only | Run on the composites, agreement with MNDWI/AWEI mask reported | Rochan | 16 Dec 18:00 |
 | Q9 | Measured accuracy | None for any output | About 200-300 hand-labelled points; precision and recall for water, coal, vegetation; labelling method stated | Rochan, with Adhishree | 16 Dec 22:00 |
 
@@ -70,7 +70,7 @@ End of day 1: the whole chain runs at least once on real data, even if it looks 
 - Bhatadi lease shape (research: Bhavna; polygon changes: Adhishree).
 
 ## Optional, only if time permits: agentic inspection briefs
-An extra layer on top of the finished project: an investigator agent and a verifier agent, coordinated by a plain-Python orchestrator, write a short inspection brief per mine. Design: SPDD 0.12.
+An extra layer on top of the finished project: an investigator agent and a verifier agent, coordinated by a plain-Python orchestrator, write a short inspection brief per mine, and a third Q&A agent (chatbot) answers typed questions about a mine. Design: SPDD 0.12.
 
 **The project works with or without it.** Nothing in the schedule above depends on it, and no task above waits for it.
 
@@ -81,8 +81,13 @@ Start only if real scores are showing in the dashboard by **08:00 on 17 Dec**; o
 | A | Investigator with two read-only tools, one mine, in the terminal | Rochan | 1.5 h |
 | B | Verifier and orchestrator loop, all five mines | Rochan | 1.5 h |
 | C | Show the brief in the dashboard and PDF, only when its file exists | Adhishree (dashboard), Rochan (PDF) | 1 h |
+| D | Q&A chatbot on the same tools, after A-C work | Rochan (agent), Adhishree (chat box) | 1.5 h |
 
 It does not move the 12:00 freeze. If it is not working by then, it is left out.
+
+## Future scope (not for this prototype)
+- Module 5: track solar panels around Chandrapur to study the effect of coal dust on them. Details: SPDD 0.13.
+- Module 6: soil contamination (coal dust vs black soil, acidity, heavy metals) and the impact on farmland and other vegetation. Proposed by Adhishree. Needs lab data. Details: SPDD 0.14.
 
 ## Cut list (apply in this order if behind)
 0. Agentic inspection briefs.

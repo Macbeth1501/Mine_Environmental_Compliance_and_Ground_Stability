@@ -16,6 +16,7 @@ pixel_thresholds:
   a_soil: 0.10
   water_mndwi_min: 0.15       # water = MNDWI above this AND AWEI_sh above 0; masked out before the dust gate
   bare_ndvi_max: 0.25         # bare surface for FCD
+  water_buffer_m: 20          # no FCD this close to water (either epoch): shoreline pixels are dark mixes of water and bank
   veg_ndvi_min: 0.30          # vegetation for the NDRE anomaly
   greenbelt_ndvi_min: 0.45    # healthy canopy
   greenbelt_ndre_min: 0.30
