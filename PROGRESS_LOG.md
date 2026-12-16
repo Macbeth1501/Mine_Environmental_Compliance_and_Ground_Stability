@@ -1,4 +1,4 @@
-# Progress Log
+﻿# Progress Log
 
 Chandrapur Mine Environmental Compliance and Ground Stability.
 
@@ -303,6 +303,11 @@ _None yet._
 - Deviations: DEV-A-05 to DEV-A-07 done.
 - **Pending:** commit and push (manual); tell Adhishree.
 
+### 16 December 2026 — Real Module 1 Zonal Stats, Compliance Scoring, Monte Carlo & Dashboard [Adhishree]
+- Built src/fusion/zonal_stats.py, src/fusion/compliance.py, and scripts/run_compliance.py aligned with contracts.py and DEV-S-16 (bank-ochre dropped; green-belt evaluated inside the 500 m peripheral buffer zone_b_air_500m against the 33% norm; m1_ndre_anomaly aggregated via median over zone_b_air_500m).
+- Executed on real 2024/2026 Module 1 rasters (--m1-only, water_status = "insufficient data" until Module 2 arrives at 21:00) with 2,000-trial Monte Carlo 90% confidence intervals (compliance_scores.csv & compliance_scores.geojson): ghugus_oc (35.2, [28.3, 41.5]), hatadi_oc (24.9, [17.9, 31.2]), padmapur_oc (24.0, [17.1, 30.3]), durgapur_oc (12.6, [5.7, 19.0]), hindustan_lalpeth_oc ( .0, [0.0, 6.3]).
+- Built the offline-capable Streamlit dashboard (pp/streamlit_app.py, pp/map_view.py, pp/scorecard.py) with interactive Folium layers, local raster PNG overlays, five-mine ranked scorecard, provisional triage disclaimer, and GeoJSON/PDF download buttons.
+
 ## Bhavna
 
 ### Checklist
@@ -314,3 +319,4 @@ _None yet._
 
 ### Entries
 (Bhavna adds entries here.)
+
