@@ -133,6 +133,17 @@ Update only your own column.
 - Verified: contracts import and `check_results` run. Nothing else was run.
 - **Pending:** commit (manual); tell Adhishree and add Bhavna on GitHub.
 
+### 16 December 2026 — Task split updated [Rochan]
+- Rochan: adds the PDF report and the offline test. Adhishree: adds the scorecard and the GeoJSON / PDF download buttons. Bhavna: research and documentation.
+- Updated SPDD Part 0 and owner labels, `PLAN.md`, both guides and the ownership comments in `contracts.py` (no change to names, columns or paths).
+- Deviation: DEV-S-13.
+- **Pending:** commit and pull request into `dev` (manual); ask Adhishree and Bhavna to pull or read the new docs.
+
+### 16 December 2026 — Agentic layer scoped as optional [Rochan]
+- Designed an optional layer on top of the pipeline: investigator agent + verifier agent, coordinated by a plain-Python orchestrator, writing an inspection brief per mine (SPDD 0.12, `PLAN.md`).
+- Only if time permits and the rest of the project works. The base system does not depend on it. Nothing implemented yet.
+- Deviation: DEV-S-14.
+
 ## Rochan
 
 - [x] Stage 0: repository, `.gitignore`, `requirements.txt`, `contracts.py`, config split, move `build_vectors.py`
@@ -142,7 +153,8 @@ Update only your own column.
 - [ ] Tile engine
 - [ ] Module 1
 - [ ] Module 2
-- [ ] Calibration and hardware profiling
+- [ ] PDF report
+- [ ] Calibration, hardware profiling and offline test
 
 ### Entries
 ### 15 December 2026 — F1 GPU memory release and PROJ path (SPDD 0.2, problems 9 and 10)
@@ -192,9 +204,8 @@ Update only your own column.
 - [ ] Official TATR ESZ KML; redraw ash bund
 - [x] Mock rasters
 - [ ] Zonal statistics, score, Monte Carlo
-- [ ] Dashboard, GeoJSON, PDF
-- [ ] Verify the MPCB notice
-- [ ] Sanity check and offline test
+- [ ] Dashboard: map, scorecard, GeoJSON and PDF download buttons
+- [ ] Sanity check of the scores
 
 ### Entries
 _None yet._
@@ -217,11 +228,11 @@ _None yet._
 ## Bhavna
 
 ### Checklist
-- [ ] Setup and smoke test
-- [ ] Scorecard table and cards on the mock results
-- [ ] PDF and GeoJSON export
-- [ ] MPCB notice check, offline test
-- [ ] Slides, demo video, README
+- [ ] MPCB notice check
+- [ ] TATR boundary source
+- [ ] Notes on the five mines, references
+- [ ] Slides, demo script and video, judge Q&A sheet
+- [ ] README
 
 ### Entries
 (Bhavna adds entries here.)

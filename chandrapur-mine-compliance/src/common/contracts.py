@@ -1,7 +1,7 @@
-"""Interface contract between Rochan (rasters), Adhishree (vectors, scores, map) and Bhavna
-(scorecard, reports).
+"""Interface contract between Rochan (rasters, PDF report) and Adhishree (vectors, scores,
+dashboard).
 
-The three people exchange files only. Every shared name, path, grid value and nodata
+They exchange files only. Every shared name, path, grid value and nodata
 value is defined here (SPDD section 0.5). This file is shared: change it only when
 everyone affected agrees, and record the change in DEVIATIONS.md.
 """
@@ -70,8 +70,8 @@ VECTOR_LAYERS = {
     "inference_roi_mask": ("name",),
 }
 
-# ---------------------------------------------------------------- Results (Adhishree -> Bhavna)
-# One row per mine. PROPOSED in SPDD 0.10: Adhishree confirms or changes these before Bhavna builds on them.
+# ---------------------------------------------------------------- Results (Adhishree -> dashboard and Rochan's PDF report)
+# One row per mine. Confirmed by Adhishree on 15 Dec (SPDD 0.10).
 # Values that cannot be computed are empty (null), never zero.
 RESULT_DIR = PROJECT_ROOT / "data" / "outputs"
 RESULT_GEOJSON = RESULT_DIR / "compliance_scores.geojson"

@@ -6,7 +6,7 @@ Project: Chandrapur Mine Environmental Compliance and Ground Stability.
 
 You turn polygons and rasters into per-mine results: mine outlines, water reaches, TATR boundary, zonal statistics, upstream/downstream deltas, bank-ochre statistic and the compliance score. You do **not** need a GPU, PyTorch or the model files.
 
-> **Update (SPDD 0.10):** Bhavna has joined. She owns the scorecard section of the dashboard, the PDF and GeoJSON export, the MPCB notice check and the demo materials. You own the dashboard page and map (`app/streamlit_app.py`, `app/map_view.py`) and the Monte Carlo interval, in addition to the polygons, statistics and score. Your first task is the **results file** she reads: confirm or change `contracts.RESULT_COLUMNS` and write a mock `compliance_scores` file so she can start. The mine outlines are already fixed on `main` (OSM polygons); Part A2's outline tracing is replaced by checking them. The schedule is in `PLAN.md`.
+> **Update (16 Dec, SPDD 0.10):** You own the whole dashboard: page and map (`app/streamlit_app.py`, `app/map_view.py`), the scorecard (`app/scorecard.py`) and the GeoJSON and PDF download buttons, in addition to the polygons, statistics, score and Monte Carlo interval. Rochan builds the PDF itself. Bhavna owns research and documentation, and will send you the TATR boundary source and notes on the mines. The mine outlines are already fixed (OSM polygons); Part A2's outline tracing is replaced by checking them. The schedule is in `PLAN.md`.
 
 Read SPDD **Part 0** first (`SPDD_Solution_and_Implementation_Plan.md`), mainly 0.3 (work split), 0.4 (which files are yours) and 0.5 (file formats you exchange with Rochan).
 
@@ -40,9 +40,8 @@ The locations are unverified, so trust what you see in the image and note any la
 
 Keep these files. They go into `chandrapur-mine-compliance/data/vectors/external/` once you have the repository.
 
-### A3. Collect two documents
-- **TATR boundary:** download the Eco-Sensitive Zone KML from the [Chandrapur district page](https://chanda.nic.in/en/tadoba-andhari-tiger-reserve/) and save it as `tatr_esz.kml`.
-- **MPCB notice:** find the 14 January 2025 Proposed Directions to WCL Durgapur Opencast Mine (`No. MPCB/ROC/TB/PD/B-2501140004`). We have not verified it exists as described. Report either way.
+### A3. TATR boundary
+Bhavna finds the source of the official Eco-Sensitive Zone KML (and checks the MPCB notice). When you get it, save it as `tatr_esz.kml` and add it to the vectors.
 
 ## Part B — After Rochan shares the repository
 
@@ -106,4 +105,7 @@ Then open a pull request into **`dev`** (not `main`). Rochan checks `dev` and me
 4. Write `scripts/make_mock_outputs.py` (fake rasters in the SPDD 0.5 format).
 5. Zonal statistics, deltas, bank-ochre statistic and score.
 6. Results files (`compliance_scores.geojson` and `.csv`) and `scripts/run_compliance.py`.
-7. Monte Carlo interval, then the map page and layers (`app/map_view.py`). The scorecard, PDF and GeoJSON belong to Bhavna.
+7. Monte Carlo interval, then the map page and layers (`app/map_view.py`).
+8. Scorecard below the map (`app/scorecard.py`): one row per mine sorted by total score, risk colours (Low green, Watch amber, Critical red), KPI cards for the selected mine, the satellite-triage disclaimer. Empty values show "no data"; `insufficient data` shows as written, never as zero.
+9. Download buttons for `compliance_scores.geojson` and for the PDF in `data/outputs/reports/` (shown only when the file exists).
+10. **Optional, only if everything above works and there is time** (SPDD 0.12): for the selected mine, show `data/outputs/briefs/<mine_id>.json` under the scorecard if that file exists. If it does not exist, show nothing.
