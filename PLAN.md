@@ -74,7 +74,7 @@ The user picks a mine or draws a box, presses Analyse and sees vegetation, tree 
 
 | Step | What | Who | Done by |
 | :--- | :--- | :--- | :--- |
-| 1 | Analysis function: area in, maps and numbers out, for the 5 mines | Rochan | 16 Dec 22:00 |
+| 1 | Analysis function: area in, maps and numbers out, for the 5 mines. **Done 16 Dec**, `src/analyse.py` | Rochan | 16 Dec 22:00 |
 | 2 | Analyse button and result panel in the dashboard | Adhishree | 17 Dec 09:00 |
 | 3 | Same thing for a box drawn on the map | Rochan + Adhishree | 17 Dec 10:00 |
 | 4 | Test with Wi-Fi off; hide the button if it is not reliable | Both | 17 Dec 12:00 |
