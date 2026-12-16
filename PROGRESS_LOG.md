@@ -645,6 +645,17 @@ Update only your own column.
 - Prithvi misses parts of dark deep lakes; our formula misses some narrow river. Picture: `docs/progress/22_prithvi_vs_our_water.png`.
 - Agreement between two methods, not accuracy. No map or score changed.
 
+### 16 Dec 2026: accuracy labelling tool (Rochan, Q9)
+- New `scripts/validate_accuracy.py`: `label` opens a blind labelling page for 200 stratified random points, `score` computes precision, recall and area-weighted accuracy.
+- Tested end to end in a temporary folder. Labelling not done yet, so there is no accuracy number yet.
+
+### 16 Dec 2026: accuracy measured (Rochan, Q9)
+- 200 points labelled blind, 181 usable. Right when flagged: water 98% (89-100), healthy trees 100% (93-100), coal 73% (58-84). Area-weighted overall 62%, mainly because we miss trees.
+- Answers in `chandrapur-mine-compliance/data/validation/`; details in Technical_details section 13.
+
+### 16 Dec 2026: picture of the zones and scores (Rochan)
+- Added `docs/progress/23_adhishree_zones_and_scores.png` from Adhishree's zones and scoring code, for explaining their part.
+
 ### 16 Dec 2026: coal dust calibration and false-alarm check (Rochan)
 - 12 largest dust detections checked against the photo: all real coal. Bare farmland away from coal: 0.63% flagged (2026), 0.38% (2024).
 - Measured end members on our composite; kept the existing a_coal / a_soil (better precision). No rasters or scores changed.
