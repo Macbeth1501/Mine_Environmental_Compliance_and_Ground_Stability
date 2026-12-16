@@ -30,7 +30,7 @@ def load_thresholds() -> dict:
 def compute_m1(refl: np.ndarray, thr: dict, control_ndre_mean: float | None = None, worldcover: np.ndarray | None = None):
     """Module 1 rasters for one (10, h, w) block. Returns (fcd, greenbelt, ndre_anomaly).
 
-    worldcover is optional (Bhavna's file); where given, cropland is not scored as coal dust.
+    worldcover is optional (from ingestion); where given, cropland is not scored as coal dust.
     control_ndre_mean is optional; without it the anomaly is all nodata.
     """
     r = sp.to_nan(refl)
