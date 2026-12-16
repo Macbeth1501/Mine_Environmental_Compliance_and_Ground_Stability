@@ -275,6 +275,27 @@ Update only your own column.
 ### 16 Dec 2026: soil contamination added to future Module 6 (Rochan, proposal by Adhishree)
 - Module 6 is now soil contamination plus farmland and vegetation impact (SPDD 0.14, PLAN.md). Future scope only: not built, not in the diagrams.
 
+### 16 Dec 2026: Module 2 built and run on both years (Rochan)
+- New `src/modules/m2_water.py`; `python -m scripts.run_rasters m2`. 8 rasters, all pass the contract check, rerun is byte-identical. Handoff: `data/outputs/handoff_16dec/3_module2_rasters.zip`.
+- Rivers: no iron-ratio shift across Ghugus, Bhatadi or Padmapur in either year. Durgapur and Lalpeth cannot be compared until two reach polygons are moved onto water (Adhishree).
+- Pit water: the reddest pool inside Durgapur had a higher iron ratio and was muddier than every lake more than 5 km from any mine, in both years (94 and 86 lakes). Cause not established, needs a water sample.
+- Pictures `13_module2_water.png` and `14_durgapur_red_water.png`. Deviations DEV-R-11, DEV-R-12. SPDD 3.2 Revision 4.
+- Still open: Prithvi on our imagery (Q8), accuracy on labelled points (Q9), hue sensor correction.
+
+### 16 Dec 2026: live analysis added to the plan (Rochan)
+- Planned an Analyse button: run vegetation, tree change, dust or water on a mine or a drawn box. SPDD 0.12a, PLAN.md, DEV-S-19, diagrams 01-03 updated. Not built yet.
+
+### 16 Dec 2026: Module 2 pool screening (Rochan)
+- New `src/modules/m2_pools.py`; `python -m scripts.run_rasters pools`. Output `data/outputs/m2_water_pools.geojson`.
+- Flagged: 2 of 11 water bodies at the mines in 2024 (Durgapur, Bhatadi), 1 of 8 in 2026 (Durgapur); 3 of 86 and 3 of 94 lakes far from mines. Bhatadi is a weak case (pale green, borderline).
+- Checks: values recomputed from raw bands match exactly; Durgapur is flagged in all 28 of 32 setting combinations where its pool is large enough to be tested. Cause not established.
+- Pictures `15_water_pool_screening.png`, `16_flagged_pools_photos.png`. DEV-R-13.
+
+### 16 Dec 2026: water change 2024 to 2026 (Rochan)
+- Compared the two water maps per mine (outline + 300 m). Padmapur +40% (26 to 37 ha) while water more than 5 km from any mine fell 11%. Durgapur +4%, Ghugus -10%, Bhatadi -45% (from 10 ha), Lalpeth +1 ha.
+- Checks: identical when recomputed from raw bands; Padmapur is +37% to +44% across three water thresholds. Cause not established.
+- Picture `17_water_change_2024_2026.png`; Technical_details 10.12.
+
 ## Adhishree
 
 - [x] Stage 0: review and agree the interface contract
