@@ -628,6 +628,12 @@ Update only your own column.
 - Agentic layer: new Reasoning agent ("what else could explain this?") split out from the verifier, plus a self-correcting loop routed by rejection reason (DEV-S-20). Designed, not built.
 - SPDD, PLAN, DEVIATIONS, Technical_details and diagrams updated.
 
+### 16 Dec 2026: live Analyse function (Rochan)
+- New `src/analyse.py`: `analyse(mine_id, kind)` returns a map PNG and the numbers. Kinds: vegetation, tree_change, coal_dust, water.
+- Computed on the spot with the Module 1 and 2 functions. All 20 combinations run in 0.3-1.4 s and match the saved rasters on every pixel (0 differences). Writes nothing.
+- Dashboard snippet tested in Streamlit's test runner with outbound connections blocked. Picture: `docs/progress/21_analyse_function.png`.
+- Pending: Adhishree adds the button. Drawn-box version not started (optional).
+
 ### 16 Dec 2026: coal dust calibration and false-alarm check (Rochan)
 - 12 largest dust detections checked against the photo: all real coal. Bare farmland away from coal: 0.63% flagged (2026), 0.38% (2024).
 - Measured end members on our composite; kept the existing a_coal / a_soil (better precision). No rasters or scores changed.
