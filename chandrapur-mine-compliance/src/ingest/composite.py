@@ -30,6 +30,7 @@ from rasterio.windows import Window
 
 from src.common import contracts as C
 
+BLOCK_DIR = C.RAW_DIR / "_blocks"
 STAC_URL = "https://planetarycomputer.microsoft.com/api/stac/v1"
 COLLECTION = "sentinel-2-l2a"
 SCENES_AT_ONCE = 4
@@ -39,6 +40,8 @@ GDAL_ENV = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "CPL_VSIL_CURL_ALLOWED_
             "GDAL_HTTP_MAX_RETRY": "4", "GDAL_HTTP_RETRY_DELAY": "2",
             "GDAL_HTTP_TIMEOUT": "60", "GDAL_HTTP_CONNECTTIMEOUT": "20"}  # a stalled read must fail, not hang
 READ_TIMEOUT_S = 300
+READ_ATTEMPTS = 4
+MAX_SKIPPED_FRACTION = 0.25  # more skipped scenes than this in one block fails the block
 
 
 def load_settings() -> dict:
@@ -80,9 +83,17 @@ def _overlaps(item, bounds) -> bool:
 
 
 def _read(href: str, transform, width: int, height: int, resampling) -> np.ndarray:
-    with rasterio.open(href) as src, WarpedVRT(src, crs=C.CRS, transform=transform, width=width, height=height,
-                                               resampling=resampling, src_nodata=0, nodata=0) as vrt:
-        return vrt.read(1)
+    """One band window, with retries: the server sometimes cuts a download short."""
+    last = None
+    for attempt in range(1, READ_ATTEMPTS + 1):
+        try:
+            with rasterio.open(href) as src, WarpedVRT(src, crs=C.CRS, transform=transform, width=width, height=height,
+                                                       resampling=resampling, src_nodata=0, nodata=0) as vrt:
+                return vrt.read(1)
+        except rasterio.errors.RasterioIOError as ex:
+            last = ex
+            time.sleep(3 * attempt)
+    raise last
 
 
 def read_scene(item, transform, width: int, height: int, bad_scl) -> np.ndarray:
@@ -110,8 +121,19 @@ def composite_block(items: list, bounds: tuple, bad_scl, width: int | None = Non
     if not use:
         return out, n_clear
     with rasterio.Env(**GDAL_ENV):
+        def safe(it):
+            try:
+                return read_scene(it, transform, width, height, bad_scl)
+            except Exception as ex:  # noqa: BLE001  one unreadable scene must not lose the whole block
+                print(f"   skipped scene {it.id[:45]} in this block: {ex!r}"[:200], flush=True)
+                return None
+
         with ThreadPoolExecutor(max_workers=SCENES_AT_ONCE) as pool:  # reads are network-bound
-            stack = np.stack(list(pool.map(lambda it: read_scene(it, transform, width, height, bad_scl), use)))  # (n,10,h,w)
+            scenes = list(pool.map(safe, use))
+        ok = [x for x in scenes if x is not None]
+        if len(scenes) - len(ok) > MAX_SKIPPED_FRACTION * len(scenes):
+            raise RuntimeError(f"{len(scenes) - len(ok)} of {len(scenes)} scenes unreadable in this block")
+        stack = np.stack(ok)  # (n,10,h,w)
     n = (~np.isnan(stack[:, 0])).sum(axis=0)
     n_clear = np.minimum(n, 255).astype("uint8")
     with warnings.catch_warnings():
@@ -122,14 +144,50 @@ def composite_block(items: list, bounds: tuple, bad_scl, width: int | None = Non
     return out, n_clear
 
 
+def _blocks():
+    """(row, col, w, h, bounds) for every block of the grid."""
+    for row in range(0, C.GRID_HEIGHT, BLOCK):
+        for col in range(0, C.GRID_WIDTH, BLOCK):
+            w, h = min(BLOCK, C.GRID_WIDTH - col), min(BLOCK, C.GRID_HEIGHT - row)
+            x0 = C.GRID_BOUNDS[0] + col * C.PIXEL_SIZE_M
+            y1 = C.GRID_BOUNDS[3] - row * C.PIXEL_SIZE_M
+            yield row, col, w, h, (x0, y1 - h * C.PIXEL_SIZE_M, x0 + w * C.PIXEL_SIZE_M, y1)
+
+
 def run_full(epochs=("live", "baseline"), log=print) -> None:
-    """Build the full-grid composites and write the contract rasters."""
+    """Build the full-grid composites and write the contract rasters.
+
+    Each finished block is saved to data/raw_stac/_blocks/<epoch>/ first, so a crash loses nothing and a
+    restart skips finished blocks. The final GeoTIFF is only written once every block exists.
+    """
     st = load_settings()
     bad = tuple(st["bad_scl_classes"])
     min_obs = int(st["min_clear_obs"])
     for epoch in epochs:
         items = search_items(epoch, st)
         log(f"[{epoch}] {len(items)} scenes")
+        cache = BLOCK_DIR / epoch
+        cache.mkdir(parents=True, exist_ok=True)
+        blocks = list(_blocks())
+        for i, (row, col, w, h, bounds) in enumerate(blocks, 1):
+            f = cache / f"r{row:05d}_c{col:05d}.npz"
+            if f.exists():
+                log(f"[{epoch}] block {i}/{len(blocks)} already done")
+                continue
+            t0 = time.time()
+            for attempt in (1, 2):
+                try:
+                    data, n_clear = composite_block(items, bounds, bad, w, h)
+                    break
+                except Exception as ex:  # noqa: BLE001
+                    log(f"[{epoch}] block at col {col}, row {row} failed (attempt {attempt}): {ex!r}"[:240])
+                    if attempt == 2:
+                        raise
+            np.savez(f.with_suffix(".tmp.npz"), data=data, n_clear=n_clear)
+            f.with_suffix(".tmp.npz").replace(f)  # only a complete file gets the final name
+            log(f"[{epoch}] block {i}/{len(blocks)} done in {time.time() - t0:.0f}s")
+
+        log(f"[{epoch}] assembling the GeoTIFF")
         path = C.raster_path(f"s2_{epoch}_10b")
         path.parent.mkdir(parents=True, exist_ok=True)
         extra = {}
@@ -139,36 +197,24 @@ def run_full(epochs=("live", "baseline"), log=print) -> None:
             extra["nclear"] = rasterio.open(C.RASTER_DIR / "n_clear_live.tif", "w", **C.raster_profile("quality_clear"))
         try:
             with rasterio.open(path, "w", **C.raster_profile(f"s2_{epoch}_10b")) as dst:
-                nblocks = -(-C.GRID_HEIGHT // BLOCK) * -(-C.GRID_WIDTH // BLOCK)
-                done = 0
-                for row in range(0, C.GRID_HEIGHT, BLOCK):
-                    for col in range(0, C.GRID_WIDTH, BLOCK):
-                        w, h = min(BLOCK, C.GRID_WIDTH - col), min(BLOCK, C.GRID_HEIGHT - row)
-                        x0 = C.GRID_BOUNDS[0] + col * C.PIXEL_SIZE_M
-                        y1 = C.GRID_BOUNDS[3] - row * C.PIXEL_SIZE_M
-                        bounds = (x0, y1 - h * C.PIXEL_SIZE_M, x0 + w * C.PIXEL_SIZE_M, y1)
-                        t0 = time.time()
-                        for attempt in (1, 2):  # one retry: a stalled network read raises after its timeout
-                            try:
-                                data, n_clear = composite_block(items, bounds, bad, w, h)
-                                break
-                            except Exception as ex:  # noqa: BLE001
-                                log(f"[{epoch}] block at col {col}, row {row} failed (attempt {attempt}): {ex!r}")
-                                if attempt == 2:
-                                    raise
-                        win = Window(col, row, w, h)
-                        dst.write(data, window=win)
-                        if extra:
-                            extra["nclear"].write(n_clear, 1, window=win)
-                            extra["quality"].write((n_clear >= min_obs).astype("uint8"), 1, window=win)
-                        done += 1
-                        log(f"[{epoch}] block {done}/{nblocks} done in {time.time() - t0:.0f}s")
+                for row, col, w, h, _ in blocks:
+                    with np.load(cache / f"r{row:05d}_c{col:05d}.npz") as z:  # close it: Windows cannot delete an open file
+                        data, n_clear = z["data"], z["n_clear"]
+                    win = Window(col, row, w, h)
+                    dst.write(data, window=win)
+                    if extra:
+                        extra["nclear"].write(n_clear, 1, window=win)
+                        extra["quality"].write((n_clear >= min_obs).astype("uint8"), 1, window=win)
         finally:
             for f in extra.values():
                 f.close()
-        problems = C.check_raster(f"s2_{epoch}_10b")
-        log(f"[{epoch}] contract check: {'OK' if not problems else problems}")
-    if "live" in epochs:
-        for name in ("quality_clear",):
-            problems = C.check_raster(name)
-            log(f"[{name}] contract check: {'OK' if not problems else problems}")
+        names = [f"s2_{epoch}_10b"] + (["quality_clear"] if epoch == "live" else [])
+        ok = True
+        for n in names:
+            problems = C.check_raster(n)
+            log(f"[{n}] contract check: {'OK' if not problems else problems}")
+            ok &= not problems
+        if ok:
+            for f in cache.glob("*.npz"):
+                f.unlink()
+            cache.rmdir()
