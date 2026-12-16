@@ -255,5 +255,28 @@ def build_compliance_map(
             popup=folium.Popup(popup_html, max_width=320),
         ).add_to(m)
 
+    # Optional Module 2 flagged pit-water pool pins (DEV-R-13: m2_water_pools.geojson)
+    pools_path = contracts.RESULT_DIR / "m2_water_pools.geojson"
+    if pools_path.exists():
+        try:
+            pools_gdf = gpd.read_file(pools_path)
+            live_flagged = pools_gdf[(pools_gdf["epoch"] == "live") & (pools_gdf["flagged"] == True)]
+            if not live_flagged.empty:
+                fg_pools = folium.FeatureGroup(name="M2 Flagged Pit-Water Pools (Sample Targets)", show=True)
+                for p in live_flagged.itertuples():
+                    folium.CircleMarker(
+                        location=[float(p.geometry.y), float(p.geometry.x)],
+                        radius=7,
+                        color="#7f1d1d",
+                        fill=True,
+                        fill_color="#dc2626",
+                        fill_opacity=0.9,
+                        tooltip=f"Flagged Pool ({p.mine_id}) | {p.open_water_ha:.2f} ha | FI_RB={p.iron_ratio:.2f}",
+                    ).add_to(fg_pools)
+                fg_pools.add_to(m)
+        except Exception:
+            pass
+
     folium.LayerControl(collapsed=False).add_to(m)
     return m
+

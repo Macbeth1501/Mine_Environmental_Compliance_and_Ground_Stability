@@ -141,3 +141,4 @@ def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
         "prioritization by MPCB / Forest / District authorities, not as standalone legal proof."
     )
 
+

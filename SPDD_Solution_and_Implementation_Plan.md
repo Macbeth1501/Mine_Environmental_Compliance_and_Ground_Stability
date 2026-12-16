@@ -251,6 +251,17 @@ modules -> scoring -> compliance_scores.csv         (base system, unchanged)
 
 **Go/no-go:** build only if real scores are showing in the dashboard by 08:00 on 17 Dec. Otherwise it is presented as roadmap.
 
+## 0.12a Run Analysis on a Mine or Area — [function: Rochan; button: Adhishree]
+
+Added 16 Dec (DEV-S-19). Besides showing precomputed results, the dashboard lets the user pick an area and run the analysis live.
+
+- **Input:** one of the five mines (preset), or a box drawn on the map inside our imagery, up to 10 km x 10 km.
+- **Analyses:** vegetation (green belt), tree change 2024 to 2026, coal dust index, water (muddiness, iron ratio, colour).
+- **Output:** a map overlay and a few numbers for that area, with the same disclaimers as the precomputed results.
+- **How:** one function that reads the window from the composites already on disk and calls the existing Module 1 and Module 2 code. Works offline. Full-grid masks and reference values (far-tree NDRE) stay the same as in the full run, so a mine run live matches its precomputed map.
+- **Boundaries:** it never writes to the contract rasters or changes a score. If it fails, the dashboard still shows the precomputed results.
+- **Order:** mine presets first, drawn box second. **Go/no-go: working in the dashboard by 10:00 on 17 Dec**, otherwise the button is hidden.
+
 ## 0.13 Future Scope: Module 5, Coal-Dust Impact on Solar Panels
 
 **Status: future scope. Not designed in detail, not built, not in the MVP or the diagrams.** Track solar installations in the Chandrapur region and study whether panels closer to or downwind of coal mines lose more output to dust. It would need: panel locations (OSM or very high resolution imagery; small rooftop arrays are not resolvable at Sentinel-2's 10 m), generation or performance data from plant owners, cleaning schedules, wind data, and reference plants far from the mines. Satellite imagery alone cannot establish an output loss or that coal dust caused it.
@@ -483,6 +494,8 @@ Pyrite ($\text{FeS}_2$) oxidation in Chandrapur's Barakar coal seams and spoil h
    - **Open Water & Pit Sumps (`MNDWI > 0.15`):** AMD triage uses **VNIR Ferric Charge-Transfer (`FI_RB > 2.8`) + High `NDTI` (`> 0.18`) + Hue Angle collapse ($\alpha_{\text{corr}} < 65^\circ$)**, exploiting deep Fe3+ absorption near 488-492 nm (`B2`) versus strong ochre scattering at 665 nm (`B4`) (`FI_RB = 4.25` for simulated pH 2-3 ferric ochre vs. `1.88` for clay silt).
    - > **Revision 3:** the bank rule below was tested on real imagery and is **not specific** (0-0.4% of flagged pixels are near water; see Section 0.9). It must be gated to within 30 m of water or the traced outfall, add `B4/B2`, and be calibrated before use. It is an unvalidated indicator and does not feed the AMD override.
    - **Exposed Nalla Banks & Tailings (`-0.35 < MNDWI <= 0.15`, `NDVI < 0.25`):** Adds `B11/B8A > 1.4` to map desiccated jarosite/goethite/schwertmannite crusts. When archive **NASA EMIT V002** granules intersect Chandrapur, Spectral Angle Mapper (SAM) quantifies continuum-removed absorption depths at **~950-972 nm** (goethite 953 nm, schwertmannite 952 nm, ferrihydrite 972 nm) and **jarosite's diagnostic 2,270 nm Fe-OH bend** against **USGS Spectral Library Version 7** (`doi:10.3133/ds1035`).
+
+> **Revision 4 (16 Dec, Module 2 as built):** (1) `m2_water` uses the optical gates (`MNDWI > 0.15` and `AWEI_sh > 0`); Prithvi is a separate cross-check. (2) The hue angle is uncorrected: the sensor polynomial is not applied, R400 = B02, R710 = B05, so the 65-degree threshold is not directly valid (DEV-R-11). (3) On Nov-Dec 2024 and 2026 the river reaches show no iron-ratio shift across any measurable mine. Following the Phase 2 go/no-go, Module 2 is presented as pit-water and receiving-water screening, with pit water compared against lakes more than 5 km from any mine; reach statistics should use medians, because bank pixels are mixed with soil (DEV-R-12). (4) Pit water is screened with one rule on every water body of at least 1 ha: flagged if iron ratio and NDTI are both above the 95th percentile of water bodies more than 5 km from the mines. Output `data/outputs/m2_water_pools.geojson`, not part of the score (DEV-R-13).
 
 #### 2. Tier A — Primary Pretrained / Zero-Training Pipeline
 Zero-shot water, pit-sump, and drainage-channel extraction uses **`ibm-nasa-geospatial/Prithvi-EO-2.0-300M-TL-Sen1Floods11`** (Apache-2.0, ViT-L + UPerNet decoder, 1.28 GB `.pt` checkpoint, 319M parameters). It ingests six bands in exact order, `[B02, B03, B04, B8A, B11, B12]`, as 0-1 reflectance standardized with the **checkpoint's own Sen1Floods11 statistics** (`mean=[0.1413, 0.1380, 0.1235, 0.3090, 0.2045, 0.1191]`, `std=[0.0741, 0.0737, 0.0869, 0.1180, 0.0977, 0.0766]`), at a measured **2.02 GB peak VRAM** (`256x256`, `BS=2`). Build it with `backbone_pretrained=False` and load the checkpoint, so no download is needed.
