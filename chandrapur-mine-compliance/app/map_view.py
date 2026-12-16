@@ -260,18 +260,18 @@ def build_compliance_map(
     if pools_path.exists():
         try:
             pools_gdf = gpd.read_file(pools_path)
-            live_flagged = pools_gdf[(pools_gdf["epoch"] == "live") & (pools_gdf["flagged"] == True)]
-            if not live_flagged.empty:
-                fg_pools = folium.FeatureGroup(name="M2 Flagged Pit-Water Pools (Sample Targets)", show=True)
-                for p in live_flagged.itertuples():
+            mine_flagged = pools_gdf[(pools_gdf["flagged"] == True) & (pools_gdf["group"] == "mine")]
+            if not mine_flagged.empty:
+                fg_pools = folium.FeatureGroup(name="Unusual water, sample recommended", show=True)
+                for p in mine_flagged.itertuples():
                     folium.CircleMarker(
                         location=[float(p.geometry.y), float(p.geometry.x)],
-                        radius=7,
+                        radius=8,
                         color="#7f1d1d",
                         fill=True,
                         fill_color="#dc2626",
-                        fill_opacity=0.9,
-                        tooltip=f"Flagged Pool ({p.mine_id}) | {p.open_water_ha:.2f} ha | FI_RB={p.iron_ratio:.2f}",
+                        fill_opacity=0.92,
+                        tooltip=f"Unusual water, sample recommended ({p.mine_id}, {p.epoch}) | {p.open_water_ha:.2f} ha | FI_RB={p.iron_ratio:.2f}",
                     ).add_to(fg_pools)
                 fg_pools.add_to(m)
         except Exception:
