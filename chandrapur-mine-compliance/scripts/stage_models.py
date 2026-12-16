@@ -3,17 +3,7 @@ import config.env_guards as env_guards
 import argparse
 from pathlib import Path
 from huggingface_hub import hf_hub_download, snapshot_download
-import satlaspretrain_models
 import torch
-
-
-def stage_satlas():
-    weights_manager = satlaspretrain_models.Weights()
-    model = weights_manager.get_pretrained_model("Sentinel2_SwinT_SI_MS", fpn=True)
-    param_m = sum(p.numel() for p in model.parameters()) / 1e6
-    print(f"Satlas Sentinel2_SwinT_SI_MS (FPN) cached | Params: {param_m:.2f}M")
-    del model
-    env_guards.flush_gpu()
 
 
 def stage_prithvi():
@@ -63,7 +53,6 @@ if __name__ == "__main__":
     parser.add_argument("--include-clay", action="store_true")
     args = parser.parse_args()
 
-    stage_satlas()
     stage_prithvi()
     if args.include_clay:
         stage_clay_encoder_only()

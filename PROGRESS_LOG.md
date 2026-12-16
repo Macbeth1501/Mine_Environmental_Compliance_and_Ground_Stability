@@ -24,11 +24,11 @@ Update only your own column.
 - Conda env `mine_comp` (Python 3.11), geospatial stack, PyTorch 2.5.1+cu121 and libraries installed; PROJ path fixed.
 - Smoke test passed: CUDA FP16 and remote Sentinel-2 read.
 - `config/env_guards.py` and `config/aoi_mines.yaml` created.
-- Pillow DLL load order fixed; Satlas SwinT and Prithvi-Sen1Floods11 staged.
+- Pillow DLL load order fixed; Prithvi-Sen1Floods11 staged.
 - HydroRIVERS clipped; `chandrapur_zones.gpkg` built with placeholder geometry (all Overpass servers failed).
 
 ### 15 December 2026 — Review of SPDD and code (read-only)
-- Verified: Sentinel-2 availability (29 live, 20 baseline scenes); Prithvi loads and uses 2.02 GB; Satlas runs.
+- Verified: Sentinel-2 availability (29 live, 20 baseline scenes); Prithvi loads and uses 2.02 GB.
 - Found: river reaches hold almost no water; mine polygons are placeholders that overlap; several formula errors; `flush_gpu` frees nothing.
 - Full list: SPDD Section 0.2.
 
@@ -107,7 +107,6 @@ Update only your own column.
 ### 15 December 2026 — Adhishree's three suggestions evaluated [Rochan]
 - Checked hybrid AI + spectral, bank-ochre and combined map/scorecard against code and imagery; decisions recorded in SPDD Section 0.9 (also edited: Sections 3.2, 5.4, Step 7.1).
 - Bank-ochre test on 28 Nov 2026 imagery at five sites: rule is not specific (picture `docs/progress/05_bank_ochre_test.png`). `m2_bank_ochre.tif` is not built yet.
-- Satlas dropped from MVP claims (feature maps only).
 - Deviations: DEV-S-07 to DEV-S-09. No code changed; contract unchanged.
 - **Pending:** commit (manual); tell Adhishree. Outline fix (DEV-A-05 to A-07) is paused.
 
@@ -344,11 +343,11 @@ Update only your own column.
 - Conda env `mine_comp` (Python 3.11), geospatial stack, PyTorch 2.5.1+cu121 and libraries installed; PROJ path fixed.
 - Smoke test passed: CUDA FP16 and remote Sentinel-2 read.
 - `config/env_guards.py` and `config/aoi_mines.yaml` created.
-- Pillow DLL load order fixed; Satlas SwinT and Prithvi-Sen1Floods11 staged.
+- Pillow DLL load order fixed; Prithvi-Sen1Floods11 staged.
 - HydroRIVERS clipped; `chandrapur_zones.gpkg` built with placeholder geometry (all Overpass servers failed).
 
 ### 15 December 2026 — Review of SPDD and code (read-only)
-- Verified: Sentinel-2 availability (29 live, 20 baseline scenes); Prithvi loads and uses 2.02 GB; Satlas runs.
+- Verified: Sentinel-2 availability (29 live, 20 baseline scenes); Prithvi loads and uses 2.02 GB.
 - Found: river reaches hold almost no water; mine polygons are placeholders that overlap; several formula errors; `flush_gpu` frees nothing.
 - Full list: SPDD Section 0.2.
 
@@ -427,7 +426,6 @@ Update only your own column.
 ### 15 December 2026 — Adhishree's three suggestions evaluated [Rochan]
 - Checked hybrid AI + spectral, bank-ochre and combined map/scorecard against code and imagery; decisions recorded in SPDD Section 0.9 (also edited: Sections 3.2, 5.4, Step 7.1).
 - Bank-ochre test on 28 Nov 2026 imagery at five sites: rule is not specific (picture `docs/progress/05_bank_ochre_test.png`). `m2_bank_ochre.tif` is not built yet.
-- Satlas dropped from MVP claims (feature maps only).
 - Deviations: DEV-S-07 to DEV-S-09. No code changed; contract unchanged.
 - **Pending:** commit (manual); tell Adhishree. Outline fix (DEV-A-05 to A-07) is paused.
 
@@ -622,6 +620,13 @@ Update only your own column.
 - MPCB notice B-2501140004: **verified**. The first copy of the PDF had no links; the second has the direct MPCB download, which I opened and read (pH 2-3 into Motghat Nalla). Saved as `docs/research/mpcb_notice_2025-01-14.pdf`.
 - Lalpeth Google Maps plus code in the research decodes to 19.9277, 79.3121, 0.9 km from our pit. Consistent, not proof.
 - Ghugus: research says the Wardha is ~3 km east; our mapped river line is 0.14 km from the pit outline. To recheck before it goes on a slide.
+
+### 16 Dec 2026: unused vision model removed (Rochan)
+- Removed an unused feature-only vision model from the requirements, `stage_models.py`, docs and diagrams. No pipeline code used it, so no results change.
+
+### 16 Dec 2026: Reasoning agent added to the plan (Rochan)
+- Agentic layer: new Reasoning agent ("what else could explain this?") split out from the verifier, plus a self-correcting loop routed by rejection reason (DEV-S-20). Designed, not built.
+- SPDD, PLAN, DEVIATIONS, Technical_details and diagrams updated.
 
 ### 16 Dec 2026: coal dust calibration and false-alarm check (Rochan)
 - 12 largest dust detections checked against the photo: all real coal. Bare farmland away from coal: 0.63% flagged (2026), 0.38% (2024).

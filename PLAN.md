@@ -82,7 +82,7 @@ The user picks a mine or draws a box, presses Analyse and sees vegetation, tree 
 Comes before the agentic layer. If behind, drop step 3 first, then the whole feature; the precomputed dashboard does not depend on it.
 
 ## Optional, only if time permits: agentic inspection briefs
-An extra layer on top of the finished project: an investigator agent and a verifier agent, coordinated by a plain-Python orchestrator, write a short inspection brief per mine, and a third Q&A agent (chatbot) answers typed questions about a mine. Design: SPDD 0.12.
+An extra layer on top of the finished project: an investigator agent drafts a short inspection brief per mine, a verifier agent checks it against our data and a reasoning agent agent checks whether something else could explain it, with a plain-Python orchestrator running the self-correcting loop between them. A fourth Q&A agent (chatbot) answers typed questions about a mine. Design: SPDD 0.12.
 
 **The project works with or without it.** Nothing in the schedule above depends on it, and no task above waits for it.
 
@@ -91,7 +91,7 @@ Start only if real scores are showing in the dashboard by **08:00 on 17 Dec**; o
 | Phase | What | Who | Time |
 | :--- | :--- | :--- | :--- |
 | A | Investigator with two read-only tools, one mine, in the terminal | Rochan | 1.5 h |
-| B | Verifier and orchestrator loop, all five mines | Rochan | 1.5 h |
+| B | Verifier, reasoning agent and self-correcting loop, all five mines | Rochan | 2.5 h |
 | C | Show the brief in the dashboard and PDF, only when its file exists | Adhishree (dashboard), Rochan (PDF) | 1 h |
 | D | Q&A chatbot on the same tools, after A-C work | Rochan (agent), Adhishree (chat box) | 1.5 h |
 

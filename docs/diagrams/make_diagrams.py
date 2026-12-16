@@ -107,10 +107,10 @@ body = ('<h1>System architecture</h1><p class="sub">Chandrapur Mine Environmenta
  layer("a","1. Data sources","free, open data",[("Sentinel-2 L2A","10 bands, 10–20 m<br>Microsoft Planetary Computer",""),("Mine outlines","OpenStreetMap polygons<br>for 5 open-cast mines",""),("Rivers","HydroRIVERS +<br>traced water reaches",""),("Terrain and land cover","Copernicus GLO-30 DEM<br>ESA WorldCover 2021",""),("Protected area","Tadoba-Andhari<br>Eco-Sensitive Zone","")]) + A +
  layer("b","2. Ingestion","rasterio, pystac",[("Scene search","Nov–Dec 2026 (live)<br>Nov–Dec 2024 (baseline)<br>&lt;15% cloud",""),("Cleaning","SCL cloud and shadow mask<br>−1000 DN offset<br>scale to 0–1 reflectance",""),("Median composite","per-band median on a common grid<br>EPSG:32644, 10 m, 3730 × 5908",""),("Vector build","mines, 500 m / 2 km buffers,<br>reaches, control forest<br><code>chandrapur_zones.gpkg</code>","")]) + A +
  layer("c","3. Analysis modules","pixel level",[("Module 1: Dust and green belt","NDVI, NDRE, VNIR albedo<br>coal-dust fraction, tree canopy mask,<br>tree stress vs trees far from mines",""),("Module 2: Water / AMD","MNDWI + AWEI water mask<br>NDTI turbidity, B04/B02 iron ratio,<br>hue angle",""),("Geospatial foundation model","Prithvi-EO-2.0-300M (IBM + NASA)<br>water segmentation,<br>cross-check for Module 2",""),("Module 3: Dump stability","DEM slope + InSAR<br>Phase 2","dash"),("Module 4: Encroachment","lease and forest boundary<br>Phase 2","dash")]) + A +
- layer("f","Optional models","NOT IN MVP<br>can plug in later",[("Dynamic World / WorldCover","ready-made 10 m land cover<br>cross-check for green belt","dash"),("SAM 2","automatic mine and pit boundaries<br>for Module 4","dash"),("Satlas / Clay","satellite foundation features<br>for pit, dump, vegetation classes","dash"),("U-Net / SegFormer","coal and dump segmentation<br>once labelled data exists","dash")]) + A +
+ layer("f","Optional models","NOT IN MVP<br>can plug in later",[("Dynamic World / WorldCover","ready-made 10 m land cover<br>cross-check for green belt","dash"),("SAM 2","automatic mine and pit boundaries<br>for Module 4","dash"),("Clay","satellite foundation features<br>for pit, dump, vegetation classes","dash"),("U-Net / SegFormer","coal and dump segmentation<br>once labelled data exists","dash")]) + A +
  layer("d","4. Fusion and scoring","deterministic, no LLM",[("Zonal statistics","pixel maps aggregated per mine and zone",""),("Upstream vs downstream","change in water indicators across each mine",""),("Compliance risk score","0–100 = 0.5 × M1 + 0.5 × M2 (MVP)<br>Low / Watch (50+) / Critical (80+)",""),("Uncertainty","Monte Carlo interval<br>“insufficient data” handling","")]) + A +
  layer("e","5. Delivery","works offline",[("Results","<code>compliance_scores.csv</code><br><code>compliance_scores.geojson</code>",""),("Streamlit dashboard","Folium risk map, layers,<br>ranking, per-mine scorecard,<br>live Analyse on a mine or area",""),("PDF audit report","fpdf2, one brief per mine<br>with disclaimer",""),("GIS export","GeoJSON for QGIS<br>and agency systems","")]) + A +
- layer("f","6. Agentic layer","OPTIONAL<br>reads results, never scores",[("Orchestrator","plain Python<br>routes mines, retries, falls back","dash"),("Investigator agent","LLM with read-only tools:<br>get_scores, compare_baseline,<br>zone_stats","dash"),("Verifier agent","code checks + LLM<br>rejects invented numbers,<br>causes and legal claims","dash"),("Q&amp;A agent (chatbot)","answers questions about a mine<br>e.g. vegetation change since 2024<br>same read-only tools","dash"),("Inspection brief","cached JSON, shown in dashboard<br>and PDF only if present","dash")]))
+ layer("f","6. Agentic layer","OPTIONAL<br>reads results, never scores",[("Orchestrator","plain Python<br>self-correcting loop:<br>routes by reason, max 2 rounds","dash"),("Investigator agent","LLM with read-only tools:<br>get_scores, compare_baseline,<br>zone_stats","dash"),("Verifier agent","code checks + LLM<br>is it true to our data?<br>rejects invented numbers","dash"),("Reasoning agent","self-reasoning<br>what else could explain it?<br>checks against far-from-mine data","dash"),("Q&amp;A agent (chatbot)","answers questions about a mine<br>e.g. vegetation change since 2024<br>same read-only tools","dash"),("Inspection brief","cached JSON, shown in dashboard<br>and PDF only if present","dash")]))
 render("02_architecture", 1600, 1180, css, body)
 
 # ------------------------------------------------ 3. pipeline
@@ -134,7 +134,7 @@ steps = [
  ("#7252b5","STEP 8","Score and rank","Risk score 0–100 from Module 1 and Module 2, equal weight. Category: Low, Watch (50+), Critical (80+).","compliance_scores.csv<br>compliance_scores.geojson","end"),
  ("#c44141","STEP 9","Dashboard","Risk map with layers, ranking table and a scorecard per mine. Shows saved results. An Analyse button reruns the analysis live on a mine or area. Runs offline.","Streamlit app",""),
  ("#c44141","STEP 10","Report","PDF audit brief per mine and a GeoJSON download for field teams.","audit_report.pdf",""),
- ("#697586","STEP 11 · OPTIONAL","Agents investigate","Investigator agent drafts a brief for each flagged mine and a verifier agent checks it. A third agent, a chatbot, answers questions about a mine.","briefs/&lt;mine_id&gt;.json","opt"),
+ ("#697586","STEP 11 · OPTIONAL","Agents investigate","Investigator drafts a brief, verifier checks the facts, reasoning agent asks what else could explain it. Failures loop back with a reason. A chatbot answers questions.","briefs/&lt;mine_id&gt;.json","opt"),
  ("#2f8a57","STEP 12","Field inspection","An officer decides what to inspect and takes samples. The system prioritises; a human confirms.","human in the loop","end"),
 ]
 body = '<h1>End-to-end pipeline</h1><p class="sub">From satellite image to inspection priority · read left to right, row by row</p><div class="g">' + "".join(
@@ -170,7 +170,7 @@ flowchart TB
   subgraph X["Optional models (not in MVP)"]
     X1["Dynamic World / WorldCover: green belt cross-check"]
     X2["SAM 2: mine and pit boundaries"]
-    X3["Satlas / Clay: land classes"]
+    X3["Clay: land classes"]
     X4["U-Net / SegFormer: coal and dump segmentation"]
   end
   subgraph F["4. Fusion and scoring (no LLM)"]
@@ -184,9 +184,11 @@ flowchart TB
     E1 --> E3
   end
   subgraph G["6. Agentic layer (optional)"]
-    G1["Orchestrator (Python)"] --> G2["Investigator agent"] --> G3["Verifier agent"]
-    G3 -- reject --> G1
-    G3 -- pass --> G4["Inspection brief JSON"]
+    G1["Orchestrator (Python)"] --> G2["Investigator agent"] --> G3["Verifier agent<br/>true to our data?"]
+    G3 -- pass --> G6["Reasoning agent<br/>what else could explain it?"]
+    G3 -- reject + reason --> G1
+    G6 -- objection + reason --> G1
+    G6 -- pass --> G4["Inspection brief JSON"]
     G5["Q&A agent (chatbot), read-only tools"]
   end
   A1 --> B1
@@ -235,8 +237,10 @@ flowchart TD
   S8 -.->|optional| S11["11. Orchestrator"]
   S11 --> S12["Investigator agent"]
   S12 --> S13{"Verifier agent"}
-  S13 -->|reject| S12
-  S13 -->|pass| S14["Inspection brief"]
+  S13 -->|reject + reason| S11
+  S13 -->|pass| S17{"Reasoning agent"}
+  S17 -->|objection + reason| S11
+  S17 -->|pass| S14["Inspection brief"]
   S14 -.-> S9
   S14 -.-> S10
   S9 -.->|optional: user question| S16["Q&A agent (chatbot)"]
