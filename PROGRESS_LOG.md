@@ -179,6 +179,12 @@ Update only your own column.
 - Not yet run on the full grid: needs the composites (run in progress). Not yet checked at the other four mines.
 - **Pending:** full-grid run and contract checks, check at all five mines, commit (manual).
 
+### 16 December 2026 — Composite builder made resumable; live composite done [Rochan]
+- `src/ingest/composite.py`: per-read retries, an unreadable scene is skipped within a block, finished blocks are saved so a restart resumes, and temp files are closed before deletion (Windows file lock).
+- Live composite (Nov-Dec 2026) built for the full area and passed the contract check. 100% of pixels, and 100% inside each of the five mine outlines, have at least 3 clear observations (median 8).
+- Baseline composite (Nov-Dec 2024) built for the full area on 16 Dec 06:33 and passed the contract check. No nodata in a downsampled read; green band (B03) median 0.084 against 0.076 in the live composite.
+- **Pending:** commit on `rochan/composite-resume` and pull request into `dev` (manual); Module 1 full-area run.
+
 ## Adhishree
 
 - [x] Stage 0: review and agree the interface contract
