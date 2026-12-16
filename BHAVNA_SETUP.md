@@ -17,7 +17,7 @@ You own **research and documentation** for the project.
 
 ## Before you start
 Read, in this order:
-1. `PLAN.md`: today's schedule.
+1. `PLAN.md`: the schedule up to the presentation.
 2. SPDD sections 1.1 and 2.1: the problem and the five mines.
 3. `docs/outline_verification.md`: what we already know about the mine locations.
 
@@ -30,16 +30,20 @@ You can do all of it on github.com:
 
 If you prefer to write in Google Docs first, that is fine; move the final text into the files above.
 
-## Your task order (16 Dec)
+## Your task order
+
+The prototype presentation is on **17 Dec at 16:00**.
 
 | By | Task |
 | :--- | :--- |
-| 10:00 | MPCB notice check and TATR boundary source |
-| 12:00 | Notes on the five mines; send Adhishree the TATR source and anything that looks wrong about a mine |
-| 14:00 | References |
-| 16:00 | Slide draft and demo script |
-| 18:00 | README and judge Q&A sheet |
-| 21:00 | Final slides with real numbers and screenshots (from Rochan and Adhishree); demo video |
+| 16 Dec 12:00 | TATR boundary source, and whether we have the right pits for Padmapur and Hindustan Lalpeth. Send both to Adhishree |
+| 16 Dec 15:00 | MPCB notice check; notes on the other three mines |
+| 16 Dec 18:00 | References and slide draft |
+| 16 Dec 22:00 | Demo script and README text |
+| 17 Dec 10:00 | Judge Q&A sheet |
+| 17 Dec 12:00 | Slides with real numbers and screenshots (from Rochan and Adhishree) |
+| 17 Dec 14:00 | Demo video and final slides |
+| 17 Dec 14:00-15:30 | Rehearsal with the team |
 
 ## Rules
 - Every factual claim needs a source link. If you cannot find one, write "not verified".
