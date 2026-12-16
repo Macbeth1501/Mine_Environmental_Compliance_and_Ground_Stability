@@ -26,7 +26,7 @@ Rules: one step at a time; each person edits only their own files; one author pe
 | Q5 | Padmapur and Lalpeth outlines | Low confidence. Lalpeth cut to the pit only on 16 Dec (DEV-S-17). Research of 16 Dec did not confirm either (Padmapur point is inside Durgapur, Lalpeth box is farmland): keep the "unconfirmed" label | Confirmed or corrected; if neither, labelled "unconfirmed" in the product | Bhavna (research), Adhishree (polygons) | 16 Dec 15:00 |
 | Q6 | Tadoba ESZ boundary | **Done 16 Dec.** KML from chanda.nic.in, source verified by file id | Official boundary on the map, or clearly labelled placeholder | Bhavna (source), Adhishree (map) | 16 Dec 15:00 |
 | Q7 | Bank-ochre ("rust crust") rule | **Decided 16 Dec: dropped from the MVP** (DEV-S-16) | Decision: fix with a water gate and iron ratio, or remove from the MVP (recommended: remove) | Rochan | 16 Dec 13:00 |
-| Q8 | Prithvi on our imagery | Sample image only | Run on the composites, agreement with MNDWI/AWEI mask reported | Rochan | 16 Dec 18:00 |
+| Q8 | Prithvi on our imagery | **Done 16 Dec.** 73% overlap with our water map at the 5 mines; 92% of Prithvi's water is also ours | Run on the composites, agreement with MNDWI/AWEI mask reported | Rochan | 16 Dec 18:00 |
 | Q9 | Measured accuracy | None for any output | About 200-300 hand-labelled points; precision and recall for water, coal, vegetation; labelling method stated | Rochan, with Adhishree | 16 Dec 22:00 |
 
 ## Handoffs

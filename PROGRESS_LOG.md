@@ -640,6 +640,11 @@ Update only your own column.
 - Padmapur pin falls inside our outline, but it was taken from our own picture and OSM way, so it is not an independent confirmation. Label stays "unconfirmed".
 - References list still mostly links to homepages; needs the deep links.
 
+### 16 Dec 2026: Prithvi on our images (Rochan, Q8)
+- New `scripts/run_prithvi.py`. Ran Prithvi on the 2026 composite at all 5 mines and compared with `m2_water.tif`: overlap 73%; 92% of Prithvi's water is also ours; Prithvi finds 77% of ours. Per mine 38% (Lalpeth) to 94% (Padmapur).
+- Prithvi misses parts of dark deep lakes; our formula misses some narrow river. Picture: `docs/progress/22_prithvi_vs_our_water.png`.
+- Agreement between two methods, not accuracy. No map or score changed.
+
 ### 16 Dec 2026: coal dust calibration and false-alarm check (Rochan)
 - 12 largest dust detections checked against the photo: all real coal. Bare farmland away from coal: 0.63% flagged (2026), 0.38% (2024).
 - Measured end members on our composite; kept the existing a_coal / a_soil (better precision). No rasters or scores changed.
