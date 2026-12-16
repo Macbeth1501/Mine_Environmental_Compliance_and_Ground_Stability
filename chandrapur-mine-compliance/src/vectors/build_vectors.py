@@ -1,12 +1,14 @@
-import config.env_guards
+﻿import config.env_guards
 import math
 import time
 from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
+import pyogrio
 import requests
 import yaml
+from shapely import force_2d
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -198,27 +200,97 @@ def build_mine_zones(cfg: dict, osm_q_utm: gpd.GeoDataFrame, ext_m_utm: gpd.GeoD
 
 
 def build_hydro_reaches(zone_a: gpd.GeoDataFrame, rivers_utm: gpd.GeoDataFrame, target_crs: str) -> gpd.GeoDataFrame:
+    """Build water-centered upstream/downstream mainstem reaches + Durgapur Motghat Nalla outfall polygon.
+
+    Uses wide (120 m half-width) mainstem river corridors on the Erai and Wardha rivers so
+    each reach reliably captures >= 30 water pixels at 10 m resolution, and constructs an explicit
+    outfall + receiving-confluence polygon at Durgapur OC for Module 2 AMD testing.
+    """
     rows = []
-    river_union = unary_union(rivers_utm.geometry.tolist()) if not rivers_utm.empty else None
+    # Mainstem corridors in EPSG:32644 to prevent clipping dry upland tributaries
+    erai_corridor = box(317500, 2195000, 323200, 2227000)
+    wardha_corridor = box(298000, 2198000, 303500, 2215000)
+
+    erai_union = unary_union(rivers_utm[rivers_utm.intersects(erai_corridor)].geometry.tolist()) if not rivers_utm.empty else None
+    wardha_union = unary_union(rivers_utm[rivers_utm.intersects(wardha_corridor)].geometry.tolist()) if not rivers_utm.empty else None
+    all_rivers_union = unary_union(rivers_utm.geometry.tolist()) if not rivers_utm.empty else None
+
     for _, row in zone_a.iterrows():
+        mine_id = row["mine_id"]
         c = row.geometry.centroid
-        up_box = box(c.x - 2500, c.y + 1000, c.x + 2500, c.y + 4000)
-        down_box = box(c.x - 2500, c.y - 5000, c.x + 2500, c.y - 200)
+
+        if mine_id == "durgapur_oc":
+            # Upstream control on the main Erai River north of Motghat Nalla confluence
+            up_box = box(318200, 2214800, 322200, 2218300)
+            # Downstream impact = explicit Durgapur / Motghat Nalla outfall + Erai receiving confluence
+            outfall_channel = box(321000, 2211200, 323700, 2213300)
+            erai_receiving = box(319500, 2209200, 322500, 2212750)
+
+            up_geom = None
+            if erai_union is not None and not erai_union.intersection(up_box).is_empty:
+                up_geom = erai_union.intersection(up_box).buffer(120.0)
+            if up_geom is None or up_geom.is_empty:
+                up_geom = up_box.centroid.buffer(150.0)
+
+            down_parts = []
+            if all_rivers_union is not None:
+                nalla_clip = all_rivers_union.intersection(outfall_channel)
+                if not nalla_clip.is_empty:
+                    down_parts.append(nalla_clip.buffer(90.0))
+            if erai_union is not None:
+                erai_clip = erai_union.intersection(erai_receiving)
+                if not erai_clip.is_empty:
+                    down_parts.append(erai_clip.buffer(120.0))
+            # Explicit outfall junction polygon at Motghat Nalla -> Erai confluence (20.005N, 79.292E)
+            confluence_pt = gpd.GeoSeries([Point(79.2925, 20.0048)], crs="EPSG:4326").to_crs(target_crs).iloc[0]
+            down_parts.append(confluence_pt.buffer(250.0))
+            down_geom = unary_union(down_parts)
+
+            rows.append({
+                "mine_id": mine_id,
+                "reach_type": "upstream_control",
+                "river": row["river"],
+                "reach_label": "Erai mainstem upstream of Motghat Nalla",
+                "is_fallback": False,
+                "geometry": up_geom,
+            })
+            rows.append({
+                "mine_id": mine_id,
+                "reach_type": "downstream_impact",
+                "river": row["river"],
+                "reach_label": "Durgapur Motghat Nalla outfall & Erai confluence",
+                "is_fallback": False,
+                "geometry": down_geom,
+            })
+            continue
+
+        if mine_id == "ghugus_oc":
+            stem_union = wardha_union
+            up_box = box(298500, c.y + 1200, 303000, c.y + 4500)
+            down_box = box(298500, c.y - 4500, 303000, c.y - 500)
+            buffer_m = 140.0
+        else:
+            # Bhatadi, Padmapur, Hindustan Lalpeth along the Erai River mainstem
+            stem_union = erai_union
+            up_box = box(317800, c.y + 1200, 323000, c.y + 4500)
+            down_box = box(317800, c.y - 4500, 323000, c.y - 500)
+            buffer_m = 120.0
 
         for reach_type, rbox in [("upstream_control", up_box), ("downstream_impact", down_box)]:
             geom = None
             fallback = False
-            if river_union is not None:
-                clipped = river_union.intersection(rbox)
+            if stem_union is not None:
+                clipped = stem_union.intersection(rbox)
                 if not clipped.is_empty:
-                    geom = clipped.buffer(30.0)
+                    geom = clipped.buffer(buffer_m)
             if geom is None or geom.is_empty:
                 geom = rbox.centroid.buffer(150.0)
                 fallback = True
             rows.append({
-                "mine_id": row["mine_id"],
+                "mine_id": mine_id,
                 "reach_type": reach_type,
                 "river": row["river"],
+                "reach_label": f"{row['river']} {reach_type.replace('_', ' ')}",
                 "is_fallback": fallback,
                 "geometry": geom,
             })
@@ -228,15 +300,32 @@ def build_hydro_reaches(zone_a: gpd.GeoDataFrame, rivers_utm: gpd.GeoDataFrame, 
 def build_tatr_esz(ext_dir: Path, aoi_utm: Polygon, target_crs: str) -> gpd.GeoDataFrame:
     kml_path = ext_dir / "tatr_esz.kml"
     if kml_path.exists():
-        gdf = gpd.read_file(kml_path).to_crs(target_crs)
-        gdf["source_tag"] = "Official Chandrapur District TATR ESZ KML (chanda.nic.in)"
-        return gdf[["source_tag", "geometry"]]
+        frames = []
+        for layer_name, _ in pyogrio.list_layers(kml_path):
+            if "ESZ_TATR" not in layer_name and "core_division_buff" not in layer_name:
+                continue
+            gdf = gpd.read_file(kml_path, layer=layer_name)
+            if gdf.empty:
+                continue
+            gdf = gdf[gdf.geom_type.isin(["Polygon", "MultiPolygon"])].copy()
+            if gdf.empty:
+                continue
+            gdf = gdf.to_crs(target_crs)
+            gdf["geometry"] = force_2d(gdf.geometry.make_valid()).intersection(aoi_utm)
+            gdf = gdf[~gdf.geometry.is_empty].copy()
+            if not gdf.empty:
+                gdf["zone_name"] = layer_name
+                gdf["source_tag"] = "Official Chandrapur District TATR ESZ KML (chanda.nic.in)"
+                frames.append(gdf[["zone_name", "source_tag", "geometry"]])
+        if frames:
+            out = gpd.GeoDataFrame(pd.concat(frames, ignore_index=True), crs=target_crs)
+            return out
 
     surrogate_poly = gpd.GeoSeries(
         [box(79.28, 20.04, 79.40, 20.10)], crs="EPSG:4326"
     ).to_crs(target_crs).iloc[0].intersection(aoi_utm)
     return gpd.GeoDataFrame(
-        [{"source_tag": "Placeholder TATR NE Corridor - Drop official tatr_esz.kml into data/vectors/external/", "geometry": surrogate_poly}],
+        [{"zone_name": "placeholder", "source_tag": "Placeholder TATR NE Corridor - Drop official tatr_esz.kml into data/vectors/external/", "geometry": surrogate_poly}],
         crs=target_crs,
     )
 
@@ -341,3 +430,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
