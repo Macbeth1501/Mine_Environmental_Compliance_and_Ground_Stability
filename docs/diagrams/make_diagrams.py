@@ -81,7 +81,7 @@ body = f"""<span class="badge">MOCK-UP: all scores and values are illustrative</
 <div class="card"><h3>Selected mine: Durgapur OC</h3>
 <div class="kpis"><div class="kpi"><i>Compliance risk score</i><span>83 / 100</span></div><div class="kpi"><i>Green belt (norm 33%)</i><span>18%</span></div><div class="kpi"><i>Change since 2024</i><span>−6 pts</span></div>
 <div class="kpi"><i>Coal dust indicator</i><span>High</span></div><div class="kpi"><i>Water colour shift</i><span>Detected</span></div><div class="kpi"><i>Clear pixels</i><span>100%</span></div></div>
-<span class="btn">Download PDF report</span><span class="btn">Download GeoJSON</span></div>
+<span class="btn" style="background:#2f8a57">&#9654; Analyse this area</span><span class="btn">Download PDF report</span><span class="btn">Download GeoJSON</span></div>
 <div class="card"><h3>AI inspection brief (optional layer)</h3><div class="brief">
 <b>Why:</b> green belt is well below the 33% norm and downstream water shows a colour shift relative to upstream.<br>
 <b>Check on site:</b> 1. Sample water at the outfall. 2. Inspect haul-road dust suppression. 3. Measure plantation cover.<br>
@@ -109,7 +109,7 @@ body = ('<h1>System architecture</h1><p class="sub">Chandrapur Mine Environmenta
  layer("c","3. Analysis modules","pixel level",[("Module 1: Dust and green belt","NDVI, NDRE, VNIR albedo<br>coal-dust fraction, tree canopy mask,<br>tree stress vs trees far from mines",""),("Module 2: Water / AMD","MNDWI + AWEI water mask<br>NDTI turbidity, B04/B02 iron ratio,<br>hue angle",""),("Geospatial foundation model","Prithvi-EO-2.0-300M (IBM + NASA)<br>water segmentation,<br>cross-check for Module 2",""),("Module 3: Dump stability","DEM slope + InSAR<br>Phase 2","dash"),("Module 4: Encroachment","lease and forest boundary<br>Phase 2","dash")]) + A +
  layer("f","Optional models","NOT IN MVP<br>can plug in later",[("Dynamic World / WorldCover","ready-made 10 m land cover<br>cross-check for green belt","dash"),("SAM 2","automatic mine and pit boundaries<br>for Module 4","dash"),("Satlas / Clay","satellite foundation features<br>for pit, dump, vegetation classes","dash"),("U-Net / SegFormer","coal and dump segmentation<br>once labelled data exists","dash")]) + A +
  layer("d","4. Fusion and scoring","deterministic, no LLM",[("Zonal statistics","pixel maps aggregated per mine and zone",""),("Upstream vs downstream","change in water indicators across each mine",""),("Compliance risk score","0–100 = 0.5 × M1 + 0.5 × M2 (MVP)<br>Low / Watch (50+) / Critical (80+)",""),("Uncertainty","Monte Carlo interval<br>“insufficient data” handling","")]) + A +
- layer("e","5. Delivery","works offline",[("Results","<code>compliance_scores.csv</code><br><code>compliance_scores.geojson</code>",""),("Streamlit dashboard","Folium risk map, layers,<br>ranking, per-mine scorecard",""),("PDF audit report","fpdf2, one brief per mine<br>with disclaimer",""),("GIS export","GeoJSON for QGIS<br>and agency systems","")]) + A +
+ layer("e","5. Delivery","works offline",[("Results","<code>compliance_scores.csv</code><br><code>compliance_scores.geojson</code>",""),("Streamlit dashboard","Folium risk map, layers,<br>ranking, per-mine scorecard,<br>live Analyse on a mine or area",""),("PDF audit report","fpdf2, one brief per mine<br>with disclaimer",""),("GIS export","GeoJSON for QGIS<br>and agency systems","")]) + A +
  layer("f","6. Agentic layer","OPTIONAL<br>reads results, never scores",[("Orchestrator","plain Python<br>routes mines, retries, falls back","dash"),("Investigator agent","LLM with read-only tools:<br>get_scores, compare_baseline,<br>zone_stats","dash"),("Verifier agent","code checks + LLM<br>rejects invented numbers,<br>causes and legal claims","dash"),("Q&amp;A agent (chatbot)","answers questions about a mine<br>e.g. vegetation change since 2024<br>same read-only tools","dash"),("Inspection brief","cached JSON, shown in dashboard<br>and PDF only if present","dash")]))
 render("02_architecture", 1600, 1180, css, body)
 
@@ -132,7 +132,7 @@ steps = [
  ("#c07c10","STEP 6","Module 2: water quality","On water pixels only: turbidity (NDTI), iron ratio (B04/B02) and water colour (hue angle).","m2_ndti.tif<br>m2_fi_rb.tif<br>m2_hue_deg.tif",""),
  ("#7252b5","STEP 7","Aggregate per mine","Clip maps to each mine and its zones. Compare downstream water with upstream water. Too few pixels = insufficient data.","per-mine statistics",""),
  ("#7252b5","STEP 8","Score and rank","Risk score 0–100 from Module 1 and Module 2, equal weight. Category: Low, Watch (50+), Critical (80+).","compliance_scores.csv<br>compliance_scores.geojson","end"),
- ("#c44141","STEP 9","Dashboard","Risk map with layers, ranking table and a scorecard per mine. Reads saved files, computes nothing, runs offline.","Streamlit app",""),
+ ("#c44141","STEP 9","Dashboard","Risk map with layers, ranking table and a scorecard per mine. Shows saved results. An Analyse button reruns the analysis live on a mine or area. Runs offline.","Streamlit app",""),
  ("#c44141","STEP 10","Report","PDF audit brief per mine and a GeoJSON download for field teams.","audit_report.pdf",""),
  ("#697586","STEP 11 · OPTIONAL","Agents investigate","Investigator agent drafts a brief for each flagged mine and a verifier agent checks it. A third agent, a chatbot, answers questions about a mine.","briefs/&lt;mine_id&gt;.json","opt"),
  ("#2f8a57","STEP 12","Field inspection","An officer decides what to inspect and takes samples. The system prioritises; a human confirms.","human in the loop","end"),
@@ -178,7 +178,7 @@ flowchart TB
   end
   subgraph O["5. Delivery"]
     E1["compliance_scores.csv / .geojson"]
-    E2["Streamlit dashboard"]
+    E2["Streamlit dashboard<br/>+ live Analyse on a mine or area"]
     E3["PDF audit report"]
     E1 --> E2
     E1 --> E3
