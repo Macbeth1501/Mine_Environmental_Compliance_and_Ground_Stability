@@ -59,7 +59,7 @@ def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
     c3.metric("M2 Water/AMD (S2)", _fmt(sel["s2_score"], "", 1))
     c4.metric("Green Belt (500 m)", _fmt(sel["green_belt_pct"], "%", 1), delta="Norm: 33.0%", delta_color="off")
     c5.metric("Dust Plume (500 m)", _fmt(sel["dust_500m_ha"], " ha", 2))
-    c6.metric("Water Status", str(sel["water_status"]))
+    c6.metric("Water Status", "No M2 Data" if sel["water_status"] == "insufficient data" else "OK")
 
     if str(sel["water_status"]) == "ok":
         w1, w2, w3, w4 = st.columns(4)
@@ -99,7 +99,7 @@ def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
                 "Water Status": r["water_status"],
             }
         )
-    st.dataframe(pd.DataFrame(display_rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(display_rows), width="stretch", hide_index=True)
 
     # Download buttons (GeoJSON + PDF when available)
     d1, d2 = st.columns(2)
@@ -140,3 +140,4 @@ def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
         "not yet calibrated against laboratory field samples. Intended strictly for regulatory triage and field-inspection "
         "prioritization by MPCB / Forest / District authorities, not as standalone legal proof."
     )
+
