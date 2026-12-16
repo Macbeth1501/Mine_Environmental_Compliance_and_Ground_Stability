@@ -634,6 +634,12 @@ Update only your own column.
 - Dashboard snippet tested in Streamlit's test runner with outbound connections blocked. Picture: `docs/progress/21_analyse_function.png`.
 - Pending: Adhishree adds the button. Drawn-box version not started (optional).
 
+### 16 Dec 2026: Bhavna's second research document checked (Rochan)
+- Ghugus river: resolved, the Wardha is adjacent. 50 m embankment confirmed in WCL's June 2026 compliance report (saved in `docs/research/`).
+- Same report: Ghugus coal is exhausted and there is no mining activity. Our data says active; Adhishree to change the status.
+- Padmapur pin falls inside our outline, but it was taken from our own picture and OSM way, so it is not an independent confirmation. Label stays "unconfirmed".
+- References list still mostly links to homepages; needs the deep links.
+
 ### 16 Dec 2026: coal dust calibration and false-alarm check (Rochan)
 - 12 largest dust detections checked against the photo: all real coal. Bare farmland away from coal: 0.63% flagged (2026), 0.38% (2024).
 - Measured end members on our composite; kept the existing a_coal / a_soil (better precision). No rasters or scores changed.
