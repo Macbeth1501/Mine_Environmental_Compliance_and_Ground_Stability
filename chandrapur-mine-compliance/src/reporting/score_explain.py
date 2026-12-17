@@ -19,13 +19,12 @@ CFG = K.load_scoring_config()
 GREEN_NORM_PCT = float(CFG.get("green_belt_norm_pct", 33.0))   # the green-belt target, % of the ring
 W_GREEN, W_DUST, W_STRESS = 0.50, 0.30, 0.20                    # land score weights
 STRESS_FULL = 0.25                                              # median NDRE anomaly (below far trees) that scores 100
-W_IRON, W_HUE = 0.625, 0.375                                    # water score weights
+W_IRON = 1.0                                                    # water score = the iron colour term alone (hue removed 17 Dec, DEV-S-23)
 IRON_FULL = 2.5                                                 # downstream-minus-upstream iron index that scores 100
-HUE_FULL_DEG = 60.0                                             # downstream-minus-upstream hue drop that scores 100
 W_LAND = float(CFG["crs_weights"]["mvp"]["m1"])                 # combined score weights
 W_WATER = float(CFG["crs_weights"]["mvp"]["m2"])
 AMD_PENALTY = 15.0
-BAND_WATCH, BAND_CRITICAL = 40.0, 70.0                          # in the code (the design documents say 50 and 80)
+BAND_WATCH, BAND_CRITICAL = 50.0, 80.0                          # changed from 40 and 70 on 17 Dec to match the design documents
 NOISE_SD, TRIALS = 4.0, 2000                                    # the 90% range: noise on each part, number of random re-runs
 RING_M = 500
 
@@ -41,7 +40,7 @@ def breakdown(mine_id: str, scores_row=None) -> dict:
     for key, digits in (("green_belt_pct", 2), ("fcd_p90", 4), ("ndre_median", 4), ("delta_fi_rb", 3), ("delta_alpha_deg", 2)):
         if z[key] is not None:
             z[key] = round(z[key], digits)
-    water_ok = z["delta_fi_rb"] is not None and z["delta_alpha_deg"] is not None
+    water_ok = z["delta_fi_rb"] is not None
     land = [
         {"name": "Green belt", "measured": z["green_belt_pct"], "points": _clip((GREEN_NORM_PCT - z["green_belt_pct"]) / GREEN_NORM_PCT * 100), "weight": W_GREEN},
         {"name": "Coal dust", "measured": z["fcd_p90"], "points": _clip(100 * z["fcd_p90"]), "weight": W_DUST},
@@ -49,7 +48,6 @@ def breakdown(mine_id: str, scores_row=None) -> dict:
     ]
     water = [
         {"name": "Iron colour", "measured": z["delta_fi_rb"], "points": _clip(z["delta_fi_rb"] / IRON_FULL * 100) if water_ok else None, "weight": W_IRON},
-        {"name": "Colour angle", "measured": z["delta_alpha_deg"], "points": _clip(-z["delta_alpha_deg"] / HUE_FULL_DEG * 100) if water_ok else None, "weight": W_HUE},
     ]
     for part in land + (water if water_ok else []):
         part["adds"] = part["points"] * part["weight"]
@@ -69,7 +67,7 @@ def check(mine_ids=None, scores=None) -> list[str]:
         b = breakdown(mine_id, row)
         z = b["zones"]
         inputs = {"green_belt_pct": z["green_belt_pct"], "fcd_500m_p90": z["fcd_p90"], "ndre_500m_median": z["ndre_median"],
-                  "water_status": "ok" if b["water_ok"] else "insufficient data", "delta_fi_rb": z["delta_fi_rb"], "delta_alpha_deg": z["delta_alpha_deg"]}
+                  "water_status": "ok" if b["water_ok"] else "insufficient data", "delta_fi_rb": z["delta_fi_rb"], "delta_alpha_deg": z["delta_alpha_deg"]}  # hue is passed but no longer scored
         real = (K.compute_s1(inputs, gb_norm_pct=GREEN_NORM_PCT), K.compute_s2(inputs))
         if real[0] is None or abs(real[0] - b["s1"]) > 0.02:
             problems.append(f"{mine_id}: land score is {real[0]} in compliance.py but {b['s1']} here")

@@ -322,7 +322,7 @@ def poster_water(acc: dict, pools: dict, out: Path):
     y2 = P.bullets(x0 + col + 0.3, y2, col, [
         "Iron index = red / blue = B04 / B02. Iron-rich, acidic water looks rusty and brown, so the ratio goes up.",
         "Turbidity NDTI = (B04-B03)/(B04+B03). Muddy water reflects more red than green.",
-        "Hue angle: the water colour as an angle on a colour wheel (CIE colour from the bands, sun glint removed, method of van der Woerd and Wernand). About 230 degrees is blue, 140 to 180 green, 40 to 70 brown, and below 30 orange or red.",
+        "Hue angle: the water colour as an angle on a colour wheel (CIE colour from the bands, sun glint removed, method of van der Woerd and Wernand). About 230 degrees is blue, 140 to 180 green, 40 to 70 brown, and below 30 orange or red. Shown, but not in the score.",
         "None of these measure pH, iron or sediment. They are relative colour hints.",
     ], 9.5)
     y = max(y1, y2) + 0.15
@@ -334,8 +334,8 @@ def poster_water(acc: dict, pools: dict, out: Path):
     tx = x0 + img_w + 0.3
     ty = P.bullets(tx, zy, wide - img_w - 0.3, [
         "Each mine has two river stretches: upstream (teal), before the mine's water joins, and downstream (purple), after it.",
-        "For each stretch we take the median iron index and hue angle of its water pixels, then subtract: downstream minus upstream.",
-        "That is the water part of the score. Needing at least 30 water pixels in each stretch, otherwise the answer is 'not enough data'.",
+        "For each stretch we take the median iron index of its water pixels, then subtract: downstream minus upstream. A rise of 2.5 would score 100.",
+        "That is the whole water score. It needs at least 30 water pixels in each stretch, otherwise the answer is 'not enough data'.",
         "Rivers are narrow: at Durgapur this is 243 pixels upstream and 303 downstream (2.4 and 3.0 ha), so the comparison is rough.",
         "The yellow line is the 500 m ring. It is used for land, not for water.",
         "Pit lakes and ponds inside the mine are NOT in the water score: a pit lake has no upstream to compare with.",
@@ -360,8 +360,8 @@ def poster_water(acc: dict, pools: dict, out: Path):
     y2 = P.bullets(x0 + col + 0.3, y2, col, [
         f"{w['n']} water flags were checked against labelled points: {w['right']} were right ({w['pct']:.0f}%, range {w['wilson'][0]:.0f} to {w['wilson'][1]:.0f}%). The checks cover water only, not colour.",
         "Colour is not acidity. Only a sample measures pH and metals. Muddy rivers are also brown.",
-        "The hue angle has no sensor correction, so it only compares water bodies with each other.",
-        "Iron index and hue both measure 'browner', so they overlap.",
+        "The hue angle has no sensor correction, so it only compares water bodies with each other. That is why it was taken out of the score.",
+        "The iron index also rises with muddy water, not only with iron.",
         "Two mine outlines are unconfirmed.",
     ], 9.5)
     P.check(y1, y2)
@@ -420,13 +420,13 @@ def poster_score(scores: pd.DataFrame, out: Path):
     y1 = P.para(x0, y1 + 0.03, col, "Land score = 50% green belt + 30% dust + 20% stress.", 9.5, "bold")
     y2 = P.section(x0 + col + 0.3, y, col, "Water score: downstream vs upstream")
     rows = [["Part", "How the points are made (0 to 100)", "Weight"],
-            ["Iron colour", f"(downstream iron index - upstream) / {E.IRON_FULL} x 100. A rise of {E.IRON_FULL} would score 100.", f"{E.W_IRON:.1%}"],
-            ["Colour angle", f"(upstream hue - downstream hue) / {E.HUE_FULL_DEG:.0f} x 100. A drop of {E.HUE_FULL_DEG:.0f} degrees scores 100; a rise scores 0.", f"{E.W_HUE:.1%}"]]
+            ["Iron colour", f"(downstream iron index - upstream) / {E.IRON_FULL} x 100. A rise of {E.IRON_FULL} would score 100.", f"{E.W_IRON * 100:g}%"]]
     y2 = P.table(x0 + col + 0.3, y2, [1.0, 3.3, 0.7], rows, 9)
-    y2 = P.para(x0 + col + 0.3, y2 + 0.03, col, "Water score = 62.5% iron colour + 37.5% colour angle.", 9.5, "bold")
+    y2 = P.para(x0 + col + 0.3, y2 + 0.03, col, "Water score = the iron colour term alone.", 9.5, "bold")
     y2 = P.bullets(x0 + col + 0.3, y2 + 0.2, col, [
         "Land is measured in the 500 m band around the mine (the ring). Water is measured by comparing two river stretches, not inside the mine.",
         "Only the 2026 images go into the score. 2024 is used for tree loss and water change, which are shown but not scored.",
+        "The colour angle (hue) is still measured and shown, but it was taken out of the score on 17 Dec: it has no sensor correction and overlaps the iron index.",
         "A missing part is never counted as zero: if a river has too few water pixels, the score is the land score alone.",
     ], 9.3)
     y = max(y1, y2) + 0.1
@@ -456,16 +456,14 @@ def poster_score(scores: pd.DataFrame, out: Path):
             line("  points x 20%", lambda b: f"{b['land'][2]['points']:.1f} -> {b['land'][2]['adds']:.1f}"),
             line("LAND SCORE", lambda b: f"{b['s1']:.1f}"),
             line("Iron index change", lambda b: "-" if not b["water_ok"] else f"{b['zones']['delta_fi_rb']:+.3f}"),
-            line("  points x 62.5%", lambda b: "-" if not b["water_ok"] else f"{b['water'][0]['points']:.1f} -> {b['water'][0]['adds']:.1f}"),
-            line("Colour angle change", lambda b: "-" if not b["water_ok"] else f"{b['zones']['delta_alpha_deg']:+.1f} deg"),
-            line("  points x 37.5%", lambda b: "-" if not b["water_ok"] else f"{b['water'][1]['points']:.1f} -> {b['water'][1]['adds']:.1f}"),
+            line("  points x 100%", lambda b: "-" if not b["water_ok"] else f"{b['water'][0]['points']:.1f} -> {b['water'][0]['adds']:.1f}"),
             line("WATER SCORE", lambda b: "-" if not b["water_ok"] else f"{b['s2']:.1f}"),
             ["COMBINED SCORE", *[f"{bs[m]['crs']:.1f}" for m in order]],
             ["90% range", *[f"{scores.loc[m, 'crs_ci_low']:.1f} to {scores.loc[m, 'crs_ci_high']:.1f}" for m in order]]]
     colw = [1.75] + [1.1] * 5
     table_w = sum(colw)
     range_chart(P, scores, x0 + table_w + 0.25, ys + 0.05, wide - table_w - 0.25, 3.6)
-    y = P.table(x0, ys, colw, rows, 8.8, fills={7: "#e8eaf6", 12: "#e8eaf6", 13: "#d1c4e9"}) + 0.05
+    y = P.table(x0, ys, colw, rows, 8.8, fills={7: "#e8eaf6", 10: "#e8eaf6", 11: "#d1c4e9"}) + 0.05
     y = P.para(x0, y, table_w, "Each 'points x weight' cell reads: points on the 0 to 100 scale -> what it adds to the score. Example, Ghugus land: the dust level of 0.839 gives 83.9 points, "
                "which at a weight of 30% adds 25.2 to its land score of 35.2.", 8.8, color=GREY, style="italic") + 0.15
 
@@ -479,12 +477,11 @@ def poster_score(scores: pd.DataFrame, out: Path):
         f"A fix has been tested but is NOT in use: measure stress only on trees that still pass the green belt. It would change Ghugus from {ghu['now']} to {ghu['proposed']}, "
         f"Durgapur from {dur['now']} to {dur['proposed']}, and leave the other three unchanged and the ranking the same.",
         f"The dust part is blunt: the 90th percentile is zero unless more than 10% of the ring is dusty. Dust level is 0.000 at four mines, even though the ring dust is "
-        f"{ring_dust['durgapur_oc']} ha at Durgapur and {ring_dust['ghugus_oc']} ha at Ghugus (FCD above 0.25).",
+        f"{ring_dust['durgapur_oc']} ha at Durgapur and {ring_dust['ghugus_oc']} ha at Ghugus (FCD above 0.5).",
         "Pit lakes and ponds inside the mine are not in the water score, so Durgapur's unusual pool does not raise its score. It is shown as a separate flag: sample recommended.",
-        "The colour angle (hue) has no sensor correction and overlaps with the iron index. Lalpeth's water score comes almost entirely from it.",
-        "The water comparison rests on a few hundred water pixels per stretch.",
-        "The 90% ranges of the top four mines overlap, so their order is not reliable. All five are Low. The band cut-offs in the code are 40 and 70; the design papers say 50 and 80.",
-        "The weights, the 33% target and the scales (0.25, 2.5, 60 degrees) are chosen by us, not fitted to measured pollution. The score ranks, it does not measure.",
+        "The water score is now the iron colour alone (hue was removed on 17 Dec, which moved Lalpeth from 20.3 to 2.5: its water score was almost all hue). It rests on a few hundred water pixels per stretch, and the iron index also rises with muddy water.",
+        "The 90% ranges of the mines overlap, so their order is not reliable. All five are Low (bands: Watch from 50, Critical from 80).",
+        "The weights, the 33% target and the scales (0.25 and 2.5) are chosen by us, not fitted to measured pollution. The score ranks, it does not measure.",
     ], 9.4, space=0.06)
     P.check(y)
     P.footer("The score. Built by scripts/make_posters.py from the scorecard CSV and the real maps. If a formula changes, update the md files, report and posters.")

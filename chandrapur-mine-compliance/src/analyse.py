@@ -256,7 +256,7 @@ def _zones(mine_id: str, win: Window):
         "Tree stress: median NDRE against far trees": f"{z['ndre_median']:+.3f}",
         "Water pixels upstream / downstream": f"{z['up_px']} / {z['down_px']}",
         "Iron index upstream / downstream": f"{f(z['up_fi'], '.2f')} / {f(z['down_fi'], '.2f')}",
-        "Colour angle upstream / downstream": f"{f(z['up_hue'], '.0f')} / {f(z['down_hue'], '.0f')} degrees",
+        "Colour angle upstream / downstream (shown, not scored)": f"{f(z['up_hue'], '.0f')} / {f(z['down_hue'], '.0f')} degrees",
     }
     layers = [(GREEN, "healthy trees in the 500 m ring", z["green"]), (PINK, "coal-like dust in the ring", z["dust"]),
               (UPSTREAM, "water in the upstream stretch", z["up_water"]), (DOWNSTREAM, "water in the downstream stretch", z["down_water"])]

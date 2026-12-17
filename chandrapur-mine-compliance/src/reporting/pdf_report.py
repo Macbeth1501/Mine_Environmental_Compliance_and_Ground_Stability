@@ -47,7 +47,7 @@ CONTEXT = {  # facts that are not in the data files, each with its source in doc
 }
 
 
-STATUS_TEXT = {"ghugus_oc": "mining stopped (WCL report, June 2026)"}  # the scorecard still says "active"
+STATUS_TEXT = {"coal exhausted": "coal exhausted, mining stopped (WCL report, June 2026)"}
 
 
 def _t(text: str) -> str:
@@ -293,7 +293,7 @@ def mine_page(pdf: Report, data: Data, mine_id: str, m: dict):
     pdf.set_fill_color(25, 35, 50)
     pdf.rect(0, 0, 210, 26, "F")
     _text(pdf, 10, 6, 140, str(s["name"]), 17, "B", (255, 255, 255), 8)
-    status = STATUS_TEXT.get(mine_id, str(s["status"]).replace("_", " "))
+    status = STATUS_TEXT.get(str(s["status"]), str(s["status"]).replace("_", " "))
     _text(pdf, 10, 16, 140, f"Status: {status}", 9, "", (200, 205, 215))
     pdf.set_fill_color(*band)
     pdf.rect(150, 5, 50, 16, "F")
@@ -435,17 +435,16 @@ def zones_page(pdf: Report, data: Data, mine_id: str):
 
     head("Land score: looks at the ring")
     g, d, st = b["land"]
-    row("Green belt", f"{g['measured']:.1f}% of the ring is healthy trees (target {E.GREEN_NORM_PCT:.0f}%)", pts(g["points"]), f"{g['weight']:.0%}", pts(g["adds"]))
-    row("Coal dust", f"dust level in the ring (90th percentile) is {d['measured']:.3f}", pts(d["points"]), f"{d['weight']:.0%}", pts(d["adds"]))
-    row("Tree stress", f"median NDRE is {st['measured']:+.3f} against far trees", pts(st["points"]), f"{st['weight']:.0%}", pts(st["adds"]))
+    row("Green belt", f"{g['measured']:.1f}% of the ring is healthy trees (target {E.GREEN_NORM_PCT:.0f}%)", pts(g["points"]), f"{g['weight'] * 100:g}%", pts(g["adds"]))
+    row("Coal dust", f"dust level in the ring (90th percentile) is {d['measured']:.3f}", pts(d["points"]), f"{d['weight'] * 100:g}%", pts(d["adds"]))
+    row("Tree stress", f"median NDRE is {st['measured']:+.3f} against far trees", pts(st["points"]), f"{st['weight'] * 100:g}%", pts(st["adds"]))
     row("Land score", "sum of the three", "", "", f"{b['s1']:.1f}", True)
     ty += 1.5
     head("Water score: downstream compared with upstream")
     if b["water_ok"]:
-        fi, hue = b["water"]
-        row("Iron colour", f"iron index {fi['measured']:+.2f} (downstream minus upstream)", pts(fi["points"]), f"{fi['weight']:.1%}", pts(fi["adds"]))
-        row("Colour angle", f"colour angle {hue['measured']:+.0f} degrees (downstream minus upstream)", pts(hue["points"]), f"{hue['weight']:.1%}", pts(hue["adds"]))
-        row("Water score", "sum of the two", "", "", f"{b['s2']:.1f}", True)
+        (fi,) = b["water"]
+        row("Iron colour", f"iron index {fi['measured']:+.2f} (downstream minus upstream)", pts(fi["points"]), f"{fi['weight'] * 100:g}%", pts(fi["adds"]))
+        row("Water score", "the iron colour alone (the colour angle is measured but not scored)", "", "", f"{b['s2']:.1f}", True)
     else:
         row("Water score", "not enough water pixels to compare, so the land score is used alone", "", "", "-", True)
     ty += 1.5
@@ -489,7 +488,7 @@ def cover_page(pdf: Report, data: Data, results: dict):
             note.append("outline unconfirmed")
         if data.flagged_pool.get(mine_id):
             note.append("unusual water: sample")
-        if mine_id == "ghugus_oc":
+        if str(s["status"]) == "coal exhausted":
             note.append("mining stopped")
         pdf.set_xy(10, y)
         pdf.set_font("Helvetica", "", 8.5)

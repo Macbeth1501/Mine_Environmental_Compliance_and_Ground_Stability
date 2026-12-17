@@ -46,8 +46,7 @@ Rochan:
 
 Adhishree:
 - Add the live analysis to the dashboard
-- Make the dashboard map work without internet
-- Corrections to the score and dashboard (water colour term, risk cut-offs, coal threshold, Ghugus status)
+- Done: the dashboard map works without internet, and the score corrections are in (water score uses iron colour only, risk cut-offs 50/80, coal threshold, Ghugus status)
 
 Together, we will test the full prototype end to end before presenting it.
 
