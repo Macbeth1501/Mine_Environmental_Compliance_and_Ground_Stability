@@ -19,6 +19,7 @@ import streamlit.components.v1 as components  # noqa: E402
 from app.map_view import build_compliance_map, render_offline_map_html  # noqa: E402
 from app.scorecard import UNCONFIRMED_MINES, render_scorecard  # noqa: E402
 from src.common import contracts  # noqa: E402
+from app.actions import render_actions
 
 st.set_page_config(
     page_title="Chandrapur Mine Environmental Compliance",
@@ -28,8 +29,9 @@ st.set_page_config(
 st.title("Chandrapur Coal Mine Environmental Compliance & Ecological Triage")
 st.caption("Sentinel-2 Multi-Temporal Triage | Erai & Wardha Basin | Tadoba-Andhari (TATR) ESZ Buffer")
 
+render_actions()
 if not contracts.RESULT_CSV.exists():
-    st.error("compliance_scores.csv not found. Run `python scripts/run_compliance.py` first.")
+    st.info("No scores yet. Use Refresh scores.")
     st.stop()
 
 df = pd.read_csv(contracts.RESULT_CSV)
@@ -41,7 +43,7 @@ with st.sidebar:
         "Select Coal Mine",
         options=list(mine_options.keys()),
         format_func=lambda mid: (
-            f"{mine_options[mid]} ({mid} ? outline unconfirmed)"
+            f"{mine_options[mid]} ({mid} - outline unconfirmed)"
             if mid in UNCONFIRMED_MINES
             else f"{mine_options[mid]} ({mid})"
         ),
@@ -53,9 +55,9 @@ with st.sidebar:
     )
     st.markdown("---")
     st.markdown("**Risk Tier Thresholds (SPDD)**")
-    st.markdown("- **Low:** `0 ? 49.9`")
-    st.markdown("- **Watch:** `50.0 ? 79.9`")
-    st.markdown("- **Critical:** `80.0 ? 100` (`+15` AMD override)")
+    st.markdown("- **Low:** `0 to 49.9`")
+    st.markdown("- **Watch:** `50.0 to 79.9`")
+    st.markdown("- **Critical:** `80.0 to 100` (`+15` AMD override)")
 
 fmap = build_compliance_map(df, selected_mine_id=selected_mine, use_online_basemap=online_tiles)
 map_html = render_offline_map_html(fmap, use_online_basemap=online_tiles)
