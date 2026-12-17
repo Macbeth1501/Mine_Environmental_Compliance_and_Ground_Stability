@@ -438,3 +438,6 @@ _None yet._
 - Double-count fix V2 recomputed under the new formula: Ghugus 17.6 to 16.1, Durgapur 6.7 to 5.9, ranking unchanged. Still proposed only (DEV-S-22). The 16 Dec entry above quotes the old numbers (18.1 to 16.6, 6.6 to 5.8) and is history.
 - Updated Technical_details sections 22, 24; PLAN Q10 (c) and (e) marked resolved; DEVIATIONS DEV-R-17.
 - Left for Adhishree: her scorecard dust hectares count FCD above 0.5 without the 25-pixel patch filter that the report uses (`src.analyse.dust_mask`), so dashboard and report hectares can differ slightly.
+
+### 17 Dec 2026 (Rochan): README written
+- New root `README.md`: what the tool does, how the score works in short, measured accuracy, known limits, setup, the run commands (rasters, scorecard, dashboard, report, posters), the data that is not in git (so every laptop must re-run the scorecard), the offline check before presenting, a repository map, data sources and the mock-outputs warning. Numbers are quoted as measured and the score is described as a ranking, not a measurement.
