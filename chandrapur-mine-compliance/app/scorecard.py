@@ -58,7 +58,7 @@ def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
     sel = ranked[ranked["mine_id"] == selected_mine_id].iloc[0]
     flagged_mines = _flagged_pool_mines()
 
-    outline_tag = " ? outline unconfirmed" if selected_mine_id in UNCONFIRMED_MINES else ""
+    outline_tag = " - outline unconfirmed" if selected_mine_id in UNCONFIRMED_MINES else ""
     st.subheader(f"Selected Mine Scorecard: {sel['name']}{outline_tag}")
 
     if pd.notna(sel["crs_ci_low"]) and pd.notna(sel["crs_ci_high"]):
@@ -116,7 +116,7 @@ def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
             if pd.notna(r["crs_ci_low"]) and pd.notna(r["crs_ci_high"])
             else "no data"
         )
-        advisory = "Unusual water, sample recommended" if r["mine_id"] in flagged_mines else "?"
+        advisory = "Unusual water, sample recommended" if r["mine_id"] in flagged_mines else "-"
         display_rows.append(
             {
                 "Rank": idx + 1,
@@ -169,7 +169,7 @@ def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
 
     st.caption(
         "**Satellite-Triage Disclaimer (Provisional / Uncalibrated):** Scores and indices are generated from "
-        "10 m Sentinel-2 L2A composites (`Nov?Dec 2024` vs. `Nov?Dec 2026`) using provisional spectral thresholds "
+        "10 m Sentinel-2 L2A composites (`Nov-Dec 2024` vs. `Nov-Dec 2026`) using provisional spectral thresholds "
         "not yet calibrated against laboratory field samples. Intended strictly for regulatory triage and field-inspection "
         "prioritization by MPCB / Forest / District authorities, not as standalone legal proof."
     )
