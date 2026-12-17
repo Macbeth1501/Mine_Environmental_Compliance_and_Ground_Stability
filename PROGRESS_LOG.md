@@ -15,7 +15,7 @@ As of 16 December 2026, evening.
 | Module 2: water and water-colour indicators | Done, cross-checked with Prithvi | Rochan |
 | Live Analyse function | Done; dashboard button pending | Rochan (function), Adhishree (button) |
 | Zones, per-mine scores, dashboard | First version done; fixes pending | Adhishree |
-| PDF inspection report | Not started | Rochan |
+| PDF inspection report | First version done 17 Dec; re-run when Adhishree's final scores arrive | Rochan |
 | Offline (Wi-Fi off) test of the whole demo | Not done | Rochan, Adhishree |
 | Research: MPCB notice, TATR source | Done | Bhavna |
 | Slides, demo script, judge Q&A | Not done | Bhavna |
@@ -402,3 +402,10 @@ _None yet._
 - Not applied yet: Adhishree's scorecard and dashboard still count dust without the filter. To tell Adhishree: use `src.analyse.dust_mask(fcd)` when counting dust hectares (with the 0.5 threshold).
 - Files: `data/validation/fresh_points.csv`, `fresh_labels.csv`. Details in Technical_details section 13.
 - Moved Bhavna's/our two KMZ exports to `chandrapur-mine-compliance/data/vectors/source_kmz/` (Lalpeth.kmz, Padmapur.kmz). Both are OpenStreetMap exports, the same source as our outlines: Lalpeth is the same way with a larger extent (145 ha against our 119 ha, tagged "update extent"); Padmapur is the same way, 109 ha against 101 ha. Not official boundaries, so both outlines stay "unconfirmed" and the layer is unchanged.
+
+### 17 Dec 2026: PDF inspection report (Rochan)
+- New `src/reporting/pdf_report.py` and `scripts/run_report.py`. `python -m scripts.run_report` writes `data/outputs/inspection_report.pdf` (6 pages, 2 MB, 2 seconds): a cover with the ranking, how the score is made, accuracy and limits, then one page per mine. Optional mine ids make a one-mine PDF.
+- Each mine page: score and band, a map (dust, water, tree loss, outline, 500 m line), the numbers, notes (unconfirmed outline, unusual-water sample, Ghugus mining stopped, MPCB notice for Durgapur) and **three places to visit** with latitude and longitude, a Google Maps link and a close-up: largest coal-dust patch (validated rule, 25 px filter), the water body with the highest iron index (says "does not stand out" unless it is above the 90th percentile of reference water: only Padmapur does not), and the largest tree loss since 2024. All screening hints.
+- Reads only the scorecard CSV, saved rasters, zones and pool file; writes only the PDF. Checked: raster and score file checksums unchanged before and after.
+- Choices: minimum water cluster 30 px (0.3 ha, as in the scorecard) because 10 px picked river-edge pixels; Ghugus status is overridden to "mining stopped (WCL, June 2026)" in the report because the scorecard still says "active" (Adhishree to change); the hectares shown use our validated dust rule, so they differ from the scorecard's `dust_500m_ha`.
+- Picture: `docs/progress/24_inspection_report_page.png` (Durgapur page). Scores are provisional: re-run the report after Adhishree's final scorecard.
