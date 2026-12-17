@@ -16,13 +16,19 @@
 
 ## 0.1 Current Status
 
+**Updated 17 December 2026** (the table of 15 December is replaced; history is in `PROGRESS_LOG.md`).
+
 | Item | State |
 | :--- | :--- |
 | Environment, CUDA FP16, remote COG read | Done |
-| Models staged | Prithvi-Sen1Floods11 loads and runs. Clay v1.5 not downloaded (dropped from MVP) |
-| Vector stack (Step 2.1) | Built, but with **placeholder geometry**. Must be redone |
-| Imagery ingestion (Step 2.2) onward | Not started |
-| Sentinel-2 availability | 29 live and 20 baseline scenes under 15% cloud; four MGRS tiles (T44QKG, T44QKH, T44QLG, T44QLH) must be mosaicked |
+| Models staged | Prithvi-Sen1Floods11 loads, runs offline and was run on our images as a water cross-check (73% overlap with our water map; not in the score). Clay v1.5 dropped from the MVP |
+| Vector stack | Done: OSM mine outlines (Padmapur and Lalpeth unconfirmed), traced river stretches, 500 m rings, official Tadoba ESZ boundary |
+| Imagery ingestion and composites | Done: live (Nov-Dec 2026) and baseline (Nov-Dec 2024), full area, contract checked |
+| Module 1 and Module 2 | Done on the full area, both years. Checked on 371 hand-labelled points (water 97% and healthy trees 100% right when flagged; coal about 8 in 10) |
+| Scores, Monte Carlo, dashboard | Done (Adhishree). All five mines currently Low. Water score is the iron term alone; bands Low below 50, Watch 50 to 79.9, Critical 80 and above |
+| PDF inspection report, posters, README, run manifest | Done (Rochan) |
+| Modules 3 and 4, agent layer | Not built (Phase 2 or optional) |
+| Sentinel-2 availability | 29 live and 20 baseline scenes under 15% cloud; four MGRS tiles mosaicked |
 | Prithvi measured peak VRAM | 2.02 GB at 256 px, batch 2 |
 
 ## 0.2 Known Problems To Fix
@@ -41,6 +47,8 @@
 | 10 | Scripts fail if `PROJ_DATA` is unset | Set it in `config/env_guards.py` | Rochan |
 | 11 | `.gitignore` omits models and rasters; no requirements file | Add both in Phase 0 | Rochan |
 | 12 | The 14 January 2025 MPCB notice has not been verified | **Closed 16 Dec:** document obtained, see `docs/research/mpcb_notice_2025-01-14.pdf` | Bhavna |
+
+**Status 17 Dec:** problems 1 to 12 are fixed or closed (see `PROGRESS_LOG.md` and `DEVIATIONS.md`), except that the Padmapur and Lalpeth outlines are still unconfirmed and are labelled so in the product.
 
 ## 0.3 Team Division
 
@@ -592,6 +600,8 @@ Full 4-module weights are `w1 = 0.30` (M1 Dust & Green-Belt), `w2 = 0.30` (M2 AM
 $$S_1 = 0.50\,\text{clip}\!\left(\frac{33 - \text{GB\%}}{33} \times 100,\, 0, 100\right) + 0.30\,(100\cdot\text{FCD}_{500\text{m, p90}}) + 0.20\,\text{clip}\!\left(\frac{-\Delta\text{NDRE}_{\text{norm}}}{0.25} \times 100,\, 0, 100\right)$$
 
 $$S_2 = 0.50\,\text{clip}\!\left(\frac{\Delta\text{FI}_{R/B}}{2.5} \times 100,\, 0, 100\right) + 0.30\,\text{clip}\!\left(\frac{-\Delta\alpha}{60^\circ} \times 100,\, 0, 100\right) + 0.20\,(100\cdot\text{BankOchreFrac})$$
+
+**Update 17 December 2026 (DEV-R-17): the formula in the running code differs from the $S_2$ line above.** $S_2 = \text{clip}\left(\frac{\Delta\text{FI}_{R/B}}{2.5} \times 100, 0, 100\right)$, the iron colour term alone. The bank-ochre term was dropped on 16 Dec (DEV-S-16) and the hue term on 17 Dec, because the hue angle has no sensor correction and overlaps the iron index. Hue is still measured, shown, and is one of the three conditions of the acid-water alert below. Risk bands are Low below 50, Watch 50 to 79.9, Critical 80 and above. The land score $S_1$ is measured in a 500 m ring around the mine, not inside its outline. The illustrative table further down uses the original design numbers, not real results; the real scores are in `Technical_details.md` section 24.6.
 
 $$S_3 = 0.40\,\text{clip}(250\cdot\text{PctArea}_{\beta>28^\circ},\, 0, 100) + 0.35\,\text{clip}\!\left(\frac{\Delta\gamma_{\text{monsoon}}}{0.50} \times 100,\, 0, 100\right) + 0.25\,\text{clip}\!\left(\frac{\text{TWI}_{\text{toe, p90}} - 7}{6} \times 100,\, 0, 100\right)$$
 

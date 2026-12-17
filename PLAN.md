@@ -1,8 +1,8 @@
-# Delivery Plan: prototype presentation on 17 Dec 2026, 16:00
+# Delivery Plan: prototype presentation on 17 Dec 2026, by 17:00 (was 16:00, DEV-S-23)
 
 Three people: **Rochan** (imagery to rasters, PDF report, integration), **Adhishree** (polygons and rasters to scores, full dashboard), **Bhavna** (research and documentation). Who owns which file: SPDD 0.4. Who waits on whom: SPDD 0.10.
 
-**Deadline: Thu 17 Dec, 16:00, prototype presentation.** Code freeze at **17 Dec 12:00**. After the freeze: offline test, slides, video and rehearsal only.
+**Deadline: Thu 17 Dec, by 17:00 (5 pm), prototype presentation** (changed from 16:00, DEV-S-23). The 12:00 code freeze was not kept: work continued on 17 Dec after Adhishree's PR #23. Order now: Wi-Fi-off run with Adhishree at 15:00, then merge `dev` into `main` and tag `v1.0`, then present. The schedule tables below are the 16 Dec plan, kept as history.
 
 Branches (SPDD 0.11): personal branch `<name>/<task>` from `dev`, pull request into `dev`, Rochan verifies and merges `dev` into `main`. Never commit directly to `main` or `dev`.
 
@@ -15,6 +15,11 @@ Rules: one step at a time; each person edits only their own files; one author pe
 - Prithvi run on our images as a cross-check for water.
 - Per-mine risk scores and a first dashboard on real data.
 - Live Analyse function for the five mines.
+
+## Status on 17 Dec (afternoon)
+- **Done today (Rochan):** coal small-patch filter and a second accuracy round; PDF inspection report (cover plus two pages per mine); rings and river stretches drawn in Analyse; three posters; formula update after PR #23 (report, posters, diagrams and md files); README; run manifest; dashboard action buttons (`app/actions.py`); `run_report` now writes to `data/outputs/reports/` so the download button finds it.
+- **Done today (Adhishree, PR #23):** water score is the iron term alone, cut-offs 50/80, dust hectares at FCD 0.5, Ghugus "coal exhausted", offline map, Analyse in the dashboard, unusual-water and unconfirmed-outline badges.
+- **Open:** Adhishree wires `render_actions()` into `streamlit_app.py` and fixes the "?" characters in the sidebar; Wi-Fi-off end-to-end run (15:00); merge `dev` into `main` and tag `v1.0`; make the repository private; Bhavna's references (real links) and slides; the agent layer (optional, not started); the V2 stress fix (DEV-S-22) is still only proposed.
 
 ## Quality items to close before new features
 
@@ -29,7 +34,7 @@ Rules: one step at a time; each person edits only their own files; one author pe
 | Q7 | Bank-ochre ("rust crust") rule | **Decided 16 Dec: dropped from the MVP** (DEV-S-16) | Decision: fix with a water gate and iron ratio, or remove from the MVP (recommended: remove) | Rochan | 16 Dec 13:00 |
 | Q8 | Prithvi on our imagery | **Done 16 Dec.** 73% overlap with our water map at the 5 mines; 92% of Prithvi's water is also ours | Run on the composites, agreement with MNDWI/AWEI mask reported | Rochan | 16 Dec 18:00 |
 | Q9 | Measured accuracy | **Done 16-17 Dec.** 400 blind-labelled points in two rounds: right when flagged: water 96-98%, trees 100%, coal 73% then 81% (86% with the 25 px small-patch filter, now on). Misses trees; area-weighted overall 62% then 71% | About 200-300 hand-labelled points; precision and recall for water, coal, vegetation; labelling method stated | Rochan, with Adhishree | 16 Dec 22:00 |
-| Q10 | Score design questions | **Open 17 Dec** (decide with Adhishree): (a) stress counted twice with the green belt, fix tested, see DEV-S-22; (b) pit lakes are outside the water score, kept as a separate sample-recommended flag (decided 17 Dec); (c) hue term: **resolved 17 Dec**, removed from the score by Adhishree (PR #23), still shown; (d) dust term blunt (90th percentile); (e) band cut-offs: **resolved 17 Dec**, now 50/80 in code and design | Technical_details section 24. If any formula changes, update every md file, the report and the posters (`python -m scripts.make_posters`) | Rochan, Adhishree | after the demo |
+| Q10 | Score design questions | **Open 17 Dec** (decide with Adhishree): (a) stress counted twice with the green belt, fix tested, see DEV-S-22; (b) pit lakes are outside the water score, kept as a separate sample-recommended flag (decided 17 Dec); (c) hue term: **resolved 17 Dec**, removed from the score by Adhishree (PR #23); hue is still measured, shown, and one of the three acid-alert conditions; (d) dust term blunt (90th percentile); (e) band cut-offs: **resolved 17 Dec**, now 50/80 in code and design | Technical_details section 24. If any formula changes, update every md file, the report and the posters (`python -m scripts.make_posters`) | Rochan, Adhishree | after the demo |
 
 ## Handoffs
 
