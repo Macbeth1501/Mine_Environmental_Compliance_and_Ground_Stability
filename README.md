@@ -86,6 +86,8 @@ python -m scripts.make_posters          # the three posters into docs/posters/
 
 The rasters are already built on the team laptops, so for a demo you normally only need `run_compliance` and then the dashboard.
 
+Once the dashboard is wired to `app/actions.py` (see `PROGRESS_LOG.md`), it also has an "Update results" panel with two buttons, **Refresh scores** and **Generate inspection report**. They run the same commands as above, a few seconds each. The slow raster step is not a button.
+
 Rebuilding the composites (`python -m scripts.run_ingest live`, `baseline`) needs internet (Microsoft Planetary Computer) and is not needed for the demo.
 
 To check the accuracy numbers again: `python -m scripts.validate_accuracy score`.

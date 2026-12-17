@@ -132,7 +132,7 @@ steps = [
  ("#c07c10","STEP 6","Module 2: water quality","On water pixels only: turbidity (NDTI), iron ratio (B04/B02) and water colour (hue angle).","m2_ndti.tif<br>m2_fi_rb.tif<br>m2_hue_deg.tif",""),
  ("#7252b5","STEP 7","Aggregate per mine","Clip maps to each mine and its zones. Compare downstream water with upstream water. Too few pixels = insufficient data.","per-mine statistics",""),
  ("#7252b5","STEP 8","Score and rank","Risk score 0–100 from Module 1 and Module 2, equal weight. Category: Low, Watch (50+), Critical (80+).","compliance_scores.csv<br>compliance_scores.geojson","end"),
- ("#c44141","STEP 9","Dashboard","Risk map with layers, ranking table and a scorecard per mine. Shows saved results. An Analyse button reruns the analysis live on a mine or area. Runs offline.","Streamlit app",""),
+ ("#c44141","STEP 9","Dashboard","Risk map with layers, ranking table and a scorecard per mine. Shows saved results. An Analyse button reruns the analysis live on a mine or area. Buttons refresh the scores and make the PDF report. Runs offline.","Streamlit app",""),
  ("#c44141","STEP 10","Report","PDF audit brief per mine and a GeoJSON download for field teams.","audit_report.pdf",""),
  ("#697586","STEP 11 · OPTIONAL","Agents investigate","Investigator drafts a brief, verifier checks the facts, reasoning agent asks what else could explain it. Failures loop back with a reason. A chatbot answers questions.","briefs/&lt;mine_id&gt;.json","opt"),
  ("#2f8a57","STEP 12","Field inspection","An officer decides what to inspect and takes samples. The system prioritises; a human confirms.","human in the loop","end"),
