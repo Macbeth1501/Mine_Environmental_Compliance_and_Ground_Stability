@@ -473,3 +473,7 @@ _None yet._
 ### 17 Dec 2026 (Rochan): Adhishree's dashboard push and the post-demo plan
 - Adhishree reported dashboard changes pushed to `dev` (commit `12ea941`): `app/actions.py` wired in, duplicate `st.stop()` cleaned up, "?" encoding fixed, offline map and scorecard. Not yet pulled or tested by Rochan. Adhishree asked for `data/raw_stac/` (two composites and WorldCover) to run the live buttons; to be shared after the demo.
 - `PLAN.md` now has "After the demo: what to do for a correct, accurate judgment" (outline fix first, then score validation, measure improvements, trustworthy checking, wording), and the status block is updated.
+
+### 17 Dec 2026 (Rochan): dev checked after Adhishree's push; last "?" characters fixed
+- `dev` now holds PR #27 (formula update, README, manifest, buttons, docs) and Adhishree's `12ea941` (wires `render_actions()`, "?" fixes in the sidebar) and `2e12f30` (online basemap name changed from CartoDB Positron to OpenStreetMap; the internet basemap is off by default, so Wi-Fi-off is unaffected). Reviewed both diffs and tested the dashboard headlessly: no exceptions, both Update-results buttons work, download button appears, Analyse runs, scores match (Ghugus 17.6, Padmapur 14.2, Bhatadi 12.4, Durgapur 6.7, Lalpeth 2.5).
+- Three "?" characters were still in `app/scorecard.py` (the "outline unconfirmed" tag, the empty advisory cell, "Nov?Dec" in the disclaimer). Fixed by Rochan with Adhishree's agreement, only these three lines, on branch `rochan/scorecard-text-fix`. No "?" in the visible text for any of the five mines.
