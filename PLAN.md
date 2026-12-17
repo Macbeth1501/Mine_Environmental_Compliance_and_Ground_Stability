@@ -19,7 +19,8 @@ Rules: one step at a time; each person edits only their own files; one author pe
 ## Status on 17 Dec (afternoon)
 - **Done today (Rochan):** coal small-patch filter and a second accuracy round; PDF inspection report (cover plus two pages per mine); rings and river stretches drawn in Analyse; three posters; formula update after PR #23 (report, posters, diagrams and md files); README; run manifest; dashboard action buttons (`app/actions.py`); `run_report` now writes to `data/outputs/reports/` so the download button finds it.
 - **Done today (Adhishree, PR #23):** water score is the iron term alone, cut-offs 50/80, dust hectares at FCD 0.5, Ghugus "coal exhausted", offline map, Analyse in the dashboard, unusual-water and unconfirmed-outline badges.
-- **Open:** Adhishree wires `render_actions()` into `streamlit_app.py` and fixes the "?" characters in the sidebar; Wi-Fi-off end-to-end run (15:00); merge `dev` into `main` and tag `v1.0`; make the repository private; Bhavna's references (real links) and slides; the agent layer (optional, not started); the V2 stress fix (DEV-S-22) is still only proposed.
+- **Reported by Adhishree (not yet verified by Rochan):** dashboard changes pushed to `dev` as commit `12ea941`: `app/actions.py` wired in, duplicate `st.stop()` cleaned up, the "?" encoding fixed, offline map and scorecard. Adhishree needs the `data/raw_stac/` folder (the two composites and WorldCover) to run the Analyse and refresh buttons on their laptop; Rochan's laptop has it, so the full live demo runs on Rochan's.
+- **Open:** Rochan pulls `dev` and checks the dashboard (scores Ghugus 17.6, Padmapur 14.2, Bhatadi 12.4, Durgapur 6.7, Lalpeth 2.5; Analyse; both Update-results buttons; download button after the PDF); Wi-Fi-off end-to-end run; merge `dev` into `main` and tag `v1.0`; make the repository private; Bhavna's references (real links) and slides; the agent layer (optional, not started); the V2 stress fix (DEV-S-22) is still only proposed.
 
 ## Quality items to close before new features
 
@@ -74,7 +75,7 @@ End of day 1: the whole chain runs at least once on real data, even if it looks 
 ## Open items (no blockers)
 - MPCB 14 Jan 2025 notice (Bhavna). **Found and verified 16 Dec:** `docs/research/mpcb_notice_2025-01-14.pdf`. Can stay in the demo script, described as a show-cause notice.
 - Make the GitHub repository private (Rochan), after the submission rules are checked.
-- Bhatadi lease shape (research: Bhavna; polygon changes: Adhishree).
+- **Bhatadi outline (found 17 Dec):** the polygon is the OSM pit (292 ha) plus a rectangular box from a clearance document. Using the pit alone would move its land score from 24.9 to about 49.7 and its combined score from 12.4 to about 24.9 (first place, still Low). Decide: keep and label "outline partly unconfirmed", or switch to the pit alone as was done for Lalpeth (DEV-S-17). Owner: Adhishree (polygon), Rochan (report, posters, docs). Lease shape research: Bhavna.
 
 ## Run analysis on a mine or area (added 16 Dec)
 The user picks a mine or draws a box, presses Analyse and sees vegetation, tree change, dust or water computed live. Design: SPDD 0.12a.
@@ -103,6 +104,35 @@ Start only if real scores are showing in the dashboard by **08:00 on 17 Dec**; o
 | D | Q&A chatbot on the same tools, after A-C work | Rochan (agent), Adhishree (chat box) | 1.5 h |
 
 It does not move the 12:00 freeze. If it is not working by then, it is left out.
+
+## After the demo: what to do for a correct, accurate judgment (added 17 Dec)
+
+**A. Fix the Bhatadi outline first** (found 17 Dec: OSM pit 292 ha plus a rectangular clearance-document box, 993 ha mapped vs 847 ha lease; pit alone would move land score 24.9 to about 49.7)
+1. Get the official lease boundary (WCL Chandrapur Area, state mining department, Parivesh clearance portal). Owner: Bhavna asks, Adhishree loads it.
+2. Decide what "the mine" means for the score (pit and dumps, or whole lease). Bhavna confirms the exact green-belt clause, which is still unverified.
+3. Trace the real working footprint (pit, dumps, haul roads) on finer imagery and compare with the OSM pit.
+4. Re-run the score on each outline version (pit only, pit plus box, official lease) and report all three, so outline uncertainty is measured.
+5. Do the same for Padmapur and Lalpeth (already unconfirmed).
+
+**B. Make the score defensible**
+1. Compare scores with real measurements: MPCB and CPCB water quality (pH, iron, turbidity) for the Erai and Wardha stretches; field samples at the places the report recommends, starting with the Durgapur pool; check whether higher scores go with worse readings.
+2. Replace guessed weights (50/30/20), the 33% target and the 0.25 and 2.5 scales with values from expert review or a fitted check.
+3. Put all uncertainties in the 90% range: outline choice, labelling error, threshold choice (today: random noise of about 4 points only).
+4. Make the confidence label depend on outline confidence: an unconfirmed outline cannot be "High confidence".
+
+**C. Strengthen each measure**
+- Water: add a turbidity control or second indicator (the iron index also rises with mud); test more dates (monsoon, summer); decide how pit water enters the score.
+- Dust: replace the 90th-percentile rule with an area-based measure; check shadows and the fly-ash pond; use more than one date; compare with wind direction.
+- Trees and green belt: improve the tree mask (it misses trees: 'none' class only 60% right); fix the double counting (V2, DEV-S-22); use finer imagery.
+- Time: move from two dates to a series so season and weather do not look like change.
+
+**D. Make the checking trustworthy**
+1. A second person labels the points independently on finer imagery, so labeller agreement can be measured.
+2. More points per mine, with accuracy shown per mine, not pooled.
+3. An MPCB or WCL environmental officer reviews the top three places in each report.
+4. Record the Sentinel-2 scene IDs in the manifest (empty today).
+
+**E. How to word results until then:** "screening ranking for inspection", never a compliance verdict; show the 90% range and the outline confidence next to every score; do not present a rank difference as real when ranges overlap.
 
 ## Future scope (not for this prototype)
 - Module 5: track solar panels around Chandrapur to study the effect of coal dust on them. Details: SPDD 0.13.
