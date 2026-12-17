@@ -312,22 +312,23 @@ def render_offline_map_html(fmap: folium.Map, use_online_basemap: bool = False) 
     for js_name in ("jquery.min.js", "leaflet.js", "bootstrap.bundle.min.js"):
         p = static_dir / js_name
         if p.exists() and p.stat().st_size > 0:
-            local_js.append(f"<script>\n{p.read_text(encoding='utf-8')}\n</script>")
+            local_js.append("<script>\n" + p.read_text(encoding="utf-8") + "\n</script>")
 
     local_css = []
     for css_name in ("leaflet.css", "bootstrap.min.css"):
         p = static_dir / css_name
         if p.exists() and p.stat().st_size > 0:
             css_txt = p.read_text(encoding="utf-8")
-            css_txt = re.sub(r"url\(['\"]?(?!data:)[^)'\"]+['\"]?\)", "none", css_txt)
-            local_css.append(f"<style>\n{css_txt}\n</style>")
+            css_txt = re.sub(r"url\([^)]*\)", "url(data:,)", css_txt, flags=re.S)
+            local_css.append("<style>\n" + css_txt + "\n</style>")
 
-    html = re.sub(r'<script[^>]+src=["\']https?://[^"\']+["\'][^>]*>\s*</script>', "", html, flags=re.I)
-    html = re.sub(r'<link[^>]+href=["\']https?://[^"\']+["\'][^>]*>', "", html, flags=re.I)
+    html = re.sub(r"<script[^>]+src=[^>]*>\s*</script>", "", html, flags=re.I)
+    html = re.sub(r"<link[^>]+href=[^>]*>", "", html, flags=re.I)
+    html = re.sub(r"https?://cdn\.[^\s\"\x27<>)]+", "data:,", html, flags=re.I)
 
     injected_head = "\n".join(local_css + local_js)
     if "<head>" in html:
-        html = html.replace("<head>", f"<head>\n{injected_head}", 1)
+        html = html.replace("<head>", "<head>\n" + injected_head, 1)
     else:
         html = injected_head + "\n" + html
-    return html
+    return re.sub(r"https?://cdn\.[^\s\"\x27<>)]+", "data:,", html, flags=re.I)
