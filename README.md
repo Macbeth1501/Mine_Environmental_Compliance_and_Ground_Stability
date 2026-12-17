@@ -78,6 +78,7 @@ python -m scripts.run_rasters m1        # Module 1 maps (about 13 s)
 python -m scripts.run_rasters m2        # Module 2 maps
 python -m scripts.run_rasters pools     # the unusual-water pool screening
 python -m scripts.run_compliance        # the scorecard CSV and GeoJSON
+python -m scripts.write_manifest      # record what produced these results (code commit, file fingerprints)
 python -m streamlit run app/streamlit_app.py   # the dashboard (works with Wi-Fi off)
 python -m scripts.run_report            # the PDF inspection report
 python -m scripts.make_posters          # the three posters into docs/posters/

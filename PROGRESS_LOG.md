@@ -441,3 +441,6 @@ _None yet._
 
 ### 17 Dec 2026 (Rochan): README written
 - New root `README.md`: what the tool does, how the score works in short, measured accuracy, known limits, setup, the run commands (rasters, scorecard, dashboard, report, posters), the data that is not in git (so every laptop must re-run the scorecard), the offline check before presenting, a repository map, data sources and the mock-outputs warning. Numbers are quoted as measured and the score is described as a ranking, not a measurement.
+
+### 17 Dec 2026 (Rochan): run manifest written
+- New `scripts/write_manifest.py` writes `data/outputs/rasters/run_manifest.json` (gitignored): the three contract keys (`epochs`, `scene_ids`, `modules`) plus code commit and branch, dirty flag, package versions, SHA-256 fingerprints of inputs and outputs, and the five scores. Takes 2 seconds. `modules` m1 and m2 are both `ok` (all rasters pass the contract). `scene_ids` is null because the scene IDs were not saved when the composites were built; not invented. Adhishree's `run_compliance.py` and the report read the file and still run fine with it present.
