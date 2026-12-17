@@ -16,11 +16,12 @@ Rules: one step at a time; each person edits only their own files; one author pe
 - Per-mine risk scores and a first dashboard on real data.
 - Live Analyse function for the five mines.
 
-## Status on 17 Dec (afternoon)
+## Status on 17 Dec (evening, after the demo)
+- **Released:** the demo was given on 17 Dec. `dev` was merged into `main` by pull request #13 (merge commit `c6c34a8`, 17:43); `main` and `dev` have identical content. Tags: `v1.0` (annotated, on `main` at `c6c34a8`) and `v1.0-dev` (on the `dev` tip `d835376`).
 - **Done today (Rochan):** coal small-patch filter and a second accuracy round; PDF inspection report (cover plus two pages per mine); rings and river stretches drawn in Analyse; three posters; formula update after PR #23 (report, posters, diagrams and md files); README; run manifest; dashboard action buttons (`app/actions.py`); `run_report` now writes to `data/outputs/reports/` so the download button finds it.
 - **Done today (Adhishree, PR #23):** water score is the iron term alone, cut-offs 50/80, dust hectares at FCD 0.5, Ghugus "coal exhausted", offline map, Analyse in the dashboard, unusual-water and unconfirmed-outline badges.
 - **Reported by Adhishree (not yet verified by Rochan):** dashboard changes pushed to `dev` as commit `12ea941`: `app/actions.py` wired in, duplicate `st.stop()` cleaned up, the "?" encoding fixed, offline map and scorecard. Adhishree needs the `data/raw_stac/` folder (the two composites and WorldCover) to run the Analyse and refresh buttons on their laptop; Rochan's laptop has it, so the full live demo runs on Rochan's.
-- **Open:** Rochan pulls `dev` and checks the dashboard (scores Ghugus 17.6, Padmapur 14.2, Bhatadi 12.4, Durgapur 6.7, Lalpeth 2.5; Analyse; both Update-results buttons; download button after the PDF); Wi-Fi-off end-to-end run; merge `dev` into `main` and tag `v1.0`; make the repository private; Bhavna's references (real links) and slides; the agent layer (optional, not started); the V2 stress fix (DEV-S-22) is still only proposed.
+- **Open:** Rochan pulls `dev` and checks the dashboard (scores Ghugus 17.6, Padmapur 14.2, Bhatadi 12.4, Durgapur 6.7, Lalpeth 2.5; Analyse; both Update-results buttons; download button after the PDF); make the repository private (check the competition rules first); share `data/raw_stac/` with Adhishree; Bhavna's references (real links) and slides; the agent layer (optional, not started); the V2 stress fix (DEV-S-22) is still only proposed.
 
 ## Quality items to close before new features
 
@@ -90,6 +91,7 @@ The user picks a mine or draws a box, presses Analyse and sees vegetation, tree 
 Comes before the agentic layer. If behind, drop step 3 first, then the whole feature; the precomputed dashboard does not depend on it.
 
 ## Optional, only if time permits: agentic inspection briefs
+**Update 17 Dec:** moved to optional task O1 for 18/21 Dec (see above); test first, build only if it works; Groq or Ollama replace Gemini (DEV-S-24).
 An extra layer on top of the finished project: an investigator agent drafts a short inspection brief per mine, a verifier agent checks it against our data and a reasoning agent checks whether something else could explain it, with a plain-Python orchestrator running the self-correcting loop between them. A fourth Q&A agent (chatbot) answers typed questions about a mine. Design: SPDD 0.12.
 
 **The project works with or without it.** Nothing in the schedule above depends on it, and no task above waits for it.
@@ -133,6 +135,21 @@ It does not move the 12:00 freeze. If it is not working by then, it is left out.
 4. Record the Sentinel-2 scene IDs in the manifest (empty today).
 
 **E. How to word results until then:** "screening ranking for inspection", never a compliance verdict; show the 90% range and the outline confidence next to every score; do not present a rank difference as real when ranges overlap.
+
+## Friday 18 Dec and Monday 21 Dec: Adhishree's two days (added 17 Dec)
+Rochan is away on these days and is back on **Tuesday 22 Dec**. Full task list, rules and hand-back: `PLAN_Adhishree_Fri18_Mon21_Dec.md`. The diagrams and posters stay as in v1 until Rochan updates them on Tuesday.
+
+**Friday 18 Dec: make the five mines more correct**
+- F1: dashboard text says "red-brown water colour (iron index)", not "iron" or "acid" (an iron ratio cannot tell iron oxide from red soil or algae). F2: "outline unconfirmed" badge for Bhatadi. F3: Bhatadi scored with three outlines (current, pit only, official lease), side by side. F4: confidence label follows outline confidence. F5: stress double-count fix (DEV-S-22) built behind a switch, off by default. F6: one dust-hectare rule for dashboard and report. F7: test the WorldCover tree mask on the "none" class.
+- Anything that moves the headline scores (F3, F5) is not merged until Rochan decides on Tuesday.
+
+**Monday 21 Dec: one new capability, labelled screening, not forecast**
+- M1: reach screening beyond 500 m, for trees and green belt, dust, the river downstream, and distance to the Tadoba reserve and its eco-sensitive zone (rings 0.5-1, 1-2, 2-5 km). M2: change over time 2024 to 2026 per mine. M3: more mines, only inside our grid and with a verified outline.
+
+**Optional, not required: test first, adopt only if it works** (only after the above)
+- O1: plain-language assistant on Groq or Ollama (zero invented numbers in 20 test questions, or it is dropped). O2: Clay features (adopt only if they beat our accuracy on the 371 labelled points). O3: SAM 2 for draft pit outlines (a person checks every outline).
+
+**Tuesday 22 Dec (Rochan):** decide Bhatadi and V2 from Adhishree's tables; regenerate diagrams, posters and the PDF with the red-water wording; merge what is ready. If a score changes, update every md file, the posters, the PDF text and the diagrams together.
 
 ## Future scope (not for this prototype)
 - Module 5: track solar panels around Chandrapur to study the effect of coal dust on them. Details: SPDD 0.13.
