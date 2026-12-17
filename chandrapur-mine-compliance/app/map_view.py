@@ -120,7 +120,7 @@ def build_compliance_map(
         center = [19.98, 79.26]
         zoom = 11
 
-    tiles = "CartoDB positron" if use_online_basemap else None
+    tiles = "OpenStreetMap" if use_online_basemap else None
     m = folium.Map(location=center, zoom_start=zoom, tiles=tiles, control_scale=True)
 
     # Local offline canvas background polygon so map is always crisp with Wi-Fi off
