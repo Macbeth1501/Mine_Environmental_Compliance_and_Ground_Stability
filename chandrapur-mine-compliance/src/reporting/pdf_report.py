@@ -31,6 +31,7 @@ from scipy.ndimage import label, mean as nd_mean
 
 from src import analyse as A
 from src.common import contracts as C
+from src.reporting import score_explain as E
 
 MIN_WATER_PX = C.MIN_WATER_PIXELS  # smaller water clusters (under 0.3 ha) are ignored when looking for the most unusual colour: mostly river-edge pixels
 EIGHT = np.ones((3, 3), bool)
@@ -372,6 +373,97 @@ def mine_page(pdf: Report, data: Data, mine_id: str, m: dict):
         _text(pdf, cx + 2, yy + 0.8, col_w - 4, p["why"], 7.5, "", GREY, 3.7)
 
 
+def zones_page(pdf: Report, data: Data, mine_id: str):
+    """Second page of a mine: the zones the score measures and every step of the arithmetic."""
+    s = data.scores.loc[mine_id]
+    b = E.breakdown(mine_id, s)
+    z = b["zones"]
+    pdf.add_page()
+    pdf.set_fill_color(25, 35, 50)
+    pdf.rect(0, 0, 210, 20, "F")
+    _text(pdf, 10, 5, 190, f"{s['name']}: how the score was measured", 14, "B", (255, 255, 255), 8)
+
+    png = A.analyse(mine_id, "zones")["image"]
+    img = Image.open(io.BytesIO(png))
+    w = 100
+    h = w * img.height / img.width
+    pdf.image(io.BytesIO(png), x=10, y=24, w=w, h=h)
+
+    x, cw = 115, 85
+    y = _text(pdf, x, 24, cw, "What the score looks at", 10, "B") + 1
+    ring_ha = z["ring_px"] * C.PIXEL_SIZE_M ** 2 / 10_000
+    y = _text(pdf, x, y, cw,
+              f"Land is measured in the yellow ring: the {E.RING_M} m band around the mine, {ring_ha:,.0f} ha here, not counting the mine itself. "
+              f"Water is measured by comparing the river downstream of the mine (purple) with the river upstream (teal). "
+              f"This mine has {z['up_px']} water pixels upstream and {z['down_px']} downstream "
+              f"({z['up_px'] * C.PIXEL_SIZE_M ** 2 / 10_000:.1f} ha and {z['down_px'] * C.PIXEL_SIZE_M ** 2 / 10_000:.1f} ha): a narrow river is only a few "
+              f"pixels wide, so these comparisons are rough.", 8.5, "", (30, 30, 30), 4.2) + 2
+    y = _text(pdf, x, y, cw,
+              "Water inside the mine (pit lakes, ponds) is not part of the water score, because a pit lake has no upstream to compare with. "
+              "Unusual pit water is flagged separately on the mine page.", 8.5, "", (30, 30, 30), 4.2) + 2
+    if mine_id in CONTEXT:
+        y = _text(pdf, x, y, cw, CONTEXT[mine_id], 8, "I", (120, 60, 0)) + 2
+
+    # the arithmetic
+    ty = max(24 + h + 4, y + 2)
+    _text(pdf, 10, ty, 190, "How the score adds up", 11, "B")
+    ty += 7
+    cols = (("Part", 30), ("What was measured", 88), ("Points (0-100)", 26), ("Weight", 20), ("Adds", 26))
+
+    def head(title):
+        nonlocal ty
+        pdf.set_xy(10, ty)
+        pdf.set_font("Helvetica", "B", 8.5)
+        pdf.set_fill_color(235, 238, 242)
+        pdf.set_text_color(30, 30, 30)
+        pdf.cell(190, 5.5, _t(title), fill=True)
+        ty += 6
+
+    def row(part, measured, points, weight, adds, bold=False):
+        nonlocal ty
+        pdf.set_xy(10, ty)
+        pdf.set_font("Helvetica", "B" if bold else "", 8.5)
+        pdf.set_text_color(30, 30, 30)
+        for (name, width), value in zip(cols, (part, measured, points, weight, adds)):
+            pdf.cell(width, 5.4, _t(value))
+        ty += 5.6
+        pdf.set_draw_color(225, 225, 225)
+        pdf.line(10, ty - 0.2, 200, ty - 0.2)
+
+    def pts(v):
+        return "-" if v is None else f"{v:.1f}"
+
+    head("Land score: looks at the ring")
+    g, d, st = b["land"]
+    row("Green belt", f"{g['measured']:.1f}% of the ring is healthy trees (target {E.GREEN_NORM_PCT:.0f}%)", pts(g["points"]), f"{g['weight']:.0%}", pts(g["adds"]))
+    row("Coal dust", f"dust level in the ring (90th percentile) is {d['measured']:.3f}", pts(d["points"]), f"{d['weight']:.0%}", pts(d["adds"]))
+    row("Tree stress", f"median NDRE is {st['measured']:+.3f} against far trees", pts(st["points"]), f"{st['weight']:.0%}", pts(st["adds"]))
+    row("Land score", "sum of the three", "", "", f"{b['s1']:.1f}", True)
+    ty += 1.5
+    head("Water score: downstream compared with upstream")
+    if b["water_ok"]:
+        fi, hue = b["water"]
+        row("Iron colour", f"iron index {fi['measured']:+.2f} (downstream minus upstream)", pts(fi["points"]), f"{fi['weight']:.1%}", pts(fi["adds"]))
+        row("Colour angle", f"colour angle {hue['measured']:+.0f} degrees (downstream minus upstream)", pts(hue["points"]), f"{hue['weight']:.1%}", pts(hue["adds"]))
+        row("Water score", "sum of the two", "", "", f"{b['s2']:.1f}", True)
+    else:
+        row("Water score", "not enough water pixels to compare, so the land score is used alone", "", "", "-", True)
+    ty += 1.5
+    head("Combined score")
+    extra = f" + {b['penalty']:.0f} for acid-looking water" if b["penalty"] else ""
+    if b["water_ok"]:
+        row("Score", f"{E.W_LAND:.0%} of land + {E.W_WATER:.0%} of water{extra}", "", "", f"{b['crs']:.1f}", True)
+    else:
+        row("Score", f"land score alone{extra}", "", "", f"{b['crs']:.1f}", True)
+    row("90% range", f"{s['crs_ci_low']:.1f} to {s['crs_ci_high']:.1f}: the score re-run {E.TRIALS} times with random noise of about {E.NOISE_SD:.0f} points on each part", "", "", "")
+    row("Band", f"{b['band']}: Watch starts at {E.BAND_WATCH:.0f}, Critical at {E.BAND_CRITICAL:.0f}", "", "", "")
+    top = max(b["land"] + (b["water"] if b["water_ok"] else []), key=lambda p: p["adds"])
+    ty = _text(pdf, 10, ty + 3, 190,
+               f"The biggest part of this score is {top['name'].lower()} ({top['adds']:.1f} points). "
+               "Points are our own scale, not a measurement, and the weights are design choices that are not yet calibrated against "
+               "measured pollution. Read the score as a ranking aid.", 8.5, "I", (60, 60, 60), 4.2)
+
+
 def cover_page(pdf: Report, data: Data, results: dict):
     pdf.add_page()
     pdf.set_fill_color(25, 35, 50)
@@ -420,7 +512,8 @@ def cover_page(pdf: Report, data: Data, results: dict):
               "Land score: how short the green belt is of the 33% norm, how much coal-like dark ground there is within 500 m, and how "
               "stressed the trees look. Water score: how much browner or redder the water is downstream of a mine than upstream. "
               "The combined score is the average of the two (with an override for strongly acidic-looking water). Low, Watch and "
-              "Critical are bands of that score. The ranges come from re-running the score many times with the measurement noise.", 9, "", (30, 30, 30), 4.6) + 2
+              "Critical are bands of that score. The ranges come from re-running the score many times with the measurement noise. "
+              "The second page of each mine shows every step of its arithmetic.", 9, "", (30, 30, 30), 4.6) + 2
     y = _text(pdf, 10, y + 2, 190, "How accurate the maps are", 12, "B") + 2
     y = _text(pdf, 10, y, 190,
               "We checked the maps against 400 random points that a person labelled by looking at the images, without seeing what our "
@@ -450,7 +543,11 @@ def build_report(path, mines: list[str] | None = None) -> dict:
     pdf.set_auto_page_break(False)
     pdf.set_title("Chandrapur mine inspection report")
     cover_page(pdf, data, results)
+    problems = E.check(ids, data.scores)
+    for line in problems:
+        print("WARNING, the score formulas and this report disagree:", line)
     for mine_id in ids:
         mine_page(pdf, data, mine_id, results[mine_id])
+        zones_page(pdf, data, mine_id)
     pdf.output(str(path))
     return results

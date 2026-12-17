@@ -29,6 +29,7 @@ Rules: one step at a time; each person edits only their own files; one author pe
 | Q7 | Bank-ochre ("rust crust") rule | **Decided 16 Dec: dropped from the MVP** (DEV-S-16) | Decision: fix with a water gate and iron ratio, or remove from the MVP (recommended: remove) | Rochan | 16 Dec 13:00 |
 | Q8 | Prithvi on our imagery | **Done 16 Dec.** 73% overlap with our water map at the 5 mines; 92% of Prithvi's water is also ours | Run on the composites, agreement with MNDWI/AWEI mask reported | Rochan | 16 Dec 18:00 |
 | Q9 | Measured accuracy | **Done 16-17 Dec.** 400 blind-labelled points in two rounds: right when flagged: water 96-98%, trees 100%, coal 73% then 81% (86% with the 25 px small-patch filter, now on). Misses trees; area-weighted overall 62% then 71% | About 200-300 hand-labelled points; precision and recall for water, coal, vegetation; labelling method stated | Rochan, with Adhishree | 16 Dec 22:00 |
+| Q10 | Score design questions | **Open 17 Dec** (decide with Adhishree): (a) stress counted twice with the green belt, fix tested, see DEV-S-22; (b) pit lakes are outside the water score, kept as a separate sample-recommended flag (decided 17 Dec); (c) hue term unreliable and overlaps the iron index, to be taken out; (d) dust term blunt (90th percentile); (e) band cut-offs 40/70 in code, 50/80 in the design | Technical_details section 24. If any formula changes, update every md file, the report and the posters (`python -m scripts.make_posters`) | Rochan, Adhishree | after the demo |
 
 ## Handoffs
 

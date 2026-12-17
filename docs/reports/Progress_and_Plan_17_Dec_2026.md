@@ -33,6 +33,7 @@ Bhavna handled the research, including finding the official Tadoba Tiger Reserve
 
 - We checked the system on 400 random points, in two rounds of 200. When it flags something, it is right about 97% of the time for water and 100% for healthy trees. For coal it was right 73% of the time in the first round. After we ignored very small patches, which are mostly dark soil or shadow, it was right about 8 times in 10 on a fresh set of points.
 - We built a PDF inspection report: a cover page with the ranking and one page per mine with a map, the numbers and three places for an officer to visit, each with GPS coordinates and a close-up picture.
+- We wrote three explanation posters (the land module, the water module and how the score is calculated) and added a page per mine to the PDF report that shows the zones measured and every step of that mine's score. Checking the score formulas, we found that tree stress and the green belt partly count the same damage twice. It affects two mines by 1 to 2 points and does not change the ranking, so we have written it down as a proposed fix.
 - 92% of the water Prithvi detects is also detected by our method.
 - At Ghugus, 29% of the trees that were green in 2024 are no longer green, against 6% away from the mines. Mining there has stopped, so we want to look into the cause.
 - At Durgapur we found a muddy, unusually coloured pool that should be sampled. This is the same mine that got a show-cause notice from MPCB in January 2025 for discharging acidic water.

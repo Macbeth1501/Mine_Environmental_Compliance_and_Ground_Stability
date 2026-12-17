@@ -20,7 +20,8 @@ import geopandas as gpd
 import numpy as np
 import rasterio
 from PIL import Image, ImageDraw, ImageFont
-from rasterio.features import rasterize
+from affine import Affine
+from rasterio.features import geometry_mask, rasterize
 from rasterio.windows import Window
 from scipy.ndimage import binary_dilation, label
 
@@ -34,6 +35,7 @@ ANALYSES = {
     "tree_change": "Tree change, 2024 to 2026",
     "coal_dust": "Coal and coal dust, 2026",
     "water": "Water, 2024 to 2026",
+    "zones": "The zones the score measures",
 }
 MINES = {
     "durgapur_oc": "Durgapur",
@@ -51,6 +53,7 @@ HA = C.PIXEL_SIZE_M ** 2 / 10_000
 
 GREEN, RED, BLUE = (0, 140, 38), (224, 20, 20), (13, 89, 242)
 PINK, CYAN, ORANGE = (230, 0, 190), (0, 183, 255), (255, 140, 0)
+YELLOW, UPSTREAM, DOWNSTREAM = (255, 215, 0), (0, 150, 136), (156, 39, 176)  # the 500 m ring, the upstream and the downstream river stretch
 
 
 def dust_mask(fcd: np.ndarray, min_patch_px: int = DUST_MIN_PATCH_PX) -> np.ndarray:
@@ -69,15 +72,39 @@ def _mines():
     return gpd.read_file(C.VECTOR_GPKG, layer="zone_a_mines").to_crs(C.CRS).set_index("mine_id").geometry
 
 
-def _window(geom) -> Window:
+def _window(geom, margin: int = MARGIN_M) -> Window:
     x0, y0, x1, y1 = geom.bounds
-    half = max(x1 - x0, y1 - y0) / 2 + MARGIN_M
+    half = max(x1 - x0, y1 - y0) / 2 + margin
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     left, bottom, right, top = (round(v / 10) * 10 for v in (cx - half, cy - half, cx + half, cy + half))
     gl, gb, gr, gt = C.GRID_BOUNDS
     left, bottom, right, top = max(left, gl), max(bottom, gb), min(right, gr), min(top, gt)
     px = C.PIXEL_SIZE_M
     return Window(round((left - gl) / px), round((gt - top) / px), round((right - left) / px), round((top - bottom) / px))
+
+
+@lru_cache(maxsize=1)
+def _zone_layers():
+    ring = gpd.read_file(C.VECTOR_GPKG, layer="zone_b_air_500m").to_crs(C.CRS).set_index("mine_id").geometry
+    reaches = gpd.read_file(C.VECTOR_GPKG, layer="zone_c_hydro_reaches").to_crs(C.CRS)
+    return ring, reaches
+
+
+def ring_geom(mine_id: str):
+    """The 500 m band around the mine, without the mine itself (the zone the scorecard measures land in)."""
+    return _zone_layers()[0].loc[mine_id]
+
+
+def reach_geom(mine_id: str, reach_type: str):
+    """The upstream_control or downstream_impact river stretch (the zones the scorecard compares water in)."""
+    reaches = _zone_layers()[1]
+    return reaches[(reaches["mine_id"] == mine_id) & (reaches["reach_type"] == reach_type)].geometry.union_all()
+
+
+def zone_window(mine_id: str) -> Window:
+    """A square that holds the mine, its ring and both river stretches, with a little margin."""
+    everything = _mines()[mine_id].union(ring_geom(mine_id)).union(reach_geom(mine_id, "upstream_control")).union(reach_geom(mine_id, "downstream_impact"))
+    return _window(everything, 300)
 
 
 def _read(name: str, win: Window, bands=None) -> np.ndarray:
@@ -181,7 +208,70 @@ def _water(win, thr):
 _RUNNERS = {"vegetation": _vegetation, "tree_change": _tree_change, "coal_dust": _coal_dust, "water": _water}
 
 
-def _render(win: Window, geom, layers, title: str) -> bytes:
+def zone_stats(mine_id: str, win: Window | None = None) -> dict:
+    """The numbers the scorecard is made from, read from the saved maps, for one mine: what the ring and the two river stretches hold.
+
+    Same definitions as src/fusion/zonal_stats.py, so green_belt_pct, fcd_p90, ndre_median and delta_fi_rb match compliance_scores.csv.
+    Also returns the masks, for drawing.
+    """
+    win = win or zone_window(mine_id)
+    transform = rasterio.windows.transform(win, Affine(*C.GRID_TRANSFORM))
+    shape = (int(win.height), int(win.width))
+
+    def inside(geom):
+        return geometry_mask([geom], out_shape=shape, transform=transform, invert=True)
+
+    ring = inside(ring_geom(mine_id))
+    green, fcd, anomaly = (_read(n, win, 1) for n in ("m1_greenbelt", "m1_fcd", "m1_ndre_anomaly"))
+    trees = _trees(win)
+    valid = ring & (green != C.CLASS_NODATA)
+    fcd_values, anomaly_values = fcd[ring & (fcd != C.FLOAT_NODATA)], anomaly[ring & (anomaly != C.FLOAT_NODATA)]
+    water, fi, hue, ndti = (_read(n, win, 1) for n in ("m2_water", "m2_fi_rb", "m2_hue_deg", "m2_ndti"))
+    out = {"win": win, "transform": transform, "ring": ring, "green": valid & (green == 1), "dust": dust_mask(fcd) & ring,
+           "ring_px": int(valid.sum()), "green_belt_pct": 100 * float((green[valid] == 1).mean()) if valid.any() else None,
+           "tree_pct": 100 * float(trees[valid].mean()) if valid.any() else None,
+           "fcd_p90": float(np.percentile(fcd_values, 90)) if fcd_values.size else None,
+           "ndre_median": float(np.median(anomaly_values)) if anomaly_values.size else None,
+           "stress_tree_px": int(anomaly_values.size)}
+    for name, reach_type in (("up", "upstream_control"), ("down", "downstream_impact")):
+        wet = (water == 1) & inside(reach_geom(mine_id, reach_type))
+        out[f"{name}_water"] = wet
+        out[f"{name}_px"] = int(wet.sum())
+        for label, raster in (("fi", fi), ("hue", hue), ("ndti", ndti)):
+            values = raster[wet & (raster != C.FLOAT_NODATA)]
+            out[f"{name}_{label}"] = float(np.median(values)) if values.size else None
+    enough = min(out["up_px"], out["down_px"]) >= C.MIN_WATER_PIXELS
+    out["delta_fi_rb"] = out["down_fi"] - out["up_fi"] if enough and None not in (out["up_fi"], out["down_fi"]) else None
+    out["delta_alpha_deg"] = out["down_hue"] - out["up_hue"] if enough and None not in (out["up_hue"], out["down_hue"]) else None
+    return out
+
+
+def _zones(mine_id: str, win: Window):
+    z = zone_stats(mine_id, win)
+    f = lambda v, fmt: "not enough water" if v is None else format(v, fmt)
+    numbers = {
+        "Healthy trees, share of the 500 m ring": f"{z['green_belt_pct']:.1f}% (norm: 33%)",
+        "Trees of any health, share of the ring": f"{z['tree_pct']:.1f}%",
+        "Coal-dust level in the ring (90th percentile)": f"{z['fcd_p90']:.3f}",
+        "Tree stress: median NDRE against far trees": f"{z['ndre_median']:+.3f}",
+        "Water pixels upstream / downstream": f"{z['up_px']} / {z['down_px']}",
+        "Iron index upstream / downstream": f"{f(z['up_fi'], '.2f')} / {f(z['down_fi'], '.2f')}",
+        "Colour angle upstream / downstream": f"{f(z['up_hue'], '.0f')} / {f(z['down_hue'], '.0f')} degrees",
+    }
+    layers = [(GREEN, "healthy trees in the 500 m ring", z["green"]), (PINK, "coal-like dust in the ring", z["dust"]),
+              (UPSTREAM, "water in the upstream stretch", z["up_water"]), (DOWNSTREAM, "water in the downstream stretch", z["down_water"])]
+    note = ("These are the zones the scorecard measures. Land is measured in the yellow ring, water by comparing the downstream stretch "
+            "with the upstream stretch of the river. Pit lakes inside the mine are not part of the water score. Read from the saved maps.")
+    return layers, numbers, note
+
+
+def _draw_zone(draw, geom, colour, left, top, k, width=2):
+    for poly in getattr(geom, "geoms", [geom]):
+        draw.line([((x - left) * k, (top - y) * k) for x, y in poly.exterior.coords], fill=colour, width=width)
+
+
+def _render(win: Window, geom, layers, title: str, zones=()) -> bytes:
+    """zones: (colour, label, geometry) outlines drawn under the mine outline, each with a legend row."""
     rgb = _read("s2_live_10b", win, [3, 2, 1])
     photo = np.clip(np.moveaxis(rgb, 0, -1) / 0.22, 0, 1) ** 0.8
     img = np.repeat(photo.mean(-1, keepdims=True), 3, -1) * 0.55 + 0.4
@@ -193,11 +283,12 @@ def _render(win: Window, geom, layers, title: str) -> bytes:
     draw = ImageDraw.Draw(pic)
     left, top = C.GRID_BOUNDS[0] + win.col_off * C.PIXEL_SIZE_M, C.GRID_BOUNDS[3] - win.row_off * C.PIXEL_SIZE_M
     k = scale / C.PIXEL_SIZE_M
-    for poly in getattr(geom, "geoms", [geom]):
-        draw.line([((x - left) * k, (top - y) * k) for x, y in poly.exterior.coords], fill=CYAN, width=2)
+    for colour, _, zone in zones:
+        _draw_zone(draw, zone, colour, left, top, k)
+    _draw_zone(draw, geom, CYAN, left, top, k)
 
     head, line = 40, 28
-    out = Image.new("RGB", (size[0], head + size[1] + 12 + line * (len(layers) + 1)), "white")
+    out = Image.new("RGB", (size[0], head + size[1] + 12 + line * (len(layers) + 1 + len(zones))), "white")
     out.paste(pic, (0, head))
     d = ImageDraw.Draw(out)
     d.text((10, 9), title, fill=(20, 20, 20), font=ImageFont.load_default(size=19))
@@ -209,6 +300,10 @@ def _render(win: Window, geom, layers, title: str) -> bytes:
         y += line
     d.line((12, y + 10, 30, y + 10), fill=CYAN, width=3)
     d.text((40, y + 1), "mine outline", fill=(40, 40, 40), font=font)
+    for colour, label, _ in zones:
+        y += line
+        d.line((12, y + 10, 30, y + 10), fill=colour, width=3)
+        d.text((40, y + 1), label, fill=(40, 40, 40), font=font)
     buf = io.BytesIO()
     out.save(buf, "PNG")
     return buf.getvalue()
@@ -222,21 +317,30 @@ def analyse(mine_id: str, kind: str) -> dict:
     """
     if mine_id not in MINES:
         raise ValueError(f"unknown mine_id {mine_id!r}; use one of {list(MINES)}")
-    if kind not in _RUNNERS:
-        raise ValueError(f"unknown analysis {kind!r}; use one of {list(_RUNNERS)}")
+    if kind not in ANALYSES:
+        raise ValueError(f"unknown analysis {kind!r}; use one of {list(ANALYSES)}")
     start = time.perf_counter()
     geom = _mines()[mine_id]
-    win = _window(geom)
-    layers, numbers, note = _RUNNERS[kind](win, load_thresholds())
+    ring = (YELLOW, "500 m ring (where land is scored)", ring_geom(mine_id))
+    up = (UPSTREAM, "upstream river stretch", reach_geom(mine_id, "upstream_control"))
+    down = (DOWNSTREAM, "downstream river stretch", reach_geom(mine_id, "downstream_impact"))
+    if kind == "zones":
+        win = zone_window(mine_id)
+        layers, numbers, note = _zones(mine_id, win)
+        zones = (ring, up, down)
+    else:
+        win = _window(geom)
+        layers, numbers, note = _RUNNERS[kind](win, load_thresholds())
+        note += " Figures are for the whole square shown, so they differ from the scorecard, which uses a 500 m ring around the mine."
+        zones = (up, down) if kind == "water" else (ring,)
     title = f"{MINES[mine_id]}: {ANALYSES[kind]}"
-    note += " Figures are for the whole square shown, so they differ from the scorecard, which uses a 500 m ring around the mine."
-    image = _render(win, geom, layers, title)
+    image = _render(win, geom, layers, title, zones)
     return {"title": title, "image": image, "numbers": numbers, "note": note, "seconds": round(time.perf_counter() - start, 2)}
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 4:
-        sys.exit("usage: python -m src.analyse <mine_id> <vegetation|tree_change|coal_dust|water> <out.png>")
+        sys.exit("usage: python -m src.analyse <mine_id> <vegetation|tree_change|coal_dust|water|zones> <out.png>")
     res = analyse(sys.argv[1], sys.argv[2])
     open(sys.argv[3], "wb").write(res["image"])
     print(res["title"], f"({res['seconds']} s)")
