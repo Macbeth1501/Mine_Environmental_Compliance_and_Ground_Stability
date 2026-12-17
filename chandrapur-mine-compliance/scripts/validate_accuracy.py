@@ -43,7 +43,7 @@ def _read_full(name: str) -> np.ndarray:
         return src.read(1)
 
 
-def build_points() -> None:
+def _strata() -> tuple[dict, np.ndarray]:
     water, fcd, green = _read_full("m2_water"), _read_full("m1_fcd"), _read_full("m1_greenbelt")
     area = np.zeros(water.shape, bool)
     for geom in A._mines():
@@ -51,17 +51,29 @@ def build_points() -> None:
         area[w.row_off:w.row_off + w.height, w.col_off:w.col_off + w.width] = True
     area &= (water != C.CLASS_NODATA) & (green != C.CLASS_NODATA)
     mapped = {"water": area & (water == 1)}
-    mapped["coal"] = area & ~mapped["water"] & (fcd != C.FLOAT_NODATA) & (fcd > A.DUST_FCD_MIN)
+    mapped["coal"] = area & ~mapped["water"] & (fcd != C.FLOAT_NODATA) & (fcd > A.DUST_FCD_MIN)  # the unfiltered rule these points were drawn under
     mapped["trees"] = area & ~mapped["water"] & ~mapped["coal"] & (green == 1)
     mapped["none"] = area & ~mapped["water"] & ~mapped["coal"] & ~mapped["trees"]
-    rng = np.random.default_rng(SEED)
+    return mapped, fcd
+
+
+def _draw(mapped: dict, wanted: dict, seed: int, avoid: np.ndarray | None = None) -> list[dict]:
+    """wanted: {class: how many points}. Points inside `avoid` are never drawn."""
+    rng = np.random.default_rng(seed)
     rows = []
-    for name, mask in mapped.items():
+    for name, count in wanted.items():
+        mask = mapped[name] if avoid is None else mapped[name] & ~avoid
         flat = np.flatnonzero(mask)
-        for i in rng.choice(flat, size=min(PER_CLASS, flat.size), replace=False):
+        for i in rng.choice(flat, size=min(count, flat.size), replace=False):
             r, c = divmod(int(i), mask.shape[1])
-            rows.append({"row": r, "col": c, "mapped": name, "class_pixels": int(flat.size)})
+            rows.append({"row": r, "col": c, "mapped": name, "class_pixels": int(np.count_nonzero(mapped[name]))})
     rng.shuffle(rows)
+    return rows
+
+
+def build_points() -> None:
+    mapped, _ = _strata()
+    rows = _draw(mapped, {c: PER_CLASS for c in mapped}, SEED)
     DIR.mkdir(parents=True, exist_ok=True)
     with open(POINTS, "w", newline="", encoding="utf-8") as f:
         out = csv.DictWriter(f, fieldnames=["id", "row", "col", "mapped", "class_pixels"])
@@ -294,11 +306,69 @@ def score() -> None:
     print(f"\noverall, weighted by area: {100 * np.trace(share):.0f}%")
 
 
+# ------------------------------------------------------------------ fresh check of the small-patch filter
+FRESH_SEED = 20261217
+
+
+def use_fresh_files() -> None:
+    """Point this script at a separate set of points, drawn for the small-patch check, and make them if they do not exist."""
+    global POINTS, LABELS
+    POINTS, LABELS = DIR / "fresh_points.csv", DIR / "fresh_labels.csv"
+    if POINTS.exists():
+        return
+    mapped, _ = _strata()
+    old = np.zeros(mapped["coal"].shape, bool)
+    for p in load_points_from(DIR / "points.csv"):
+        old[max(p["row"] - 5, 0):p["row"] + 6, max(p["col"] - 5, 0):p["col"] + 6] = True  # not on or next to a point already labelled
+    rows = _draw(mapped, {c: PER_CLASS for c in mapped}, FRESH_SEED, avoid=old)
+    with open(POINTS, "w", newline="", encoding="utf-8") as f:
+        out = csv.DictWriter(f, fieldnames=["id", "row", "col", "mapped", "class_pixels"])
+        out.writeheader()
+        out.writerows({"id": n, **p} for n, p in enumerate(rows))
+
+
+def load_points_from(path: Path) -> list[dict]:
+    with open(path, newline="", encoding="utf-8") as f:
+        return [{"row": int(p["row"]), "col": int(p["col"])} for p in csv.DictReader(f)]
+
+
+def score_fresh() -> None:
+    """Of the fresh coal points: how many are really coal with no filter, and how many with the filter on."""
+    use_fresh_files()
+    print("ALL FOUR CLASSES, FRESH POINTS (coal drawn from the rule without the filter)\n")
+    score()
+    print("\n\nCOAL: WITHOUT AND WITH THE SMALL-PATCH FILTER\n")
+    points, labels = load_points(), load_labels()
+    coal = [p for p in points if p["mapped"] == "coal" and labels.get(p["id"]) in CLASSES]
+    unsure = sum(labels.get(p["id"]) == "unsure" for p in points if p["mapped"] == "coal")
+    if not coal:
+        print("no fresh coal points answered yet")
+        return
+    fcd = _read_full("m1_fcd")
+    kept = A.dust_mask(fcd)
+    print(f"{len(coal)} fresh coal points used, {unsure} marked can't tell\n")
+    print("rule".ljust(34) + "points kept".rjust(12) + "really coal".rjust(13) + "right when flagged (95% range)".rjust(36) + "real coal kept".rjust(16))
+    real_all = sum(labels[p["id"]] == "coal" for p in coal)
+    for name, subset in (("no filter (before)", coal), (f"patches of {A.DUST_MIN_PATCH_PX}+ px (now)", [p for p in coal if kept[p["row"], p["col"]]])):
+        ok = sum(labels[p["id"]] == "coal" for p in subset)
+        if not subset:
+            print(name.ljust(34) + "0".rjust(12))
+            continue
+        lo, hi = _wilson(ok, len(subset))
+        print(name.ljust(34) + str(len(subset)).rjust(12) + str(ok).rjust(13)
+              + f"{100 * ok / len(subset):.0f}% ({100 * lo:.0f}-{100 * hi:.0f}%)".rjust(36) + f"{ok}/{real_all}".rjust(16))
+
+
 if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) == 2 else ""
     if command == "label":
         serve()
     elif command == "score":
         score()
+    elif command == "label-fresh":
+        use_fresh_files()
+        serve()
+    elif command == "score-fresh":
+        score_fresh()
     else:
-        sys.exit("usage: python -m scripts.validate_accuracy label | score")
+        sys.exit("usage: python -m scripts.validate_accuracy label | score | label-fresh | score-fresh")

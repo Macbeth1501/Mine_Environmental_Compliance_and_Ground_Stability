@@ -11,7 +11,7 @@ As of 16 December 2026, evening.
 | Area | State | Owner |
 | :--- | :--- | :--- |
 | Satellite composites, 2024 and 2026 | Done | Rochan |
-| Module 1: coal dust, green belt, tree health | Done, accuracy measured on 200 points | Rochan |
+| Module 1: coal dust, green belt, tree health | Done, accuracy measured on 400 points (two rounds of 200) | Rochan |
 | Module 2: water and water-colour indicators | Done, cross-checked with Prithvi | Rochan |
 | Live Analyse function | Done; dashboard button pending | Rochan (function), Adhishree (button) |
 | Zones, per-mine scores, dashboard | First version done; fixes pending | Adhishree |
@@ -394,3 +394,11 @@ _None yet._
 
 ### Entries
 (Bhavna adds entries here.)
+
+### 17 Dec 2026: second accuracy round and coal small-patch filter (Rochan, Q9)
+- Labelled a second, fresh set of 200 points (50 each of water, coal, trees, none; none within 5 px of the first set). Right when flagged: water 96% (87-99), healthy trees 100% (93-100), coal 81% (68-90), none 60%. Area-weighted overall 71% (62% in round 1). We still miss trees: 15 of 42 "none" points were trees.
+- Coal small-patch filter: patches under 25 px (0.25 ha, touching sides or corners) are dropped. Round 1 (the points used to pick 25 px): coal 73% to 82%. Fresh round 2: 81% to 86%, 36 of 39 real coal points kept. Pooled: 77% to 84%, 68 of 71 kept. The gain is small and the ranges overlap, so we quote "about 8 in 10", not 86%. Decision (Rochan): keep the filter.
+- Code: new `dust_mask()` in `src/analyse.py` (`DUST_MIN_PATCH_PX = 25`), used by the Analyse coal view. `scripts/validate_accuracy.py` has new `label-fresh` and `score-fresh` commands and a shared point-drawing function (checked: it regenerates the round 1 points byte for byte). Saved rasters (`m1_fcd.tif`) are unchanged: the filter is applied when the mask is built.
+- Not applied yet: Adhishree's scorecard and dashboard still count dust without the filter. To tell Adhishree: use `src.analyse.dust_mask(fcd)` when counting dust hectares (with the 0.5 threshold).
+- Files: `data/validation/fresh_points.csv`, `fresh_labels.csv`. Details in Technical_details section 13.
+- Moved Bhavna's/our two KMZ exports to `chandrapur-mine-compliance/data/vectors/source_kmz/` (Lalpeth.kmz, Padmapur.kmz). Both are OpenStreetMap exports, the same source as our outlines: Lalpeth is the same way with a larger extent (145 ha against our 119 ha, tagged "update extent"); Padmapur is the same way, 109 ha against 101 ha. Not official boundaries, so both outlines stay "unconfirmed" and the layer is unchanged.

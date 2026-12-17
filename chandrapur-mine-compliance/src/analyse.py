@@ -22,7 +22,7 @@ import rasterio
 from PIL import Image, ImageDraw, ImageFont
 from rasterio.features import rasterize
 from rasterio.windows import Window
-from scipy.ndimage import binary_dilation
+from scipy.ndimage import binary_dilation, label
 
 from src.common import contracts as C
 from src.modules import spectral as sp
@@ -45,11 +45,23 @@ MINES = {
 
 MARGIN_M = 700          # the area analysed: a square around the mine outline plus this margin
 DUST_FCD_MIN = 0.5      # the level the dust detector was checked at (pictures 18 and 19)
+DUST_MIN_PATCH_PX = 25  # dust patches smaller than this (0.25 ha) are dropped: single dark pixels were mostly soil, shadow or noise
 FAR_M = 5000            # "far from any mine", for the comparison figure
 HA = C.PIXEL_SIZE_M ** 2 / 10_000
 
 GREEN, RED, BLUE = (0, 140, 38), (224, 20, 20), (13, 89, 242)
 PINK, CYAN, ORANGE = (230, 0, 190), (0, 183, 255), (255, 140, 0)
+
+
+def dust_mask(fcd: np.ndarray, min_patch_px: int = DUST_MIN_PATCH_PX) -> np.ndarray:
+    """Pixels that look like coal dust: FCD above DUST_FCD_MIN, in patches (touching sides or corners) of at least min_patch_px."""
+    dust = (fcd != C.FLOAT_NODATA) & (fcd > DUST_FCD_MIN)
+    if min_patch_px <= 1:
+        return dust
+    patch_id, _ = label(dust, structure=np.ones((3, 3), bool))
+    size = np.bincount(patch_id.ravel())
+    size[0] = 0
+    return size[patch_id] >= min_patch_px
 
 
 @lru_cache(maxsize=1)
@@ -139,17 +151,18 @@ def _coal_dust(win, thr):
     water = sp.water_mask(sp.to_nan(live), thr["water_mndwi_min"]) | sp.water_mask(sp.to_nan(base), thr["water_mndwi_min"])
     edge = binary_dilation(water, structure=np.ones((3, 3), bool), iterations=pad) if pad else water
     fcd = compute_m1(live, thr, water_edge=edge)[0]
+    dust = dust_mask(fcd)  # on the padded area, so a patch cut by the square's edge is not mistaken for a small one
     r, c = win.row_off - r0, win.col_off - c0
     fcd = fcd[r:r + win.height, c:c + win.width]
-    dust = (fcd != C.FLOAT_NODATA) & (fcd > DUST_FCD_MIN)
+    dust = dust[r:r + win.height, c:c + win.width]
     bare = fcd != C.FLOAT_NODATA
     numbers = {
         "Coal or coal dust": f"{dust.sum() * HA:,.0f} ha",
         "Bare ground checked": f"{bare.sum() * HA:,.0f} ha",
         "Share of bare ground flagged": f"{100 * dust.sum() / bare.sum():.1f}%" if bare.any() else "no bare ground here",
     }
-    note = ("Dark bare ground that looks like coal: stockpiles, coal yards, pit floors and dust. Dark soil or shadow can be flagged too. "
-            "2026 only: the two years' images differ in brightness, so dust is not compared between years.")
+    note = ("Dark bare ground that looks like coal: stockpiles, coal yards, pit floors and dust. Patches under 0.25 ha are left out. "
+            "Dark soil or shadow can be flagged too. 2026 only: the two years' images differ in brightness, so dust is not compared between years.")
     return [(PINK, "looks like coal or coal dust", dust)], numbers, note
 
 

@@ -28,7 +28,7 @@ Rules: one step at a time; each person edits only their own files; one author pe
 | Q6 | Tadoba ESZ boundary | **Done 16 Dec.** KML from chanda.nic.in, source verified by file id | Official boundary on the map, or clearly labelled placeholder | Bhavna (source), Adhishree (map) | 16 Dec 15:00 |
 | Q7 | Bank-ochre ("rust crust") rule | **Decided 16 Dec: dropped from the MVP** (DEV-S-16) | Decision: fix with a water gate and iron ratio, or remove from the MVP (recommended: remove) | Rochan | 16 Dec 13:00 |
 | Q8 | Prithvi on our imagery | **Done 16 Dec.** 73% overlap with our water map at the 5 mines; 92% of Prithvi's water is also ours | Run on the composites, agreement with MNDWI/AWEI mask reported | Rochan | 16 Dec 18:00 |
-| Q9 | Measured accuracy | **Done 16 Dec.** 200 blind-labelled points: right when flagged: water 98%, trees 100%, coal 73%. Misses trees; area-weighted overall 62% | About 200-300 hand-labelled points; precision and recall for water, coal, vegetation; labelling method stated | Rochan, with Adhishree | 16 Dec 22:00 |
+| Q9 | Measured accuracy | **Done 16-17 Dec.** 400 blind-labelled points in two rounds: right when flagged: water 96-98%, trees 100%, coal 73% then 81% (86% with the 25 px small-patch filter, now on). Misses trees; area-weighted overall 62% then 71% | About 200-300 hand-labelled points; precision and recall for water, coal, vegetation; labelling method stated | Rochan, with Adhishree | 16 Dec 22:00 |
 
 ## Handoffs
 
