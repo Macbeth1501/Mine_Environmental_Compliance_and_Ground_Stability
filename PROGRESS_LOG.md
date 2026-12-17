@@ -438,3 +438,21 @@ _None yet._
 - Double-count fix V2 recomputed under the new formula: Ghugus 17.6 to 16.1, Durgapur 6.7 to 5.9, ranking unchanged. Still proposed only (DEV-S-22). The 16 Dec entry above quotes the old numbers (18.1 to 16.6, 6.6 to 5.8) and is history.
 - Updated Technical_details sections 22, 24; PLAN Q10 (c) and (e) marked resolved; DEVIATIONS DEV-R-17.
 - Left for Adhishree: her scorecard dust hectares count FCD above 0.5 without the 25-pixel patch filter that the report uses (`src.analyse.dust_mask`), so dashboard and report hectares can differ slightly.
+
+### 17 Dec 2026 (Rochan): README written
+- New root `README.md`: what the tool does, how the score works in short, measured accuracy, known limits, setup, the run commands (rasters, scorecard, dashboard, report, posters), the data that is not in git (so every laptop must re-run the scorecard), the offline check before presenting, a repository map, data sources and the mock-outputs warning. Numbers are quoted as measured and the score is described as a ranking, not a measurement.
+
+### 17 Dec 2026 (Rochan): run manifest written
+- New `scripts/write_manifest.py` writes `data/outputs/rasters/run_manifest.json` (gitignored): the three contract keys (`epochs`, `scene_ids`, `modules`) plus code commit and branch, dirty flag, package versions, SHA-256 fingerprints of inputs and outputs, and the five scores. Takes 2 seconds. `modules` m1 and m2 are both `ok` (all rasters pass the contract). `scene_ids` is null because the scene IDs were not saved when the composites were built; not invented. Adhishree's `run_compliance.py` and the report read the file and still run fine with it present.
+
+### 17 Dec 2026 (Rochan): dry run of the demo on this laptop
+- Started the dashboard headlessly (Streamlit AppTest): no exceptions on first load or for any of the five selected mines. The map page has no external fetches (the only web addresses in it are licence and comment text; no CDN). The Analyse button runs; all 25 mine-by-view combinations return valid results (7 s in total).
+- Found a bug in my own script: `run_report` wrote the PDF to `data/outputs/inspection_report.pdf`, but the SPDD and the dashboard use `data/outputs/reports/*.pdf`, so the Download button never appeared. Fixed: `run_report` now writes to `data/outputs/reports/inspection_report.pdf`; the old file was deleted. README and Technical_details updated.
+- Seen but not mine: the dashboard sidebar shows "?" where a dash or arrow was meant ("0 ? 49.9", "(... ? outline unconfirmed)"). Cosmetic; told Adhishree.
+- Not tested here: a real browser with Wi-Fi switched off (the 3:00 PM run).
+
+### 17 Dec 2026 (Rochan): dashboard buttons (app/actions.py)
+- New `app/actions.py`: `render_actions()` draws an "Update results" panel with **Refresh scores** (runs `run_compliance` then `write_manifest`, about 5 s) and **Generate inspection report** (runs `run_report`, about 7 s). Each runs as a separate process with a 180 s limit, so a failure shows a plain error and cannot crash the dashboard. After success the page reloads. The slow raster step is not a button.
+- Tested headlessly: both clicks work and give no exceptions, the scores file is identical after a refresh (the Monte Carlo is seeded), the PDF is rewritten; a broken command and a timeout both give a clear message.
+- Not wired in yet: `app/streamlit_app.py` is Adhishree's. She adds `from app.actions import render_actions` and calls `render_actions()` BEFORE the line that reads the scores file, and shows the panel plus `st.stop()` when the file is missing, so a fresh laptop can create it from the button. Message sent.
+- Diagram: STEP 9 text in `docs/diagrams/make_diagrams.py` mentions the buttons; `03_pipeline.png` regenerated. DEVIATIONS: DEV-R-18.
