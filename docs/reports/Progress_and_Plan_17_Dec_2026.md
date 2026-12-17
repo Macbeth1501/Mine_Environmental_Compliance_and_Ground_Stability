@@ -1,0 +1,57 @@
+# Chandrapur Mine Environmental Compliance: Progress and Plan
+
+16 December 2026
+Rochan, Adhishree, Bhavna
+
+We are building a tool that looks at satellite images of five open-cast coal mines in Chandrapur and tells officers which mine to inspect first. We will present the prototype by 5 PM tomorrow, 17 December.
+
+## What we have done so far
+
+### Module 1: Coal dust and vegetation
+
+We use Sentinel-2 images from the European Space Agency (10 m resolution, downloaded through Microsoft Planetary Computer), comparing Nov–Dec 2024 with Nov–Dec 2026. Land use comes from ESA WorldCover and mine boundaries from OpenStreetMap.
+
+- Coal and coal dust are detected from how dark bare ground is in the visible and near-infrared bands (albedo).
+- Healthy tree cover is mapped using NDVI and NDRE, the red-edge index.
+- Tree health near a mine is measured by comparing its NDRE with trees more than 5 km from any mine.
+
+### Module 2: Water
+
+This runs on the same Sentinel-2 images.
+
+- Pit lakes, ponds and rivers are detected using MNDWI and AWEI.
+- On the water we find, we calculate NDTI for muddiness, the red/blue band ratio as an iron indicator, and the hue angle for water colour.
+- We cross-check the water detection with Prithvi-EO-2.0, a 300M parameter geospatial AI model from IBM and NASA, which we run locally on a laptop.
+
+### Scoring and dashboard
+
+Adhishree takes the maps from both modules, measures them around each mine and along the river above and below it, and turns that into a risk score per mine. The first version of the dashboard is working. I have also built a live analysis feature that runs on any of the five mines in about a second, without internet.
+
+Bhavna handled the research, including finding the official Tadoba Tiger Reserve boundary and the pollution board's notice to Durgapur mine.
+
+## Results so far
+
+- We checked the system on 400 random points, in two rounds of 200. When it flags something, it is right about 97% of the time for water and 100% for healthy trees. For coal it was right 73% of the time in the first round. After we ignored very small patches, which are mostly dark soil or shadow, it was right about 8 times in 10 on a fresh set of points.
+- 92% of the water Prithvi detects is also detected by our method.
+- At Ghugus, 29% of the trees that were green in 2024 are no longer green, against 6% away from the mines. Mining there has stopped, so we want to look into the cause.
+- At Durgapur we found a muddy, unusually coloured pool that should be sampled. This is the same mine that got a show-cause notice from MPCB in January 2025 for discharging acidic water.
+
+## Plan for tomorrow
+
+Rochan:
+- PDF inspection report for each mine, with GPS points for an officer to visit
+- README and documentation, with Bhavna
+- We will also try to include the agent workflow: one agent drafts an inspection brief for a mine, a verifier agent checks it against our data, and a reasoning agent checks whether something else could explain the finding
+
+Adhishree:
+- Add the live analysis to the dashboard
+- Make the dashboard map work without internet
+- Corrections to the score and dashboard (water colour term, risk cut-offs, coal threshold, Ghugus status)
+
+Together, we will test the full prototype end to end before presenting it.
+
+## Current limitations
+
+- It is a screening tool. It can point to a site worth inspecting, but it cannot measure pH or prove a violation.
+- It still misses some tree cover.
+- The boundaries of two mines, Padmapur and Lalpeth, are not confirmed yet.
