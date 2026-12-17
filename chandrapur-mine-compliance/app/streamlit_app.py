@@ -1,4 +1,4 @@
-﻿"""Chandrapur Mine Environmental Compliance & Ground Stability Dashboard.
+"""Chandrapur Mine Environmental Compliance & Ground Stability Dashboard.
 
 Owner: Adhishree (SPDD Section 0.4). Run via: streamlit run app/streamlit_app.py
 """
@@ -14,10 +14,10 @@ if str(ROOT) not in sys.path:
 import config.env_guards  # noqa: E402, F401
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
-from streamlit_folium import st_folium  # noqa: E402
+import streamlit.components.v1 as components  # noqa: E402
 
-from app.map_view import build_compliance_map  # noqa: E402
-from app.scorecard import render_scorecard  # noqa: E402
+from app.map_view import build_compliance_map, render_offline_map_html  # noqa: E402
+from app.scorecard import UNCONFIRMED_MINES, render_scorecard  # noqa: E402
 from src.common import contracts  # noqa: E402
 
 st.set_page_config(
@@ -40,21 +40,48 @@ with st.sidebar:
     selected_mine = st.selectbox(
         "Select Coal Mine",
         options=list(mine_options.keys()),
-        format_func=lambda mid: f"{mine_options[mid]} ({mid})",
+        format_func=lambda mid: (
+            f"{mine_options[mid]} ({mid} ? outline unconfirmed)"
+            if mid in UNCONFIRMED_MINES
+            else f"{mine_options[mid]} ({mid})"
+        ),
     )
     online_tiles = st.checkbox(
         "Enable Internet Basemap Tiles (Optional)",
         value=False,
-        help="Keep unchecked for 100% offline local demo operation.",
+        help="Keep unchecked for 100% offline local demo operation (zero external network calls).",
     )
     st.markdown("---")
-    st.markdown("**Risk Tier Thresholds**")
-    st.markdown("- **Low:** `0 – 39.9`")
-    st.markdown("- **Watch:** `40.0 – 69.9`")
-    st.markdown("- **Critical:** `70.0 – 100` (`+15` AMD override)")
+    st.markdown("**Risk Tier Thresholds (SPDD)**")
+    st.markdown("- **Low:** `0 ? 49.9`")
+    st.markdown("- **Watch:** `50.0 ? 79.9`")
+    st.markdown("- **Critical:** `80.0 ? 100` (`+15` AMD override)")
 
 fmap = build_compliance_map(df, selected_mine_id=selected_mine, use_online_basemap=online_tiles)
-map_state = st_folium(fmap, width=None, height=540, returned_objects=["last_object_clicked_tooltip"])
+map_html = render_offline_map_html(fmap, use_online_basemap=online_tiles)
+components.html(map_html, height=560, scrolling=False)
 
 st.markdown("---")
 render_scorecard(df, selected_mine_id=selected_mine)
+
+st.markdown("---")
+st.subheader("Analyse a mine")
+try:
+    from src.analyse import ANALYSES, MINES, analyse  # noqa: E402
+
+    c_mine, c_kind = st.columns(2)
+    mine = c_mine.selectbox("Mine", list(MINES), format_func=MINES.get, key="analyse_mine")
+    kind = c_kind.selectbox("Analysis", list(ANALYSES), format_func=ANALYSES.get, key="analyse_kind")
+    if st.button("Analyse"):
+        with st.spinner("Analysing..."):
+            res = analyse(mine, kind)
+        left, right = st.columns([2, 1])
+        left.image(res["image"])
+        for label, value in res["numbers"].items():
+            right.metric(label, value)
+        right.caption(res["note"])
+        right.caption(f"Computed live in {res['seconds']} s")
+except ImportError:
+    st.info("Live per-mine raster analysis (`src/analyse.py` + `data/raw_stac/` GeoTIFFs) pending merge from `dev`.")
+except FileNotFoundError as exc:
+    st.warning(f"Missing raw STAC raster for live analysis: {exc}")

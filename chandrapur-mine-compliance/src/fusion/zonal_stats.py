@@ -74,10 +74,10 @@ def compute_all_zonal_stats(
         gb_vals = _valid_values(gb, z500, gb_nd)
         green_belt_pct = float(100.0 * np.mean(gb_vals == 1)) if gb_vals.size > 0 else None
 
-        # Coal/dust area (ha, FCD > 0.25) and 90th percentile FCD inside 500 m ring
+        # Coal/dust area (ha, FCD > 0.5) and 90th percentile FCD inside 500 m ring
         fcd_vals = _valid_values(fcd, z500, fcd_nd)
         if fcd_vals.size > 0:
-            dust_500m_ha = float(np.sum(fcd_vals > 0.25) * (contracts.PIXEL_SIZE_M ** 2) / 10000.0)
+            dust_500m_ha = float(np.sum(fcd_vals > 0.5) * (contracts.PIXEL_SIZE_M ** 2) / 10000.0)
             fcd_500m_p90 = float(np.percentile(fcd_vals, 90))
         else:
             dust_500m_ha = None

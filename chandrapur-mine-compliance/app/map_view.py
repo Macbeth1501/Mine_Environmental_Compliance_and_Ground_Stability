@@ -7,6 +7,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import re
 from pathlib import Path
 
 import config.env_guards  # noqa: F401
@@ -223,23 +224,41 @@ def build_compliance_map(
         tooltip=folium.GeoJsonTooltip(fields=reach_fields),
     ).add_to(m)
 
+    # Identify mines with flagged pit-water pools in m2_water_pools.geojson
+    flagged_pool_mines: set[str] = set()
+    pools_path = contracts.RESULT_DIR / "m2_water_pools.geojson"
+    if pools_path.exists():
+        try:
+            _pg = gpd.read_file(pools_path)
+            _mf = _pg[(_pg["flagged"] == True) & (_pg["group"] == "mine")]
+            flagged_pool_mines = set(_mf["mine_id"].dropna().astype(str).tolist())
+        except Exception:
+            pass
+
     # Zone A Mines colored by Risk Category
     for row in merged.itertuples():
         risk = getattr(row, "risk_category", "Watch") or "Watch"
         color = RISK_COLORS.get(risk, "#d97706")
         is_sel = row.mine_id == selected_mine_id
-        outline_note = " (Unconfirmed outline)" if row.mine_id in {"padmapur_oc", "hindustan_lalpeth_oc"} else ""
+        outline_note = " (outline unconfirmed)" if row.mine_id in {"padmapur_oc", "hindustan_lalpeth_oc"} else ""
+        mine_status = getattr(row, "status", "active")
         crs_txt = f"{row.crs_total:.1f}" if pd.notna(getattr(row, "crs_total", np.nan)) else "no data"
         gb_txt = f"{row.green_belt_pct:.1f}%" if pd.notna(getattr(row, "green_belt_pct", np.nan)) else "no data"
         dust_txt = f"{row.dust_500m_ha:.2f} ha" if pd.notna(getattr(row, "dust_500m_ha", np.nan)) else "no data"
         w_stat = getattr(row, "water_status", "insufficient data")
+        pool_badge = (
+            "<br><span style='color:#b91c1c;font-weight:700;'>? Unusual water, sample recommended</span>"
+            if row.mine_id in flagged_pool_mines
+            else ""
+        )
 
         popup_html = (
             f"<b>{row.name}{outline_note}</b><br>"
+            f"Operational Status: <b>{mine_status}</b><br>"
             f"Risk Tier: <b style='color:{color}'>{risk}</b> | CRS: <b>{crs_txt}</b><br>"
             f"Green Belt (500 m): {gb_txt} (Norm: 33%)<br>"
             f"Dust Plume (500 m): {dust_txt}<br>"
-            f"Water Status: {w_stat}"
+            f"Water Status: {w_stat}{pool_badge}"
         )
         geo_json = json.loads(gpd.GeoSeries([row.geometry]).to_json())
         folium.GeoJson(
@@ -280,3 +299,36 @@ def build_compliance_map(
     folium.LayerControl(collapsed=False).add_to(m)
     return m
 
+
+
+def render_offline_map_html(fmap: folium.Map, use_online_basemap: bool = False) -> str:
+    """Render Folium map HTML with local JS/CSS inlined so Wi-Fi off works in a fresh browser."""
+    html = fmap.get_root().render()
+    if use_online_basemap:
+        return html
+
+    static_dir = Path(__file__).resolve().parent / "static"
+    local_js = []
+    for js_name in ("jquery.min.js", "leaflet.js", "bootstrap.bundle.min.js"):
+        p = static_dir / js_name
+        if p.exists() and p.stat().st_size > 0:
+            local_js.append("<script>\n" + p.read_text(encoding="utf-8") + "\n</script>")
+
+    local_css = []
+    for css_name in ("leaflet.css", "bootstrap.min.css"):
+        p = static_dir / css_name
+        if p.exists() and p.stat().st_size > 0:
+            css_txt = p.read_text(encoding="utf-8")
+            css_txt = re.sub(r"url\([^)]*\)", "url(data:,)", css_txt, flags=re.S)
+            local_css.append("<style>\n" + css_txt + "\n</style>")
+
+    html = re.sub(r"<script[^>]+src=[^>]*>\s*</script>", "", html, flags=re.I)
+    html = re.sub(r"<link[^>]+href=[^>]*>", "", html, flags=re.I)
+    html = re.sub(r"https?://cdn\.[^\s\"\x27<>)]+", "data:,", html, flags=re.I)
+
+    injected_head = "\n".join(local_css + local_js)
+    if "<head>" in html:
+        html = html.replace("<head>", "<head>\n" + injected_head, 1)
+    else:
+        html = injected_head + "\n" + html
+    return re.sub(r"https?://cdn\.[^\s\"\x27<>)]+", "data:,", html, flags=re.I)

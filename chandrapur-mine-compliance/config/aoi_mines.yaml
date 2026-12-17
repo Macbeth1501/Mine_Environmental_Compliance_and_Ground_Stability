@@ -66,7 +66,7 @@ mines:
     lon: 79.1002
     bounds_wgs84: [79.1129, 19.9300, 79.1300, 19.9467]  # reference only: this box is on Ghugus town
     lease_ha: 1020.00
-    status: "active"
+    status: "coal exhausted"
     river: "Wardha"
     outline:
       osm_way: 195858877

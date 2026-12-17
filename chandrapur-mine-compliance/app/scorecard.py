@@ -1,18 +1,30 @@
-﻿"""Per-mine KPI scorecard, ranking table, download buttons, and optional brief panel.
+"""Per-mine KPI scorecard, ranking table, download buttons, and optional brief panel.
 
 Owner: Adhishree (SPDD Section 0.4).
 """
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
+import geopandas as gpd
 import pandas as pd
 import streamlit as st
 
 from src.common import contracts
 
 UNCONFIRMED_MINES = {"padmapur_oc", "hindustan_lalpeth_oc"}
+
+
+def _flagged_pool_mines() -> set[str]:
+    pools_path = contracts.RESULT_DIR / "m2_water_pools.geojson"
+    if not pools_path.exists():
+        return set()
+    try:
+        gdf = gpd.read_file(pools_path)
+        flagged = gdf[(gdf["flagged"] == True) & (gdf["group"] == "mine")]
+        return set(flagged["mine_id"].dropna().astype(str).tolist())
+    except Exception:
+        return set()
 
 
 def _fmt(val, suffix: str = "", digits: int = 1) -> str:
@@ -33,23 +45,44 @@ def _risk_badge(risk: str) -> str:
     return f"<span style='background:{bg};color:{fg};padding:3px 10px;border-radius:12px;font-weight:700;'>{risk}</span>"
 
 
+def _warning_badge(text: str) -> str:
+    return (
+        "<span style='background:#fee2e2;color:#991b1b;border:1px solid #f87171;"
+        f"padding:3px 10px;border-radius:12px;font-weight:700;'>{text}</span>"
+    )
+
+
 def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
     """Render selected mine KPIs, ranked compliance table, disclaimer, and downloads."""
     ranked = df.sort_values(by="crs_total", ascending=False, na_position="last").reset_index(drop=True)
     sel = ranked[ranked["mine_id"] == selected_mine_id].iloc[0]
+    flagged_mines = _flagged_pool_mines()
 
-    outline_tag = " — Unconfirmed Outline (Q5)" if selected_mine_id in UNCONFIRMED_MINES else ""
+    outline_tag = " ? outline unconfirmed" if selected_mine_id in UNCONFIRMED_MINES else ""
     st.subheader(f"Selected Mine Scorecard: {sel['name']}{outline_tag}")
 
-    # Monte Carlo interval text
     if pd.notna(sel["crs_ci_low"]) and pd.notna(sel["crs_ci_high"]):
         ci_text = f"90% MC Interval: [{sel['crs_ci_low']:.1f}, {sel['crs_ci_high']:.1f}] ({sel['confidence_tier']} confidence)"
     else:
         ci_text = "90% MC Interval: no data"
 
+    mine_status = str(sel.get("status", "active"))
+    water_badge_html = (
+        f" &nbsp;&nbsp;|&nbsp;&nbsp; {_warning_badge('Unusual water, sample recommended')}"
+        if selected_mine_id in flagged_mines
+        else ""
+    )
+    outline_badge_html = (
+        f" &nbsp;&nbsp;|&nbsp;&nbsp; {_warning_badge('outline unconfirmed')}"
+        if selected_mine_id in UNCONFIRMED_MINES
+        else ""
+    )
+
     st.markdown(
         f"**Risk Category:** {_risk_badge(str(sel['risk_category']))} &nbsp;&nbsp;|&nbsp;&nbsp; "
-        f"**Mode:** `{sel['mode_stamp']}` &nbsp;&nbsp;|&nbsp;&nbsp; {ci_text}",
+        f"**Status:** `{mine_status}` &nbsp;&nbsp;|&nbsp;&nbsp; "
+        f"**Mode:** `{sel['mode_stamp']}` &nbsp;&nbsp;|&nbsp;&nbsp; {ci_text}"
+        f"{water_badge_html}{outline_badge_html}",
         unsafe_allow_html=True,
     )
 
@@ -62,11 +95,10 @@ def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
     c6.metric("Water Status", "No M2 Data" if sel["water_status"] == "insufficient data" else "OK")
 
     if str(sel["water_status"]) == "ok":
-        w1, w2, w3, w4 = st.columns(4)
+        w1, w2, w3 = st.columns(3)
         w1.metric("Delta Ferric Iron (FI_RB)", _fmt(sel["delta_fi_rb"], "", 3))
-        w2.metric("Delta Hue Angle (deg)", _fmt(sel["delta_alpha_deg"], " deg", 2))
-        w3.metric("Upstream Water Pixels", int(sel["up_water_px"]))
-        w4.metric("Downstream Water Pixels", int(sel["down_water_px"]))
+        w2.metric("Upstream Water Pixels", int(sel["up_water_px"]))
+        w3.metric("Downstream Water Pixels", int(sel["down_water_px"]))
     else:
         st.info(
             f"Water & AMD indicators for **{sel['name']}**: `insufficient data` "
@@ -78,19 +110,22 @@ def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
 
     display_rows = []
     for idx, r in ranked.iterrows():
-        m_label = f"{r['name']} (unconfirmed)" if r["mine_id"] in UNCONFIRMED_MINES else r["name"]
+        m_label = f"{r['name']} (outline unconfirmed)" if r["mine_id"] in UNCONFIRMED_MINES else r["name"]
         mc_str = (
             f"[{r['crs_ci_low']:.1f}, {r['crs_ci_high']:.1f}]"
             if pd.notna(r["crs_ci_low"]) and pd.notna(r["crs_ci_high"])
             else "no data"
         )
+        advisory = "Unusual water, sample recommended" if r["mine_id"] in flagged_mines else "?"
         display_rows.append(
             {
                 "Rank": idx + 1,
                 "Mine": m_label,
+                "Status": str(r.get("status", "active")),
                 "Risk Category": r["risk_category"],
                 "CRS Total": _fmt(r["crs_total"], "", 1),
                 "90% MC Interval": mc_str,
+                "Pit-Water Advisory": advisory,
                 "M1 (S1)": _fmt(r["s1_score"], "", 1),
                 "M2 (S2)": _fmt(r["s2_score"], "", 1),
                 "Green Belt %": _fmt(r["green_belt_pct"], "%", 1),
@@ -101,7 +136,6 @@ def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
         )
     st.dataframe(pd.DataFrame(display_rows), width="stretch", hide_index=True)
 
-    # Download buttons (GeoJSON + PDF when available)
     d1, d2 = st.columns(2)
     with d1:
         if contracts.RESULT_GEOJSON.exists():
@@ -123,7 +157,6 @@ def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
                 mime="application/pdf",
             )
 
-    # Optional agentic inspection brief (shown only if file exists, SPDD 0.12)
     brief_path = contracts.RESULT_DIR / "briefs" / f"{selected_mine_id}.json"
     if brief_path.exists():
         try:
@@ -136,9 +169,7 @@ def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
 
     st.caption(
         "**Satellite-Triage Disclaimer (Provisional / Uncalibrated):** Scores and indices are generated from "
-        "10 m Sentinel-2 L2A composites (`Nov–Dec 2024` vs. `Nov–Dec 2026`) using provisional spectral thresholds "
+        "10 m Sentinel-2 L2A composites (`Nov?Dec 2024` vs. `Nov?Dec 2026`) using provisional spectral thresholds "
         "not yet calibrated against laboratory field samples. Intended strictly for regulatory triage and field-inspection "
         "prioritization by MPCB / Forest / District authorities, not as standalone legal proof."
     )
-
-

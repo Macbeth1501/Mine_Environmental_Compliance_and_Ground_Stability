@@ -40,13 +40,11 @@ def compute_s2(row: dict[str, Any]) -> float | None:
     if row.get("water_status") != "ok":
         return None
     dfi = row.get("delta_fi_rb")
-    dalpha = row.get("delta_alpha_deg")
-    if dfi is None or dalpha is None:
+    if dfi is None:
         return None
-    # Bank-ochre dropped per DEV-S-16; reweighted 0.625 iron / 0.375 hue shift
+    # Hue removed from water score; scored on ferric iron ratio (delta_fi_rb) only
     iron_term = _clip((dfi / 2.5) * 100.0)
-    hue_term = _clip(((-dalpha) / 60.0) * 100.0)
-    return round(0.625 * iron_term + 0.375 * hue_term, 2)
+    return round(iron_term, 2)
 
 
 def check_amd_override(row: dict[str, Any], wc_cfg: dict[str, Any]) -> bool:
@@ -66,9 +64,9 @@ def check_amd_override(row: dict[str, Any], wc_cfg: dict[str, Any]) -> bool:
 def risk_category_from_score(score: float | None) -> str:
     if score is None:
         return "Watch"
-    if score >= 70.0:
+    if score >= 80.0:
         return "Critical"
-    if score >= 40.0:
+    if score >= 50.0:
         return "Watch"
     return "Low"
 
