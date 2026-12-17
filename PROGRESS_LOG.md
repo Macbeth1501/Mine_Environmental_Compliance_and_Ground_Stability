@@ -444,3 +444,9 @@ _None yet._
 
 ### 17 Dec 2026 (Rochan): run manifest written
 - New `scripts/write_manifest.py` writes `data/outputs/rasters/run_manifest.json` (gitignored): the three contract keys (`epochs`, `scene_ids`, `modules`) plus code commit and branch, dirty flag, package versions, SHA-256 fingerprints of inputs and outputs, and the five scores. Takes 2 seconds. `modules` m1 and m2 are both `ok` (all rasters pass the contract). `scene_ids` is null because the scene IDs were not saved when the composites were built; not invented. Adhishree's `run_compliance.py` and the report read the file and still run fine with it present.
+
+### 17 Dec 2026 (Rochan): dry run of the demo on this laptop
+- Started the dashboard headlessly (Streamlit AppTest): no exceptions on first load or for any of the five selected mines. The map page has no external fetches (the only web addresses in it are licence and comment text; no CDN). The Analyse button runs; all 25 mine-by-view combinations return valid results (7 s in total).
+- Found a bug in my own script: `run_report` wrote the PDF to `data/outputs/inspection_report.pdf`, but the SPDD and the dashboard use `data/outputs/reports/*.pdf`, so the Download button never appeared. Fixed: `run_report` now writes to `data/outputs/reports/inspection_report.pdf`; the old file was deleted. README and Technical_details updated.
+- Seen but not mine: the dashboard sidebar shows "?" where a dash or arrow was meant ("0 ? 49.9", "(... ? outline unconfirmed)"). Cosmetic; told Adhishree.
+- Not tested here: a real browser with Wi-Fi switched off (the 3:00 PM run).

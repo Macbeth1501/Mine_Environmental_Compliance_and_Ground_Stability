@@ -1,6 +1,6 @@
 """Make the PDF inspection report from the saved scores and rasters. Owner: Rochan.
 
-    python -m scripts.run_report                      # all five mines -> data/outputs/inspection_report.pdf
+    python -m scripts.run_report                      # all five mines -> data/outputs/reports/inspection_report.pdf
     python -m scripts.run_report ghugus_oc            # one mine only (cover page and that mine)
     python -m scripts.run_report -o some/where.pdf
 
@@ -10,6 +10,7 @@ import config.env_guards  # noqa: F401
 
 import argparse
 import time
+from pathlib import Path
 
 from src.common import contracts as C
 from src.reporting.pdf_report import build_report
@@ -17,8 +18,9 @@ from src.reporting.pdf_report import build_report
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("mines", nargs="*", help="mine ids to include (default: all five, highest score first)")
-    parser.add_argument("-o", "--out", default=str(C.RESULT_DIR / "inspection_report.pdf"))
+    parser.add_argument("-o", "--out", default=str(C.RESULT_DIR / "reports" / "inspection_report.pdf"))  # the dashboard offers PDFs from this folder
     args = parser.parse_args()
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     start = time.perf_counter()
     results = build_report(args.out, args.mines or None)
     for mine_id, m in results.items():

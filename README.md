@@ -12,7 +12,7 @@ A satellite screening tool for five open-cast coal mines near Chandrapur, Mahara
 | Module 2: water | Is the river below the mine a different colour from the river above it? Is any pool unusual? | Water maps, iron index, a "sample recommended" flag |
 | Score | One number per mine, 0 to 100, with a 90% range | `data/outputs/compliance_scores.csv` |
 | Dashboard | Map, scorecard, ranking, downloads, live "Analyse a mine" views | Streamlit app |
-| Inspection report | Per mine: map, score, three places to visit with coordinates | `data/outputs/inspection_report.pdf` |
+| Inspection report | Per mine: map, score, three places to visit with coordinates | `data/outputs/reports/inspection_report.pdf` |
 | Posters | Module 1, Module 2 and the score explained, A3 | `docs/posters/` |
 
 ## How the score works, in short
