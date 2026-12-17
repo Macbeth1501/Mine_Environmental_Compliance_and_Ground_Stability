@@ -5,10 +5,21 @@ epochs:
   baseline: "2024-11-01/2024-12-15"
   max_cloud_cover: 15
   min_clear_pixel_ratio: 0.75
+  # Composite building (src/ingest/composite.py)
+  min_clear_obs: 3            # a pixel is 'quality_clear' if at least this many clear scenes went into its median
+  bad_scl_classes: [0, 1, 3, 8, 9, 10, 11]   # no data, saturated, cloud shadow, cloud (medium/high), cirrus, snow
 
 # PROVISIONAL: derived from simulated spectra, not yet calibrated on Chandrapur pixels
 pixel_thresholds:
   coal_albedo_max: 0.08
+  a_coal: 0.04                # FCD end members (SPDD 3.1). To be calibrated on real pixels
+  a_soil: 0.10
+  water_mndwi_min: 0.15       # water = MNDWI above this AND AWEI_sh above 0; masked out before the dust gate
+  bare_ndvi_max: 0.25         # bare surface for FCD
+  water_buffer_m: 20          # no FCD this close to water (either epoch): shoreline pixels are dark mixes of water and bank
+  veg_ndvi_min: 0.30          # vegetation for the NDRE anomaly
+  greenbelt_ndvi_min: 0.45    # healthy canopy
+  greenbelt_ndre_min: 0.30
   amd_fi_rb_min: 2.8
   amd_ndti_min: 0.18
   amd_hue_max_deg: 65.0

@@ -16,13 +16,19 @@
 
 ## 0.1 Current Status
 
+**Updated 17 December 2026** (the table of 15 December is replaced; history is in `PROGRESS_LOG.md`).
+
 | Item | State |
 | :--- | :--- |
 | Environment, CUDA FP16, remote COG read | Done |
-| Models staged | Satlas SwinT and Prithvi-Sen1Floods11 load and run. Clay v1.5 not downloaded (dropped from MVP) |
-| Vector stack (Step 2.1) | Built, but with **placeholder geometry**. Must be redone |
-| Imagery ingestion (Step 2.2) onward | Not started |
-| Sentinel-2 availability | 29 live and 20 baseline scenes under 15% cloud; four MGRS tiles (T44QKG, T44QKH, T44QLG, T44QLH) must be mosaicked |
+| Models staged | Prithvi-Sen1Floods11 loads, runs offline and was run on our images as a water cross-check (73% overlap with our water map; not in the score). Clay v1.5 dropped from the MVP |
+| Vector stack | Done: OSM mine outlines (Padmapur and Lalpeth unconfirmed), traced river stretches, 500 m rings, official Tadoba ESZ boundary |
+| Imagery ingestion and composites | Done: live (Nov-Dec 2026) and baseline (Nov-Dec 2024), full area, contract checked |
+| Module 1 and Module 2 | Done on the full area, both years. Checked on 371 hand-labelled points (water 97% and healthy trees 100% right when flagged; coal about 8 in 10) |
+| Scores, Monte Carlo, dashboard | Done (Adhishree). All five mines currently Low. Water score is the iron term alone; bands Low below 50, Watch 50 to 79.9, Critical 80 and above |
+| PDF inspection report, posters, README, run manifest | Done (Rochan) |
+| Modules 3 and 4, agent layer | Not built (Phase 2 or optional) |
+| Sentinel-2 availability | 29 live and 20 baseline scenes under 15% cloud; four MGRS tiles mosaicked |
 | Prithvi measured peak VRAM | 2.02 GB at 256 px, batch 2 |
 
 ## 0.2 Known Problems To Fix
@@ -40,23 +46,25 @@
 | 9 | `flush_gpu(model)` frees nothing (1.29 GB stayed allocated) | Caller deletes its own reference, then calls `flush_gpu()` | Rochan |
 | 10 | Scripts fail if `PROJ_DATA` is unset | Set it in `config/env_guards.py` | Rochan |
 | 11 | `.gitignore` omits models and rasters; no requirements file | Add both in Phase 0 | Rochan |
-| 12 | The 14 January 2025 MPCB notice has not been verified | Obtain the document before citing it in the demo | Bhavna |
+| 12 | The 14 January 2025 MPCB notice has not been verified | **Closed 16 Dec:** document obtained, see `docs/research/mpcb_notice_2025-01-14.pdf` | Bhavna |
+
+**Status 17 Dec:** problems 1 to 12 are fixed or closed (see `PROGRESS_LOG.md` and `DEVIATIONS.md`), except that the Padmapur and Lalpeth outlines are still unconfirmed and are labelled so in the product.
 
 ## 0.3 Team Division
 
 Three people, one rule: **files only between people; nobody imports another person's Python code.**
-- **Rochan** turns satellite imagery into pixel rasters (composites, WorldCover, DEM, slope, Module 1, Module 2).
-- **Adhishree** turns polygons and rasters into per-mine results (statistics, scores, confidence interval) and builds the dashboard page and map.
-- **Bhavna** builds the scorecard section of the dashboard, the PDF and GeoJSON export, and the demo materials, and runs the verification checks.
+- **Rochan** turns satellite imagery into pixel rasters (composites, WorldCover, DEM, slope, Module 1, Module 2), builds the PDF report and integrates the pipeline.
+- **Adhishree** turns polygons and rasters into per-mine results (statistics, scores, confidence interval) and builds the whole dashboard: map, scorecard and downloads.
+- **Bhavna** does the research and documentation: source verification, mine and regulatory research, references, README, slides and demo materials.
 
 | Work package | Rochan | Adhishree | Bhavna |
 | :--- | :--- | :--- | :--- |
-| **Data** | STAC search, mosaic, offset correction, cloud mask, median composites, WorldCover, GLO-30 DEM, slope raster, EMIT (optional) | Mine outlines, water reaches, TATR ESZ, buffers, ash bund, control polygon, ROI mask | None |
+| **Data** | STAC search, mosaic, offset correction, cloud mask, median composites, WorldCover, GLO-30 DEM, slope raster, EMIT (optional) | Mine outlines, water reaches, TATR ESZ, buffers, ash bund, control polygon, ROI mask | Research only: TATR boundary source, mine identity notes |
 | **Core build** | Tile and GPU engine; Module 1 (dust and green-belt); Module 2 (water and AMD pixel science, Prithvi water layer) | Zonal statistics, upstream/downstream deltas, bank-ochre statistic, compliance score, Monte Carlo confidence interval | None |
-| **Product** | Raster runner script | Results files (`compliance_scores`), `run_compliance.py`, dashboard page and map (`app/streamlit_app.py`, `app/map_view.py`), pre-rendered overlays | Dashboard scorecard section (`app/scorecard.py`), PDF brief and GeoJSON export |
-| **Validation** | AMD go/no-go test, threshold calibration, raster sanity checks, hardware profiling | Cross-site sanity check of the scores | MPCB notice verification, offline (Wi-Fi off) demo test |
+| **Product** | Raster runner script, PDF brief (`src/reporting/`) | Results files (`compliance_scores`), `run_compliance.py`, dashboard page, map and scorecard (`app/`), GeoJSON and PDF download buttons, pre-rendered overlays | README text |
+| **Validation** | AMD go/no-go test, threshold calibration, raster sanity checks, hardware profiling, offline (Wi-Fi off) demo test | Cross-site sanity check of the scores | MPCB notice verification, references for every claim |
 | **Phase 2** | Module 3 (OB dump stability, InSAR) | Module 4 (encroachment, SAM 2.1) | None |
-| **Pitch** | Model and hardware content | Regulatory story | Slide assembly, demo video, README |
+| **Pitch** | Model and hardware content | Regulatory story | Slide assembly, demo script and video, judge Q&A sheet |
 
 ## 0.4 File Ownership (Merge-Conflict Rules)
 
@@ -64,9 +72,9 @@ Git repository root is the folder holding this document. Paths below are inside 
 
 | Owner | Files and folders |
 | :--- | :--- |
-| **Rochan** | `src/ingest/`, `src/engine/`, `src/modules/`, `config/thresholds.yaml`, `scripts/smoke_test.py`, `scripts/stage_models.py`, `scripts/run_ingest.py`, `scripts/run_rasters.py`, `scripts/profile_hardware.py`, `tests/rochan/` |
-| **Adhishree** | `src/vectors/` (receives `build_vectors.py`), `src/fusion/`, `app/streamlit_app.py`, `app/map_view.py`, `config/aoi_mines.yaml`, `config/scoring.yaml`, `data/vectors/`, `scripts/clip_hydrorivers.py`, `scripts/check_vectors.py`, `scripts/check_overpass.py`, `scripts/make_mock_outputs.py`, `scripts/make_mock_results.py`, `scripts/make_overlays.py`, `scripts/run_compliance.py`, `tests/adhishree/` |
-| **Bhavna** | `app/scorecard.py`, `src/reporting/`, `docs/demo/`, `tests/bhavna/` |
+| **Rochan** | `src/ingest/`, `src/engine/`, `src/modules/`, `src/reporting/`, `config/thresholds.yaml`, `scripts/smoke_test.py`, `scripts/stage_models.py`, `scripts/run_ingest.py`, `scripts/run_rasters.py`, `scripts/profile_hardware.py`, `tests/rochan/` |
+| **Adhishree** | `src/vectors/` (receives `build_vectors.py`), `src/fusion/`, `app/`, `config/aoi_mines.yaml`, `config/scoring.yaml`, `data/vectors/`, `scripts/clip_hydrorivers.py`, `scripts/check_vectors.py`, `scripts/check_overpass.py`, `scripts/make_mock_outputs.py`, `scripts/make_mock_results.py`, `scripts/make_overlays.py`, `scripts/run_compliance.py`, `tests/adhishree/` |
+| **Bhavna** | `docs/research/`, `docs/demo/`, `README.md` |
 | **Shared, frozen after Phase 0** | `src/common/contracts.py`, `config/env_guards.py`, `requirements.txt`, `requirements-ml.txt`, `.gitignore`, `scripts/run_mvp_pipeline.py` (only calls `run_rasters` then `run_compliance`) |
 
 Rules:
@@ -88,7 +96,7 @@ Rules:
 | `quality_clear.tif` | 1 = clear pixel in the live composite, 0 = not |
 | `m1_fcd.tif` | Coal/dust fraction 0-1 on bare, non-water pixels |
 | `m1_greenbelt.tif` | 1 = healthy canopy, 0 = other |
-| `m1_ndre_anomaly.tif` | NDRE minus upwind control mean |
+| `m1_ndre_anomaly.tif` | Tree pixels only: NDRE minus the median NDRE of trees more than 5 km from any mine (changed 16 Dec, DEV-R-10) |
 | `m2_water.tif` | 1 = water |
 | `m2_fi_rb.tif`, `m2_ndti.tif`, `m2_hue_deg.tif` | Values on water pixels, nodata elsewhere |
 | `m2_bank_ochre.tif` | 1 = ferric bank crust candidate |
@@ -98,9 +106,9 @@ Composites (`s2_live_10b.tif`, `s2_baseline_10b.tif`, reflectance 0-1, band orde
 
 **Adhishree produces** (Rochan reads): `data/vectors/chandrapur_zones.gpkg` with layers `zone_a_mines`, `zone_b_air_500m`, `zone_b_dust_2km`, `zone_c_hydro_reaches`, `upwind_forest_control`, `cstps_ash_bund`, `tatr_esz`, `rivers_network`, `inference_roi_mask`. Layer and column names do not change; only geometry improves.
 
-**Adhishree produces** (Bhavna's scorecard and PDF read it): `data/outputs/compliance_scores.geojson` and `compliance_scores.csv`, one row per mine, with the columns listed in `contracts.RESULT_COLUMNS` (proposed in Revision 4; Adhishree confirms or changes them before the scorecard is built on them). Values that cannot be computed are empty, never zero, and the water status says `insufficient data` where it applies.
+**Adhishree produces** (the scorecard and Rochan's PDF report read it): `data/outputs/compliance_scores.geojson` and `compliance_scores.csv`, one row per mine, with the columns listed in `contracts.RESULT_COLUMNS` (proposed in Revision 4; Adhishree confirms or changes them before the scorecard is built on them). Values that cannot be computed are empty, never zero, and the water status says `insufficient data` where it applies.
 
-**Nobody blocks anybody.** Rochan starts with the current GeoPackage. Adhishree starts with fake rasters from `scripts/make_mock_outputs.py`. Bhavna starts with the mock results file Adhishree writes first (`scripts/make_mock_results.py`). Optional inputs (`worldcover_2021`, `glo30_dem`, `slope_deg`, `ai_*.tif`, the confidence interval) are used when present and skipped, with a log line, when missing.
+**Nobody blocks anybody.** Rochan starts with the current GeoPackage. Adhishree starts with fake rasters from `scripts/make_mock_outputs.py`. The scorecard and the PDF report start on the mock results file. Research and documentation need no input files. Optional inputs (`worldcover_2021`, `glo30_dem`, `slope_deg`, `ai_*.tif`, the confidence interval) are used when present and skipped, with a log line, when missing.
 
 **Zonal statistics (Adhishree):** reach statistics use water pixels only. A reach with fewer than 30 water pixels reports `insufficient data`, not zero. Mothballed or cloudy sites report their clear-pixel fraction.
 
@@ -108,11 +116,11 @@ Composites (`s2_live_10b.tif`, `s2_baseline_10b.tif`, reflectance 0-1, band orde
 
 | Stage | Rochan | Adhishree | Bhavna | Merge gate |
 | :--- | :--- | :--- | :--- | :--- |
-| **0. Setup (together)** | `git init`, `.gitignore`, `requirements.txt`, `contracts.py`, config split | Review and agree the contract | Clone, create the environment, smoke test | All three run the smoke test from `main` |
-| **1. Foundations** | Composites, WorldCover, DEM and slope rasters | Mock results file first, then water reaches and outfall polygon, mock rasters | Scorecard table on the mock results | Real composites and real polygons exist |
-| **2. Go/No-Go** | Module 1 on the full grid; AMD test on Durgapur outfall, pit sumps and Erai pixels | Zonal statistics and score on mock rasters | Scorecard cards and risk colours on the mock results | If AMD gives no separable signal, reframe Module 2 as pit-sump and receiving-water monitoring |
-| **3. Core** | Tile engine, Module 2 | Score, Monte Carlo interval, bank-ochre statistic, map view, `run_compliance.py` | PDF and GeoJSON export, MPCB notice check | Real rasters pass through Adhishree's scoring |
-| **4. Integration** | Threshold calibration, sanity checks, hardware profiling | Real scores, cross-site check | Real data in the scorecard, offline test, slides, video, README | `run_mvp_pipeline.py` runs end to end |
+| **0. Setup (together)** | `git init`, `.gitignore`, `requirements.txt`, `contracts.py`, config split | Review and agree the contract | Read the plan and the problem statement | Developers run the smoke test from `main` |
+| **1. Foundations** | Composites, WorldCover, DEM and slope rasters | Mock results file first, then water reaches and outfall polygon, mock rasters | MPCB notice check, TATR boundary source | Real composites and real polygons exist |
+| **2. Go/No-Go** | Module 1 on the full grid; AMD test on Durgapur outfall, pit sumps and Erai pixels | Zonal statistics and score on mock rasters | Notes on the five mines, references | If AMD gives no separable signal, reframe Module 2 as pit-sump and receiving-water monitoring |
+| **3. Core** | Tile engine, Module 2 | Score, Monte Carlo interval, bank-ochre statistic, map view, scorecard, `run_compliance.py` | Slide draft, demo script | Real rasters pass through Adhishree's scoring |
+| **4. Integration** | Threshold calibration, sanity checks, PDF report, hardware profiling, offline test | Real scores in the dashboard, cross-site check, download buttons | Final slides, video, README | `run_mvp_pipeline.py` runs end to end |
 
 ## 0.7 Working Rules
 
@@ -142,19 +150,19 @@ Adhishree proposed three changes. Each was checked against the code and real ima
 
 | # | Suggestion | Decision | Owner |
 | :--- | :--- | :--- | :--- |
-| 1 | Hybrid AI + spectral | **Accepted, Satlas claim removed** (details below) | Rochan (rasters); Adhishree (map display) |
+| 1 | Hybrid AI + spectral | **Accepted** (details below) | Rochan (rasters); Adhishree (map display) |
 | 2 | Bank-ochre supplement for narrow drains | **Accepted as an experimental indicator; the current rule is rejected** (details below) | Rochan (raster); Adhishree (30 m zonal stat and display) |
-| 3 | Map and scorecard in one dashboard tab | **Accepted as written** | Adhishree (map) and Bhavna (scorecard) |
+| 3 | Map and scorecard in one dashboard tab | **Accepted as written** | Adhishree (map and scorecard) |
 
 **1. Hybrid AI + spectral.**
 - The spectral indices are the core. Scoring must run when no AI model has run.
 - Prithvi is used for extra water analysis in Module 2. It is checked against the spectral water mask (93% overlap on the sample image) and shown as a separate layer.
-- Satlas `SwinT_SI_MS` returns feature maps only, with no classes, so it **cannot give land-cover or mine-feature masks without training**. It is removed from the MVP claims and listed as Phase 2. Optional later: a linear probe or LightGBM on frozen Satlas features, labelled from WorldCover.
 - Model confidence and spectral values are never merged into one number. The dashboard shows "Prithvi water", "MNDWI/AWEI water" and an agreement map separately.
 - AI outputs are written as extra rasters outside the contract, named `ai_*.tif` (for example `ai_prithvi_water.tif`). The dashboard map shows them if present and skips them if missing.
 - Open risk: Prithvi was trained on L1C imagery and we feed L2A. It stays supporting evidence until validated.
 
 **2. Bank-ochre supplement.**
+- **Decision, 16 December: dropped from the MVP (DEV-S-16).** No `m2_bank_ochre.tif` is produced, nothing is displayed, and it is not part of the score. `bank_ochre_frac` stays in the results columns and is left empty. The rest of Module 2 is unchanged. Wherever later text mentions bank-ochre (including the 0.20 term in the `S2` formula), this decision wins. The notes below are kept as the record of why.
 - Test on 28 Nov 2026 imagery at all five sites (`docs/progress/05_bank_ochre_test.png`): the Section 3.2 bank rule flags 2.8-4.8% of bare ground, but only 0.0-0.4% of the flagged pixels lie within 30 m of water. The flagged pixels are dry pit floors, benches and roofs, and their median `B11/B8A` (1.43) is close to other bare ground (1.14-1.30). The rule is **not specific to drain banks**.
 - `m2_bank_ochre.tif` is not generated yet (Module 2 is not built).
 - Before use it needs: (a) a spatial gate, only pixels within 30 m of water or of the traced outfall; (b) an iron cue (`B4/B2`) added to the SWIR ratio; (c) thresholds calibrated on real pixels at the Durgapur outfall.
@@ -163,25 +171,27 @@ Adhishree proposed three changes. Each was checked against the code and real ima
 
 **3. One dashboard tab for map and scorecard.** The map (five mines, layers) is on top and the ranking table and per-mine scores are below. Selecting a mine on the map selects its scorecard. Both use the same `mine_id` (`contracts.MINE_IDS`, the `mine_id` column of `zone_a_mines`). This is a UI change inside `app/` only. Cache the GeoPackage load because Streamlit reruns on every click.
 
-**Time fit (48 h):** item 3 is easy; item 1 without Satlas is nearly free; item 2 needs about half a day after the outfall polygon exists.
+**Time fit (48 h):** item 3 is easy; item 1 is nearly free; item 2 needs about half a day after the outfall polygon exists.
 
 ## 0.10 Revision 4: Third Team Member (Bhavna)
 
-Bhavna joined and the work was redistributed across all three people. Sections 0.3 to 0.8 and the owner labels in Sections 4.3, 5.4 and Phases 2, 6, 7 reflect the split. Contracts are unchanged except two additions (the results file and `slope_deg`).
+Bhavna joined as the third member. Current split (16 Dec): Rochan and Adhishree own all code, Bhavna owns research and documentation. Sections 0.3 to 0.8 and the owner labels in Sections 4.3, 5.4 and Phases 2, 6, 7 reflect the split. Contracts are unchanged except two additions (the results file and `slope_deg`).
 
 **Handoffs** (who waits on whom, and what happens if it is late):
 
 | # | From | To | What | Needed by | If late |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| H1 | Adhishree | Bhavna | Results schema and mock results file | 15 Dec, about 2 h after start | Bhavna uses a hand-made dummy table for layout |
+| H1 | Adhishree | Rochan | Results schema and mock results file | Done | n/a |
 | H2 | Rochan | Everyone | `s2_live_10b.tif`, `quality_clear.tif` | 15 Dec night | Others keep using mocks |
-| H3 | Adhishree | Rochan | Water reaches and outfall polygon | 16 Dec 10:00 | Module 2 is checked at the pit sumps only |
-| H4 | Rochan | Adhishree | Real `m1_*` and `m2_*` rasters | 16 Dec 13:00 | Adhishree stays on mocks |
-| H5 | Adhishree | Bhavna | Real `compliance_scores` | 16 Dec 16:00 | Scorecard shows the mock result |
+| H3 | Adhishree | Rochan | Water reaches and outfall polygon | 16 Dec 13:00 | Module 2 is checked at the pit sumps only |
+| H4a | Rochan | Adhishree | Real `m1_*` rasters | 16 Dec 14:00 | Adhishree stays on mocks |
+| H4b | Rochan | Adhishree | Real `m2_*` rasters | 16 Dec 21:00 | Scores run with Module 1 only, water shows `insufficient data` |
+| H5 | Adhishree | Rochan, Bhavna | Real `compliance_scores` | 17 Dec 10:00 | PDF, scorecard and slides use what exists, anything mock labelled as mock |
+| H6 | Bhavna | Adhishree | TATR boundary source and research notes on the mines | 16 Dec 12:00 | Placeholder boundary stays, labelled as placeholder |
 
-The map (`app/map_view.py`, Adhishree) and the scorecard (`app/scorecard.py`, Bhavna) are separate files on one page. They share the selected mine through `st.session_state["selected_mine"]`, which holds a `mine_id` from `contracts.MINE_IDS`.
+The map (`app/map_view.py`) and the scorecard (`app/scorecard.py`), both Adhishree's, are separate files on one page. They share the selected mine through `st.session_state["selected_mine"]`, which holds a `mine_id` from `contracts.MINE_IDS`.
 
-No handoff blocks anyone completely. Bhavna depends on Adhishree only. The day-by-day schedule is in `PLAN.md`.
+No handoff blocks anyone completely. The PDF report is written to `data/outputs/reports/`; the dashboard offers it for download when the file exists. The day-by-day schedule is in `PLAN.md`.
 
 ## 0.11 Branch Structure and Merge Process
 
@@ -209,13 +219,92 @@ Flow: personal branch, pull request into `dev`, test on `dev`, Rochan verifies, 
 
 One-time setup (Rochan): create `dev` from `main` and push it; in GitHub settings protect `main` (require a pull request, block direct pushes) and also `dev` (require a pull request). Branch protection on a private repository may need a paid GitHub plan; if it is not available, the rules above still apply by agreement.
 
+## 0.12 Optional Layer: Agentic Inspection Briefs — [Rochan; display: Adhishree]
+
+**Status: optional. Not part of the MVP.** It is built only if the main pipeline (Modules 1 and 2, scoring, dashboard, PDF) is already working end to end. The project must work fully without it.
+
+**What it does.** After scoring, it writes a short inspection brief per mine: why the mine got its risk category, what an officer should check on site, and what could not be assessed.
+
+**Components: four AI agents and one plain-Python orchestrator.**
+
+| Component | Uses an LLM? | Job |
+| :--- | :--- | :--- |
+| Investigator agent | Yes | Chooses which read-only tools to call (`get_scores`, `compare_baseline`, `zone_stats`) and drafts the brief from the results |
+| Verifier agent | Yes, plus code checks | Asks **"is this true to our data?"** Rejects numbers that are not in the tool results, guessed causes, and claims about pH, legality or guilt |
+| Reasoning agent | Yes | Runs only on drafts the verifier passed. Asks **"what else could explain this?"** and tests it with read-only tools: the same measurement far from any mine, a difference between the two images, known data caveats. Verdict per finding: holds, keep with a caveat, or drop (DEV-S-20) |
+| Q&A agent (chatbot) | Yes, plus code checks | Answers a user's typed question about one mine, e.g. "how did vegetation change at Ghugus since 2024?". Uses the same read-only tools; an answer containing a number that is not in the tool results is not shown. Needs internet; hidden when there is no API key or connection (DEV-S-18) |
+| Orchestrator | No | Loops over the mines, skips deep investigation for Low-risk mines, and runs the self-correcting loop below. Falls back to template text on failure |
+
+```
+modules -> scoring -> compliance_scores.csv              (base system, unchanged)
+                              |
+        ......................v.........................  (optional from here down)
+                        orchestrator  <------------------+
+                              |                          |
+                        investigator   drafts            | back with a reason:
+                              |                          |  wrong number     -> rewrite from tool output
+                          verifier     true to data? ----+  missing evidence -> call another tool
+                              | pass                     |  overclaim        -> soften the wording
+                         reasoning     other cause? -----+  other cause fits -> add caveat or drop claim
+                              | pass
+                 data/outputs/briefs/<mine_id>.json
+                              |
+              dashboard and PDF show it if present
+```
+
+**Loop limits.** At most two correction rounds per mine, counted across verifier and reasoning agent together. After that the brief becomes "insufficient evidence, inspect manually". No agent can change a score, and the orchestrator cannot skip the verifier or the reasoning agent.
+
+**Isolation rules.** These keep the base system identical whether the layer exists or not:
+1. All agent code lives in `src/agents/` and runs with its own command, `python -m scripts.run_briefs`. `run_mvp_pipeline.py` does not call it.
+2. No module, scoring, dashboard or reporting code imports from `src/agents/`.
+3. It only reads existing outputs and only writes to `data/outputs/briefs/`. It never changes a score, raster or results column, and `contracts.RESULT_COLUMNS` does not change.
+4. The dashboard and the PDF show a brief only if its file exists. No file means no section, no error and no empty box.
+5. Its packages and API key are not required to install or run the base project. The key is read from an untracked `.env` file.
+6. Briefs are generated before the demo and cached, so the offline demo needs no LLM. The Q&A agent is the one online-only part and is switched off in the offline demo.
+
+**Acceptance check:** delete `src/agents/` and `data/outputs/briefs/`; the pipeline, dashboard and PDF must still run.
+
+**Go/no-go:** build only if real scores are showing in the dashboard by 08:00 on 17 Dec. Otherwise it is presented as roadmap.
+
+## 0.12a Run Analysis on a Mine or Area — [function: Rochan; button: Adhishree]
+
+Added 16 Dec (DEV-S-19). Besides showing precomputed results, the dashboard lets the user pick an area and run the analysis live.
+
+- **Input:** one of the five mines (preset), or a box drawn on the map inside our imagery, up to 10 km x 10 km.
+- **Analyses:** vegetation (green belt), tree change 2024 to 2026, coal dust index, water (muddiness, iron ratio, colour).
+- **Output:** a map overlay and a few numbers for that area, with the same disclaimers as the precomputed results.
+- **How:** one function that reads the window from the composites already on disk and calls the existing Module 1 and Module 2 code. Works offline. Full-grid masks and reference values (far-tree NDRE) stay the same as in the full run, so a mine run live matches its precomputed map.
+- **Boundaries:** it never writes to the contract rasters or changes a score. If it fails, the dashboard still shows the precomputed results.
+- **Order:** mine presets first, drawn box second. **Go/no-go: working in the dashboard by 10:00 on 17 Dec**, otherwise the button is hidden.
+
+## 0.13 Future Scope: Module 5, Coal-Dust Impact on Solar Panels
+
+**Status: future scope. Not designed in detail, not built, not in the MVP or the diagrams.** Track solar installations in the Chandrapur region and study whether panels closer to or downwind of coal mines lose more output to dust. It would need: panel locations (OSM or very high resolution imagery; small rooftop arrays are not resolvable at Sentinel-2's 10 m), generation or performance data from plant owners, cleaning schedules, wind data, and reference plants far from the mines. Satellite imagery alone cannot establish an output loss or that coal dust caused it.
+
+## 0.14 Future Scope: Module 6, Soil Contamination and Vegetation Impact
+
+**Status: future scope (proposed by Adhishree, 16 Dec). Not built, not in the MVP or the diagrams.**
+
+It asks four separate questions, which must not be merged into one claim:
+
+| Question | What it needs |
+| :--- | :--- |
+| Is dark soil coal dust, fly ash or natural black cotton soil? | Soil survey map, hyperspectral imagery (EMIT, EnMAP, PRISMA), Sentinel-1 for moisture, lab-confirmed samples of local soil, coal and ash |
+| Is the soil becoming acidic or hazardous? | Lab reports over 5-10 years: pH, sulfate, heavy metals, PAHs, at 0-5 cm and 15-20 cm depth |
+| Are crops and other vegetation affected? | Farmland as its own class, crop type, sowing and harvest dates, irrigation, many dates across seasons, yield records or field surveys |
+| Is industrial expansion contributing? | Mine production and expansion, CSTPS generation and ash records, other industries, air quality (MPCB), wind and rain (IMD, ERA5), drainage from a DEM |
+
+**Phases:** (1) soil baseline map and reference areas, (2) historical lab, industry and weather data, (3) hyperspectral analysis validated on lab samples, (4) models for contamination likelihood, pH and metals (start with Random Forest or XGBoost, validate on unseen locations and years), (5) forecasting and risk indices (Igeo, PLI, Nemerow, PERI).
+
+**Limits:** satellite imagery cannot measure pH or metal concentrations. Estimated values must be shown separately from measured ones. An association with an industrial source does not prove that source caused the contamination. A consistent 5-10 year public soil dataset for these mines may not exist, so new sampling may be needed.
+
 ---
 
 # PART I: SYSTEM AND PRODUCT DESIGN DOCUMENT (`SPDD_Solution.md`)
 
 ## 1. Executive Summary and Winning Hackathon Strategy
 
-This document specifies an execution-ready, zero-cost Geospatial AI architecture for **Problem Statement 6: Mine Environmental Compliance and Ground Stability (M6 + M9 + M10)** across the open-cast coal mining belt of **Chandrapur District, Maharashtra** (bounding box 19.57 N to 20.10 N, 79.05 E to 79.40 E; 2,150.3 km2). Rather than trading scientific rigor for brittle single-date NDVI thresholds or crashing consumer laptops under raw satellite archives, the design fuses **peer-reviewed spectral and geophysical constraints** with **FP16 pretrained Geospatial Foundation Models** (`Prithvi-EO-2.0-300M-TL`, `Clay v1.5` encoder-only, `SatlasPretrain`, and `SAM 2.1-hiera-tiny`) streamed through windowed Cloud Optimized GeoTIFF (COG) pipelines. Under our strict hardware ceiling (**Windows 11, Intel Core i7, 16 GB RAM, NVIDIA RTX 3050 Laptop GPU with 4 GB VRAM**), analytical memory modeling—accounting for 550 MB Windows WDDM/CUDA context overhead and a 1.20x allocator fragmentation factor—estimates peak inference below **2.58 GB VRAM** (ceiling: 3.50 GB) and **7.98 GB system RAM** (ceiling: 12.0 GB), subject to live telemetry verification during integration.
+This document specifies an execution-ready, zero-cost Geospatial AI architecture for **Problem Statement 6: Mine Environmental Compliance and Ground Stability (M6 + M9 + M10)** across the open-cast coal mining belt of **Chandrapur District, Maharashtra** (bounding box 19.57 N to 20.10 N, 79.05 E to 79.40 E; 2,150.3 km2). Rather than trading scientific rigor for brittle single-date NDVI thresholds or crashing consumer laptops under raw satellite archives, the design fuses **peer-reviewed spectral and geophysical constraints** with **FP16 pretrained Geospatial Foundation Models** (`Prithvi-EO-2.0-300M-TL`, `Clay v1.5` encoder-only, and `SAM 2.1-hiera-tiny`) streamed through windowed Cloud Optimized GeoTIFF (COG) pipelines. Under our strict hardware ceiling (**Windows 11, Intel Core i7, 16 GB RAM, NVIDIA RTX 3050 Laptop GPU with 4 GB VRAM**), analytical memory modeling—accounting for 550 MB Windows WDDM/CUDA context overhead and a 1.20x allocator fragmentation factor—estimates peak inference below **2.58 GB VRAM** (ceiling: 3.50 GB) and **7.98 GB system RAM** (ceiling: 12.0 GB), subject to live telemetry verification during integration.
 
 To deliver a defensible, live-data demonstration inside 48 hours while preserving full architectural scope, the platform adopts a **Two-Core MVP + Two-Extension Plug-In Architecture**. **Module 1 (Fugitive Coal Dust and Vegetation Green-Belt Stress)** and **Module 2 (Acid Mine Drainage and Water Chemical/Color Shift)** are built, validated, and demoed end-to-end by Hour 24 on a unified Sentinel-2 L2A and NASA EMIT V002 stack, directly addressing Chandrapur's Critically Polluted Area air burden and the January 2025 Maharashtra Pollution Control Board (MPCB) acid mine drainage enforcement notice against Durgapur Opencast Mine. **Module 3 (Overburden Dump Stability and InSAR/DEM Risk)** and **Module 4 (PAN-Sharpened Diversion and Forest/Lease Encroachment)** are architected in full technical detail as Phase-2 plug-ins sharing the identical STAC ingestion, tiled streaming, and regulatory scoring backbone—preventing local Windows C-band DInSAR RAM exhaustion and avoiding legally risky encroachment claims over unverified open surrogate lease boundaries during the 48-hour hackathon window.
 
@@ -227,7 +316,7 @@ Three verifiable regulatory pain points drive operational demand across MPCB, Ch
 
 1. **Acute Acid Mine Drainage (AMD) into the Erai River Lifeline:** The Erai River supplies **304 MLD** to the Chandrapur Super Thermal Power Station (CSTPS) and **54 MLD** for domestic municipal water across Chandrapur city and adjacent villages. On **14 January 2025**, MPCB Regional Office Chandrapur issued formal Proposed Directions (`No. MPCB/ROC/TB/PD/B-2501140004`) under Section 33A of the Water Act, 1974 and/or Section 31A of the Air Act, 1981 against **WCL Durgapur Opencast Mine** after an 11 January 2025 site inspection confirmed mine water discharge with **pH 2-3 into Motghat Nalla**, which empties directly into the Erai River—violating Consent to Operate (CTO) zero-discharge clauses and MoEFCC Coal Mine Standards (`G.S.R. 742(E)`, pH 5.5-9.0). Statutory fortnightly grab-sampling leaves wide blind spots for episodic acidic releases.
 
-   > **Revision 2 — unverified:** two web searches found no source for this MPCB notice. Do not present it as fact until the document is obtained.
+   > **Verified 16 Dec 2026:** the notice was obtained from [MPCB's portal](https://www.ecmpcb.in/cms/download_legal/MDg0REUwQjI0M0Q5NEE2M0IzQTU3QzlENTc1NkM0MzAucGRm) (copy: `docs/research/mpcb_notice_2025-01-14.pdf`). It is a show-cause notice (proposed directions) citing pH 2-3 mine water into Motghat Nalla; present it as that, not as a final finding.
 2. **Fugitive Coal Dust and Green-Belt Deficits Near Sensitive Receptors:** Under MoEFCC `G.S.R. 742(E)` (25 September 2000), 24-hour SPM and RPM (PM10) at 500 m downwind of dust sources are capped at **500-600 ug/m3** and **250-300 ug/m3** (new vs. existing mines), tightening to National Ambient Air Quality Standards (`G.S.R. 826(E)`, November 2009: 24-hour PM10 **100 ug/m3**) wherever habitations lie within 500 m—such as Chincholi Village, 0.5 km from Bhatadi Expansion OC. Concurrently, MoEFCC Environmental Clearances mandate **>= 33% green-belt cover** across project leaseholds (with recent EAC coal-sector minutes urging expansion toward 40% where feasible) and advance peripheral tree barriers, yet verifying actual canopy vitality versus dust-choked foliage across WCL Chandrapur's ~4,000 ha footprint through manual audits is slow and sparse.
 3. **Ecological Encroachment Pressure and Overburden (OB) Dump Instability:** Durgapur Extension Deep OC sits **1.25 km from the TATR Buffer Zone** and involves **121.58 ha of forest diversion** bordering the TATR southern tiger corridor, while Bhatadi Expansion OC lies **0.95 km from the TATR Eco-Sensitive Zone (ESZ)**, borders **Bhandak Reserved Forest**, and encompasses a stretch of the **Erai River directly inside its mining lease**. On geotechnical safety, MPCB Chandrapur CTO orders mandate OB dump slopes **<= 28 deg** to the horizontal—stricter than Coal Mines Regulations (CMR) 2017 Regulation 108(4), which mandates benching above 30 m height and overall slopes <= 1V:1.5H (33.7 deg), with a hard statutory ceiling of 37.5 deg—prohibit dumping hard OB over Chandrapur's expansive **Black Cotton Soil**, and require vegetative stabilization before monsoon downpours (~591 mm combined July–September OpenWeather station average).
 
@@ -235,7 +324,7 @@ Three verifiable regulatory pain points drive operational demand across MPCB, Ch
 
 Typical hackathon remote sensing prototypes fail technical scrutiny in two opposing ways. Naive spectral-index scripts (flagging low NDVI as "coal dust" or elevated red reflectance as "AMD") collapse under Chandrapur's dark Black Cotton Soil, natural pre-monsoon teak defoliation, and silt-heavy monsoon runoff. Conversely, teams attempting to train deep segmentation models from scratch on scarce local annotations overfit rapidly and trigger CUDA out-of-memory failures on 4 GB GPUs.
 
-Our architecture couples **deterministic physical and spectral priors**—Bottom-of-Atmosphere (BOA) radiometric harmonization, Red-Edge chlorophyll inflection (`NDRE`, `S2REP`), SWIR coal-dust indices (`ECDI`) gated by broadband albedo, CIE Forel–Ule water chromaticity ($\alpha$), ferric iron charge-transfer ratios (`B4/B2`), Copernicus DEM terrain mechanics, and upstream-versus-downstream hydrological control differencing—with **frozen FP16 Geospatial Foundation Models** (`Prithvi-EO-2.0-300M-TL-Sen1Floods11`, `Clay v1.5`, `SatlasPretrain`, and `SAM 2.1-hiera-tiny`). The physical layer enforces geochemical and ecological plausibility, while the pretrained visual encoders supply spatial context to separate active open-cast pits, settling sumps, haul roads, and contiguous forest canopies from spectrally confusable cropland or urban roofs with zero or < 15-minute adaptation.
+Our architecture couples **deterministic physical and spectral priors**—Bottom-of-Atmosphere (BOA) radiometric harmonization, Red-Edge chlorophyll inflection (`NDRE`, `S2REP`), SWIR coal-dust indices (`ECDI`) gated by broadband albedo, CIE Forel–Ule water chromaticity ($\alpha$), ferric iron charge-transfer ratios (`B4/B2`), Copernicus DEM terrain mechanics, and upstream-versus-downstream hydrological control differencing—with **frozen FP16 Geospatial Foundation Models** (`Prithvi-EO-2.0-300M-TL-Sen1Floods11`, `Clay v1.5`, and `SAM 2.1-hiera-tiny`). The physical layer enforces geochemical and ecological plausibility, while the pretrained visual encoders supply spatial context to separate active open-cast pits, settling sumps, haul roads, and contiguous forest canopies from spectrally confusable cropland or urban roofs with zero or < 15-minute adaptation.
 
 ### 1.3 Strategic Scoping: 48-Hour MVP Core vs. Phase-2 Plug-In Extensions
 
@@ -243,10 +332,10 @@ Attempting to execute all four remote sensing pipelines—including repeat-pass 
 
 | Module | Scope Tier | Primary Open Sensors | Pretrained Tier A Backbone | Accuracy-to-Effort Ratio (48-Hr) | Primary Technical Risk in 48-Hr Window | Chandrapur Regulatory Impact |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **M1: Fugitive Coal Dust & Green-Belt Stress** | **48-Hr MVP Core** | Sentinel-2 L2A (10/20 m) + EMIT V002 (60 m archive) | `SatlasPretrain` `Sentinel2_SwinT_SI_MS` + `Clay v1.5` (Enc-only FP16) | **Very High** — Single S2 L2A cube; zero phase unwrapping; direct spectral & visual verification | Dry-season teak leaf-off & Black Cotton Soil confounding (mitigated via upwind control + albedo gate) | Audits Chandrapur Air CEPI (70.75 baseline) & mandatory >= 33% green-belt EC norm |
+| **M1: Fugitive Coal Dust & Green-Belt Stress** | **48-Hr MVP Core** | Sentinel-2 L2A (10/20 m) + EMIT V002 (60 m archive) | `Clay v1.5` (Enc-only FP16) | **Very High** — Single S2 L2A cube; zero phase unwrapping; direct spectral & visual verification | Dry-season teak leaf-off & Black Cotton Soil confounding (mitigated via upwind control + albedo gate) | Audits Chandrapur Air CEPI (70.75 baseline) & mandatory >= 33% green-belt EC norm |
 | **M2: Acid Mine Drainage (AMD) & Water Shift** | **48-Hr MVP Core** | Sentinel-2 L2A (10/20 m) + EMIT V002 (mineral cal.) | `Prithvi-EO-2.0-300M-TL-Sen1Floods11` (zero-shot water) + CIE Forel-Ule / Fe3+ physics | **Very High** — Reuses M1's exact S2 L2A cubes; zero extra download latency; sharp ochre vs. silt contrast | Monsoon clay turbidity & narrow Motghat Nalla mixed pixels (mitigated via upstream-downstream Delta + B4/B2 gate) | Aligns with Jan 14, 2025 MPCB pH 2-3 AMD notice on Durgapur OC / Erai River |
-| **M3: OB Dump Stability & Slope Failure Risk** | **Phase-2 Plug-In** *(static DEM slope preview wired in UI)* | Sentinel-1C/1D SLC (ASF HyP3) + S1 RTC + GLO-30 DEM | ASF HyP3 ISCE2 Burst InSAR + `SatlasPretrain` `Sentinel1_SwinB_SI` | **Medium-Low in 48 Hr** — HyP3 cloud queue latency (hours); local SNAP risks 16 GB RAM OOM | C-band temporal decorrelation over active dumps/vegetation; static WorldDEM/GLO-30 vintage lag | Targets MPCB CTO 28 deg slope cap & CMR 2017 Reg. 108 bench stability |
-| **M4: Diversion Edge & Forest/Lease Encroachment** | **Phase-2 Plug-In** | Gram-Schmidt S2 (10 m) + Landsat 8/9 PAN (15 m) / PRISMA (5 m) | `facebook/sam2.1-hiera-tiny` (prompted) + `SatlasPretrain` change features | **Medium in 48 Hr** — S2 lacks native PAN; official WCL/Forest RF shapefiles require portal login/RTI | Surrogate OSM polygon boundary offsets (10-30 m) trigger false legal encroachment accusations | Protects TATR ESZ (0.95 km from Bhatadi), RF Comp. 485 & Erai River corridor |
+| **M3: OB Dump Stability & Slope Failure Risk** | **Phase-2 Plug-In** *(static DEM slope preview wired in UI)* | Sentinel-1C/1D SLC (ASF HyP3) + S1 RTC + GLO-30 DEM | ASF HyP3 ISCE2 Burst InSAR | **Medium-Low in 48 Hr** — HyP3 cloud queue latency (hours); local SNAP risks 16 GB RAM OOM | C-band temporal decorrelation over active dumps/vegetation; static WorldDEM/GLO-30 vintage lag | Targets MPCB CTO 28 deg slope cap & CMR 2017 Reg. 108 bench stability |
+| **M4: Diversion Edge & Forest/Lease Encroachment** | **Phase-2 Plug-In** | Gram-Schmidt S2 (10 m) + Landsat 8/9 PAN (15 m) / PRISMA (5 m) | `facebook/sam2.1-hiera-tiny` (prompted) | **Medium in 48 Hr** — S2 lacks native PAN; official WCL/Forest RF shapefiles require portal login/RTI | Surrogate OSM polygon boundary offsets (10-30 m) trigger false legal encroachment accusations | Protects TATR ESZ (0.95 km from Bhatadi), RF Comp. 485 & Erai River corridor |
 
 #### Cross-Questioning and Trade-Off Audit: MVP Scoping Decision (M1 + M2 vs. Alternatives)
 - **Why M1 + M2 over M1 + M4 or M3 + M4:** Pairing Module 1 and Module 2 allows the entire 48-hour live MVP to execute from a **single harmonized Sentinel-2 L2A multi-temporal cube** (plus opportunistic NASA EMIT V002 archive granules) across all five Chandrapur clusters. Both modules directly address MPCB's two highest-severity documented enforcement issues in Chandrapur—persistent particulate/green-belt non-compliance and the January 2025 Durgapur pH 2-3 Motghat Nalla AMD directive—with transparent physical signatures. Conversely, building the live demo around Module 3 exposes the hackathon timeline to asynchronous ASF HyP3 queue latency or local ESA SNAP Java heap crashes on 16 GB RAM, while centering the live demo on Module 4 invites an immediate legal credibility challenge regarding the unavailability of official WCL lease and Maharashtra Forest compartment shapefiles.
@@ -383,20 +472,21 @@ Healthy closed-canopy post-monsoon green belts exhibit high `NDVI` and `NDRE`, w
 
 #### 2. Tier A — Primary Pretrained / Zero-Training Pipeline
 Module 1 pairs two off-the-shelf models safely beneath the 3.50 GB VRAM ceiling:
-- **Primary Local Backbone:** **`allenai/satlas-pretrain`** (`satlaspretrain_models`: **`Sentinel2_SwinT_SI_MS`**, Swin-v2-Tiny ~28.3M backbone / ~31M modeled with FPN, ODC-BY weights, Apache-2.0 code), ingesting 9 bands in exact order—`TCI RGB [B04, B03, B02] / 255` plus `[B05, B06, B07, B08, B11, B12] / 8160` clipped to `[0, 1]`—at a modeled **1.10 GB peak FP16 VRAM** (`256x256`, `BS=8`). Critically, `SatlasPretrain` preserves all three Sentinel-2 Red-Edge bands (`B05, B06, B07`) alongside SWIR.
 - **Complementary Semantic Encoder:** **`made-with-clay/Clay` v1.5** (`v1.5/clay-v1.5.ckpt`, 632M total; load only the **311.4M ViT-L/8 encoder** with `dim=1024`, `patch_size=8`, discarding the 304M teacher and 15.9M decoder on CPU; Apache-2.0), ingesting all 10 Sentinel-2 L2A bands (`B02, B03, B04, B05, B06, B07, B08, B8A, B11, B12`) plus wavelength, GSD (10 m), and cyclical space-time metadata at a modeled **2.03 GB peak FP16 VRAM** (`256x256`, `BS=2`, PyTorch 2.x SDPA). Zero-shot cosine similarity over 5-10 verified Chandrapur reference chips isolates active pits, stockpiles, and vegetated green belts, fused with **ESA WorldCover 2021 v200** (`class 10` Tree Cover) to audit the mandatory **33% Green-Belt Ratio** per mine.
 
-> **Revision 2:** Satlas returns feature maps only, with no class labels, so it cannot produce semantic masks without a trained head. Module 1 results come from the spectral indices plus ESA WorldCover. Satlas is optional (features for Tier B); Clay is dropped from the MVP.
+> **Revision 2:** Module 1 results come from the spectral indices plus ESA WorldCover. Clay is dropped from the MVP.
 
 #### 3. Tier B — Minimal Fine-Tuning Fallback (< 15 Minutes on RTX 3050)
 Tier B activates only if zero-shot `Clay v1.5` cosine similarity plus physical gates yields < 80% spot-check separability between dust-stressed scrub and dry Regur fallow around Hindustan Lalpeth or Ghugus. Extract frozen 1024-dim `Clay v1.5` embeddings (or multi-scale FPN features from `Sentinel2_SwinT_SI_MS`, optionally augmented by **BigEarthNet v2.0** `BIFOLD-BigEarthNetv2-0/resnet50-s2-v0.2.0` features, 23.6M params, 0.95 GB modeled FP16 VRAM) concatenated with the six physical indices over ~300 weakly labeled Chandrapur patches (derived from ESA WorldCover 2021 v200, Maus v2 mining polygons, and 30 manually verified local polygons). Fit a **CPU `LightGBM` classifier in < 90 seconds** (0 GB VRAM), or fine-tune a frozen-encoder **`Sentinel2_SwinT_SI_MS` + U-Net head** (~4.5M trainable params, Focal + Dice loss, `256x256`, `BS=4`, AdamW `lr=3e-4`, 15 epochs) in an estimated **8-12 minutes at 1.42 GB modeled peak VRAM**.
 
 #### 4. Cross-Questioning and Trade-Off Audit (Module 1)
-- **Why `SatlasPretrain` SwinV2 + `Clay v1.5` Encoder over `Prithvi-EO-2.0-300M-TL`:** `Prithvi-EO-2.0` was pretrained on 6-band 30 m NASA HLS (`B2, B3, B4, B8A, B11, B12`) and omits Sentinel-2's Red-Edge channels (`B05, B06, B07`), which carry the earliest biophysical signal of dust-induced chlorophyll stress. Both `Clay v1.5` (10 bands) and `SatlasPretrain MS` (9 bands) retain Red-Edge natively at 10-20 m.
-- **Pros vs. Cons:** Together they capture full VNIR-Red-Edge-SWIR biophysics within <= 2.03 GB modeled VRAM and execute across all ~217 masked Chandrapur tiles in a few minutes without training. Caveats: `Clay v1.5`'s full checkpoint is 5.16 GB on disk (requiring one-time CPU pruning of the teacher/decoder) with 1,025 tokens per 256x256 chip (requiring `BS=2`), and `SatlasPretrain` S2-MS was pretrained on L1C TOA scaling (`DN/8160`) rather than L2A BOA; using `SatlasPretrain` strictly for spatial-contextual feature extraction alongside BOA physical indices prevents scaling shifts from corrupting index math.
+- **Why `Clay v1.5` Encoder over `Prithvi-EO-2.0-300M-TL`:** `Prithvi-EO-2.0` was pretrained on 6-band 30 m NASA HLS (`B2, B3, B4, B8A, B11, B12`) and omits Sentinel-2's Red-Edge channels (`B05, B06, B07`), which carry the earliest biophysical signal of dust-induced chlorophyll stress. `Clay v1.5` (10 bands) retains Red-Edge natively at 10-20 m.
+- **Pros vs. Cons:** It captures full VNIR-Red-Edge-SWIR biophysics without training. Caveats: `Clay v1.5`'s full checkpoint is 5.16 GB on disk (requiring one-time CPU pruning of the teacher/decoder) with 1,025 tokens per 256x256 chip (requiring `BS=2`).
 - **Chandrapur False-Positive Traps and Guardrails:** (1) Dark **Black Cotton Soil (Vertisols/Regur)** exposed after harvest mimics coal dust in RGB and raw `ECDI` (0.91 vs. coal 0.86); guarded by the low VNIR albedo gate (< 0.08 vs. Regur 0.103), ESA WorldCover cropland exclusion (`class 40`), and a 2 km buffer around active pits/CHPs. (2) **March–May dry deciduous teak leaf-off** drops healthy forest NDVI from ~0.82 to ~0.35; guarded by auditing green-belt compliance strictly during the **Oct–Dec peak leaf-on window** (or via same-month inter-annual differencing plus upwind TATR forest normalization).
 
 ---
+
+> **Revision 4 (16 Dec, Module 1 dust as measured):** `a_coal` = 0.04 and `a_soil` = 0.10 were checked on the 2026 composite and kept (88.8% of pixels in 12 confirmed coal yards caught, 0.63% of bare farmland away from coal flagged). The 2026 composite is about 10% darker than the 2024 one on stable surfaces, so FCD is reported per year and dust change between years is not reported (DEV-R-14). Details: `Technical_details.md` section 9.
 
 ### 3.2 Module 2: Acid Mine Drainage (AMD) and Water Chemical/Color Shift (48-Hour MVP Core) — [Rochan; upstream/downstream deltas: Adhishree]
 
@@ -420,6 +510,8 @@ Pyrite ($\text{FeS}_2$) oxidation in Chandrapur's Barakar coal seams and spoil h
    - **Open Water & Pit Sumps (`MNDWI > 0.15`):** AMD triage uses **VNIR Ferric Charge-Transfer (`FI_RB > 2.8`) + High `NDTI` (`> 0.18`) + Hue Angle collapse ($\alpha_{\text{corr}} < 65^\circ$)**, exploiting deep Fe3+ absorption near 488-492 nm (`B2`) versus strong ochre scattering at 665 nm (`B4`) (`FI_RB = 4.25` for simulated pH 2-3 ferric ochre vs. `1.88` for clay silt).
    - > **Revision 3:** the bank rule below was tested on real imagery and is **not specific** (0-0.4% of flagged pixels are near water; see Section 0.9). It must be gated to within 30 m of water or the traced outfall, add `B4/B2`, and be calibrated before use. It is an unvalidated indicator and does not feed the AMD override.
    - **Exposed Nalla Banks & Tailings (`-0.35 < MNDWI <= 0.15`, `NDVI < 0.25`):** Adds `B11/B8A > 1.4` to map desiccated jarosite/goethite/schwertmannite crusts. When archive **NASA EMIT V002** granules intersect Chandrapur, Spectral Angle Mapper (SAM) quantifies continuum-removed absorption depths at **~950-972 nm** (goethite 953 nm, schwertmannite 952 nm, ferrihydrite 972 nm) and **jarosite's diagnostic 2,270 nm Fe-OH bend** against **USGS Spectral Library Version 7** (`doi:10.3133/ds1035`).
+
+> **Revision 4 (16 Dec, Module 2 as built):** (1) `m2_water` uses the optical gates (`MNDWI > 0.15` and `AWEI_sh > 0`); Prithvi is a separate cross-check. (2) The hue angle is uncorrected: the sensor polynomial is not applied, R400 = B02, R710 = B05, so the 65-degree threshold is not directly valid (DEV-R-11). (3) On Nov-Dec 2024 and 2026 the river reaches show no iron-ratio shift across any measurable mine. Following the Phase 2 go/no-go, Module 2 is presented as pit-water and receiving-water screening, with pit water compared against lakes more than 5 km from any mine; reach statistics should use medians, because bank pixels are mixed with soil (DEV-R-12). (4) Pit water is screened with one rule on every water body of at least 1 ha: flagged if iron ratio and NDTI are both above the 95th percentile of water bodies more than 5 km from the mines. Output `data/outputs/m2_water_pools.geojson`, not part of the score (DEV-R-13).
 
 #### 2. Tier A — Primary Pretrained / Zero-Training Pipeline
 Zero-shot water, pit-sump, and drainage-channel extraction uses **`ibm-nasa-geospatial/Prithvi-EO-2.0-300M-TL-Sen1Floods11`** (Apache-2.0, ViT-L + UPerNet decoder, 1.28 GB `.pt` checkpoint, 319M parameters). It ingests six bands in exact order, `[B02, B03, B04, B8A, B11, B12]`, as 0-1 reflectance standardized with the **checkpoint's own Sen1Floods11 statistics** (`mean=[0.1413, 0.1380, 0.1235, 0.3090, 0.2045, 0.1191]`, `std=[0.0741, 0.0737, 0.0869, 0.1180, 0.0977, 0.0766]`), at a measured **2.02 GB peak VRAM** (`256x256`, `BS=2`). Build it with `backbone_pretrained=False` and load the checkpoint, so no download is needed.
@@ -450,7 +542,7 @@ $$\text{RVI}_{S1} = \frac{4\sigma^0_{VH}}{\sigma^0_{VV} + \sigma^0_{VH}} \;\; (\
 Terrain slope $\beta$ derived from Copernicus GLO-30 DEM is checked against dual Indian statutory limits: **Warning ($\beta > 28^\circ$)** per MPCB Chandrapur CTO conditions and **Critical ($\beta > 33.7^\circ$ [1V:1.5H] or $> 37.5^\circ$ / height > 30 m unbenched)** per CMR 2017 Regulation 108(4). Topographic Wetness Index (`TWI`, Beven and Kirkby 1979, with 0.001 deg flat-cell protection) locates rainwater convergence zones at OB dump toes and failed garland drains, restricted strictly to sloping OB dump benches and footslopes to avoid the flat-floodplain "TWI Paradox." Dual-pol Sentinel-1 Radar Vegetation Index (`RVI_S1`, linear power units) audits vegetative reclamation through monsoon clouds (low `RVI_S1 < 0.35` flags unstabilized bare spoil). Because Sentinel-1 C-band ($\lambda \approx 5.55\text{ cm}$) obeys a Nyquist phase-aliasing limit of $\lambda/4 \approx 1.39\text{ cm}$ per pixel between passes, Module 3 fuses **coherence-gated LOS deformation velocity** ($|v_{\text{LOS}}| > 15\text{ mm/yr}$ strictly where $\gamma \ge 0.35$) with **anomalous monsoon coherence collapse** ($\Delta\gamma = \gamma_{\text{dry}} - \gamma_{\text{monsoon}} > 0.35$ on bare slopes with $\beta > 25^\circ$).
 
 #### 2. Tier A — Primary Pretrained / Zero-Training Pipeline
-Interferogram generation offloads at $0 cost to **NASA ASF HyP3 On-Demand Burst InSAR (`INSAR_ISCE_BURST` / `INSAR_ISCE_MULTI_BURST`, `5x1` looks -> 20 m pixel spacing)** via `asf_search` and `hyp3_sdk`, processing Sentinel-1C/1D VV bursts (1 credit per single-burst pair from 8,000 free monthly credits) with automated GLO-30 topographic phase removal, Goldstein-Werner filtering (0.5), water masking, and SNAPHU MCF unwrapping, optionally followed by lightweight local **MintPy** SBAS inversion. For contextual SAR change analysis, **`allenai/satlas-pretrain`** (**`Sentinel1_SwinB_SI`**, Swin-v2-Base ~88M backbone / ~92M modeled with FPN, ODC-BY weights) ingests Planetary Computer `sentinel-1-rtc` `[VH, VV]` (exact order, clipped `[0, 1]`) at a modeled **1.26 GB peak FP16 VRAM** (`256x256`, `BS=4`) to compute bi-temporal feature cosine distances separating localized slope slumping from uniform rainfall wetness.
+Interferogram generation offloads at $0 cost to **NASA ASF HyP3 On-Demand Burst InSAR (`INSAR_ISCE_BURST` / `INSAR_ISCE_MULTI_BURST`, `5x1` looks -> 20 m pixel spacing)** via `asf_search` and `hyp3_sdk`, processing Sentinel-1C/1D VV bursts (1 credit per single-burst pair from 8,000 free monthly credits) with automated GLO-30 topographic phase removal, Goldstein-Werner filtering (0.5), water masking, and SNAPHU MCF unwrapping, optionally followed by lightweight local **MintPy** SBAS inversion.
 
 #### 3. Tier B — Minimal Fine-Tuning Fallback (< 20 Minutes on RTX 3050)
 Use **`ibm-nasa-geospatial/Landslide4sense`** (MIT License; 3,799 train / 245 val / 800 test `128x128x14` patches combining 12 Sentinel-2 bands plus ALOS PALSAR Slope and DEM, loaded via Hugging Face auto-converted Parquet shards to bypass HDF5 packager rate limits). Fine-tune **`smp.Unet(encoder_name="resnet34", encoder_weights="imagenet", in_channels=14)`** (~24.4M params, **1.87 GB modeled peak VRAM** at `BS=8`, FP16 AMP) or **`Prithvi-EO-2.0-100M-TL`** (87M encoder + LoRA `r=8` + convolutional terrain pyramid, **1.41 GB modeled peak VRAM**, `BS=4`) using combined **Weighted BCE (`pos_weight=25`) + Lovasz-Hinge Loss** (matching the 2026 Landslide4Sense protocol addressing 49:1 foreground imbalance) for 10-15 epochs (~12-18 minutes on RTX 3050).
@@ -474,7 +566,7 @@ $$\text{BSI} = \frac{(\rho_{B11} + \rho_{B4}) - (\rho_{B8} + \rho_{B2})}{(\rho_{
 Here $\tilde{\mathbf{M}}_{j,10\text{m}}$ is the bilinearly upsampled 20 m SWIR/Red-Edge band (`B5, B6, B7, B8A, B11, B12`), $P_{\text{sim}}$ is the histogram-matched simulated 20 m pan guide, and $g_j = \text{Cov}(\tilde{\mathbf{M}}_j, P_{\text{sim}}) / \text{Var}(P_{\text{sim}})$ is the Gram-Schmidt projection gain. Where a cloud-free archive **PRISMA 5 m PAN** scene is available, the same Gram-Schmidt formulation sharpens imagery to 5 m; Brovey transform is restricted strictly to visual display because its multiplicative normalization distorts quantitative band ratios. Combining multi-azimuth Sobel edge magnitude on 10 m `B8/B4` (eliminating single-azimuth solar lineament bias) with same-season bare-soil surges ($\Delta\text{BSI} > +0.20$ and $\Delta\text{NDVI} < -0.25$, e.g., Nov 2024 vs. Nov 2026) proposes candidate diversion pockets contiguous to existing mine perimeters.
 
 #### 2. Tier A — Primary Pretrained / Zero-Training Pipeline
-Bi-temporal semantic filtering uses **`allenai/satlas-pretrain`** (`Sentinel2_SwinB_SI_MS`, ~92M modeled with FPN, **1.28 GB modeled FP16 VRAM** at `BS=4`) to compute multi-scale FPN L2 feature-change maps that suppress seasonal crop variation while highlighting geometric excavations and haul roads. High-confidence change clusters inside a **500 m exterior collar** around each mine generate bounding-box and foreground-point prompts for **`facebook/sam2.1-hiera-tiny`** (Apache-2.0, **39M params**, Aug 2025 release; **1.85 GB modeled FP16 VRAM** at `BS=1`, native `1024x1024` internal grid). Prompted segmentation avoids over-fragmentation of blind "segment everything" sweeps over 10 m pixels, snapping clean pit rims and haul edges that are vectorized (`rasterio.features.shapes`) and topologically intersected (`Shapely`) against the **TATR ESZ KML** and surrogate forest/lease boundaries to report exact breach area (ha) and maximum penetration distance (m).
+Bi-temporal change detection suppresses seasonal crop variation while highlighting geometric excavations and haul roads. High-confidence change clusters inside a **500 m exterior collar** around each mine generate bounding-box and foreground-point prompts for **`facebook/sam2.1-hiera-tiny`** (Apache-2.0, **39M params**, Aug 2025 release; **1.85 GB modeled FP16 VRAM** at `BS=1`, native `1024x1024` internal grid). Prompted segmentation avoids over-fragmentation of blind "segment everything" sweeps over 10 m pixels, snapping clean pit rims and haul edges that are vectorized (`rasterio.features.shapes`) and topologically intersected (`Shapely`) against the **TATR ESZ KML** and surrogate forest/lease boundaries to report exact breach area (ha) and maximum penetration distance (m).
 
 #### 3. Tier B — Minimal Fine-Tuning Fallback (< 15 Minutes on RTX 3050)
 Train a Siamese **`smp.FPN(encoder_name="mit_b0", encoder_weights="imagenet")`** (~3.7M params, **1.17 GB modeled peak VRAM** at `BS=8`) or **`smp.Unet("mobilenet_v2")`** (~6.6M params, **1.28 GB modeled peak VRAM**) on the **Onera Satellite Change Detection (OSCD)** dataset (24 co-registered 13-band Sentinel-2 pairs: 14 train / 10 test pixel-level urban/road excavation masks, Daudt et al. IGARSS 2018), augmented with bi-temporal Chandrapur mining expansion patches labeled via Maus v2 / Tang & Werner (2023) against 2026 Sentinel-2. Training on concatenated `[t1, t2, |t2 - t1|]` `256x256` chips with Dice + Focal Loss for 20 epochs completes in < 10 minutes on the RTX 3050.
@@ -508,6 +600,8 @@ Full 4-module weights are `w1 = 0.30` (M1 Dust & Green-Belt), `w2 = 0.30` (M2 AM
 $$S_1 = 0.50\,\text{clip}\!\left(\frac{33 - \text{GB\%}}{33} \times 100,\, 0, 100\right) + 0.30\,(100\cdot\text{FCD}_{500\text{m, p90}}) + 0.20\,\text{clip}\!\left(\frac{-\Delta\text{NDRE}_{\text{norm}}}{0.25} \times 100,\, 0, 100\right)$$
 
 $$S_2 = 0.50\,\text{clip}\!\left(\frac{\Delta\text{FI}_{R/B}}{2.5} \times 100,\, 0, 100\right) + 0.30\,\text{clip}\!\left(\frac{-\Delta\alpha}{60^\circ} \times 100,\, 0, 100\right) + 0.20\,(100\cdot\text{BankOchreFrac})$$
+
+**Update 17 December 2026 (DEV-R-17): the formula in the running code differs from the $S_2$ line above.** $S_2 = \text{clip}\left(\frac{\Delta\text{FI}_{R/B}}{2.5} \times 100, 0, 100\right)$, the iron colour term alone. The bank-ochre term was dropped on 16 Dec (DEV-S-16) and the hue term on 17 Dec, because the hue angle has no sensor correction and overlaps the iron index. Hue is still measured, shown, and is one of the three conditions of the acid-water alert below. Risk bands are Low below 50, Watch 50 to 79.9, Critical 80 and above. The land score $S_1$ is measured in a 500 m ring around the mine, not inside its outline. The illustrative table further down uses the original design numbers, not real results; the real scores are in `Technical_details.md` section 24.6.
 
 $$S_3 = 0.40\,\text{clip}(250\cdot\text{PctArea}_{\beta>28^\circ},\, 0, 100) + 0.35\,\text{clip}\!\left(\frac{\Delta\gamma_{\text{monsoon}}}{0.50} \times 100,\, 0, 100\right) + 0.25\,\text{clip}\!\left(\frac{\text{TWI}_{\text{toe, p90}} - 7}{6} \times 100,\, 0, 100\right)$$
 
@@ -559,7 +653,7 @@ flowchart TD
     end
 
     subgraph INF["3. Sequential FP16 Inference & Physics Engine (VRAM <= 2.6 GB)"]
-        M1["MVP Core — Module 1<br/>Dust & Green-Belt<br/>NDRE/SVHI/ECDI + Albedo Gate<br/>Satlas SwinT / Clay v1.5 Enc (FP16)"]
+        M1["MVP Core — Module 1<br/>Dust & Green-Belt<br/>NDRE/SVHI/ECDI + Albedo Gate<br/>Clay v1.5 Enc (FP16)"]
         M2["MVP Core — Module 2<br/>AMD & Water Shift<br/>Prithvi-2.0-Sen1Floods11 (FP16)<br/>CIE Forel-Ule + Fe3+ (B4/B2) + Up/Down Delta"]
         P2["Phase-2 Plug-Ins (Drop-In)<br/>M3: HyP3 InSAR + DEM Slope/TWI + S1 SwinB<br/>M4: Gram-Schmidt 10m + SAM 2.1-tiny"]
         FLUSH["Explicit VRAM/RAM Flush<br/>del model -> gc.collect() -> empty_cache()"]
@@ -600,13 +694,9 @@ Reading a single 10-band Sentinel-2 scene across our 2,150.3 km2 AOI at 10 m occ
 | Prithvi-EO-2.0-300M-TL-Sen1Floods11 (Enc+UPerNet, BS=2, FP16 Inf) | 335.0 | 639 | 0 | **2.01** | PASS (Tier A <= 3.5 GB) |
 | SMP UNet + ResNet34 (24.4M, Full AMP FT, BS=8) | 24.4 | 47 | 372 | **1.87** | PASS (Tier B <= 3.5 GB) |
 | facebook/sam2.1-hiera-tiny (39M, 1024px internal, BS=1, FP16 Inf) | 39.0 | 74 | 0 | **1.85** | PASS (Tier A <= 3.5 GB) |
-| SatlasPretrain Sentinel2_SwinT_SI_MS (Frozen Enc + U-Net FT, BS=4) | 34.0 (4.5M train) | 65 | 69 | **1.42** | PASS (Tier B <= 3.5 GB) |
 | Prithvi-EO-2.0-100M-TL (87M Enc + LoRA r=8 + FPN, BS=4, FP16) | 90.0 (3.5M train) | 172 | 53 | **1.41** | PASS (Tier B <= 3.5 GB) |
-| SatlasPretrain Sentinel2_SwinB_SI_MS (92M, BS=4, FP16 Inf) | 92.0 | 175 | 0 | **1.28** | PASS (Tier A <= 3.5 GB) |
 | SMP UNet + MobileNetV2 (6.6M, Full AMP FT, BS=8) | 6.6 | 13 | 101 | **1.28** | PASS (Tier B <= 3.5 GB) |
-| SatlasPretrain Sentinel1_SwinB_SI (92M, BS=4, FP16 Inf) | 92.0 | 175 | 0 | **1.26** | PASS (Tier A <= 3.5 GB) |
 | SMP FPN + MiT-B0 (3.7M, Full AMP FT, BS=8) | 3.7 | 7 | 56 | **1.17** | PASS (Tier B <= 3.5 GB) |
-| SatlasPretrain Sentinel2_SwinT_SI_MS (31M, BS=8, FP16 Inf) | 31.0 | 59 | 0 | **1.10** | PASS (Tier A <= 3.5 GB) |
 | BIFOLD-BigEarthNetv2-0/resnet50-s2-v0.2.0 (23.6M, BS=8, FP16 Inf) | 23.6 | 45 | 0 | **0.95** | PASS (Tier A <= 3.5 GB) |
 
 #### Windows 11 System RAM Budget (16 GB Total, Pipeline Ceiling < 12.0 GB)
@@ -703,7 +793,7 @@ def stream_cog_inference(cog_paths: list[str], out_path: str, model: torch.nn.Mo
 
 For multi-date compositing prior to tiled inference, open STAC COGs lazily via `rxr.open_rasterio(href, chunks={"x": 512, "y": 512}, cache=False)` and export ZSTD GeoTIFFs with `da.rio.to_raster(out_tif, windowed=True, tiled=True, compress="zstd")` so `rioxarray` writes block-by-block without duplicating full arrays in RAM.
 
-### 5.4 Interactive GIS Dashboard Design (Streamlit + Folium/Leafmap + Plotly + `fpdf2`) — [Adhishree: page and map; Bhavna: scorecard and reports]
+### 5.4 Interactive GIS Dashboard Design (Streamlit + Folium/Leafmap + Plotly + `fpdf2`) — [Adhishree: dashboard; Rochan: PDF report]
 
 > **Revision 3:** Tabs 1 and 2 below are combined into one tab. The map is on top; underneath are the ranking table with Module 1 and 2 scores, risk category and bank-ochre indicator. Clicking a mine selects its scorecard through the shared `mine_id`. The other tabs are unchanged.
 
@@ -726,9 +816,9 @@ The regulatory front-end runs locally in **Streamlit** as a four-tab command cen
 
 | Window | Engineering Phase | Concrete Execution Tasks | Verifiable Deliverable & Go/No-Go Gate |
 | :--- | :--- | :--- | :--- |
-| **Hours 0-6**<br>[Imagery: Rochan; vectors: Adhishree] | **Environment, Vectors & Data Ingestion Lock** | Create isolated Conda env (`GDAL`, `rasterio`, `rioxarray`, `geopandas`, `pystac-client`, `planetary-computer`, `torch` CUDA, `satlaspretrain_models`, `terratorch`, `folium`, `streamlit`, `fpdf2`). Query Planetary Computer STAC for Nov-Dec 2026 & Nov-Dec 2024 clear Sentinel-2 L2A over Chandrapur; fetch TATR ESZ KML (`chanda.nic.in`), OSM + Maus v2 mine polygons, HydroRIVERS, GLO-30 DEM, and check EMIT V002 via `earthaccess`. Pre-download `Prithvi-EO-2.0-300M-TL-Sen1Floods11` (1.28 GB) & `Sentinel2_SwinT_SI_MS`. | **Gate 1 (Hr 6):** Baseline-04.00-harmonized 10-band S2 COGs (2024 & 2026) + Chandrapur mine/TATR/river GeoPackage on disk; CUDA FP16 smoke test passes. *Fallback:* Switch S2/DEM to Element 84 Earth Search v1 if Planetary Computer throttles. |
-| **Hours 6-14**<br>[Rochan] | **Module 1 (Dust & Green-Belt) End-to-End** | Implement `TileStreamEngine` (256x256, stride 192). Compute `NDVI`, `NDRE`, `S2REP`, `NDMI`, `SVHI`, `ECDI`, & VNIR albedo gate; anchor clean upwind TATR forest control polygon. Run Tier A `SatlasPretrain Sentinel2_SwinT_SI_MS` (and optional pruned `Clay v1.5` encoder) + ESA WorldCover 2021 v200 baseline for per-mine Green-Belt % and 500 m dust footprints. | **Gate 2 (Hr 14):** Module 1 GeoTIFFs & GeoJSON metrics generated for all 5 mines inside modeled hardware ceilings; visual QC confirms Black Cotton Soil fallow is NOT falsely flagged as coal dust. |
-| **Hours 14-24**<br>[Module 2: Rochan; deltas and score: Adhishree] | **Module 2 (AMD & Water) + MVP Core Integration** | Run Tier A `Prithvi-EO-2.0-300M-TL-Sen1Floods11` zero-shot water/pit-pond segmentation (`BS=2`, FP16); flush GPU. Execute split-medium AMD physics (`FI_RB`, `NDTI`, CIE Forel-Ule alpha over water + `B11/B8A` along 30 m nalla banks). Compute upstream-vs.-downstream differentials along Erai River (Durgapur/Motghat, Bhatadi, Lalpeth) & Wardha River (Ghugus). Wire `ComplianceFusionEngine` (MVP 2-Mod CRS + Statutory Overrides). | **CRITICAL GO/NO-GO GATE 3 (Hr 24 — Live MVP Complete):** End-to-end 2-module pipeline executes cleanly on live Chandrapur imagery, outputting validated GeoJSONs and CRS scorecards for all 5 mines. *No-Go Fallback:* Switch to `MNDWI + AWEI_sh + Satlas SwinT` water mask if TerraTorch hits Windows dependency friction. |
+| **Hours 0-6**<br>[Imagery: Rochan; vectors: Adhishree] | **Environment, Vectors & Data Ingestion Lock** | Create isolated Conda env (`GDAL`, `rasterio`, `rioxarray`, `geopandas`, `pystac-client`, `planetary-computer`, `torch` CUDA, `terratorch`, `folium`, `streamlit`, `fpdf2`). Query Planetary Computer STAC for Nov-Dec 2026 & Nov-Dec 2024 clear Sentinel-2 L2A over Chandrapur; fetch TATR ESZ KML (`chanda.nic.in`), OSM + Maus v2 mine polygons, HydroRIVERS, GLO-30 DEM, and check EMIT V002 via `earthaccess`. Pre-download `Prithvi-EO-2.0-300M-TL-Sen1Floods11` (1.28 GB). | **Gate 1 (Hr 6):** Baseline-04.00-harmonized 10-band S2 COGs (2024 & 2026) + Chandrapur mine/TATR/river GeoPackage on disk; CUDA FP16 smoke test passes. *Fallback:* Switch S2/DEM to Element 84 Earth Search v1 if Planetary Computer throttles. |
+| **Hours 6-14**<br>[Rochan] | **Module 1 (Dust & Green-Belt) End-to-End** | Implement `TileStreamEngine` (256x256, stride 192). Compute `NDVI`, `NDRE`, `S2REP`, `NDMI`, `SVHI`, `ECDI`, & VNIR albedo gate; anchor clean upwind TATR forest control polygon. Run optional pruned `Clay v1.5` encoder + ESA WorldCover 2021 v200 baseline for per-mine Green-Belt % and 500 m dust footprints. | **Gate 2 (Hr 14):** Module 1 GeoTIFFs & GeoJSON metrics generated for all 5 mines inside modeled hardware ceilings; visual QC confirms Black Cotton Soil fallow is NOT falsely flagged as coal dust. |
+| **Hours 14-24**<br>[Module 2: Rochan; deltas and score: Adhishree] | **Module 2 (AMD & Water) + MVP Core Integration** | Run Tier A `Prithvi-EO-2.0-300M-TL-Sen1Floods11` zero-shot water/pit-pond segmentation (`BS=2`, FP16); flush GPU. Execute split-medium AMD physics (`FI_RB`, `NDTI`, CIE Forel-Ule alpha over water + `B11/B8A` along 30 m nalla banks). Compute upstream-vs.-downstream differentials along Erai River (Durgapur/Motghat, Bhatadi, Lalpeth) & Wardha River (Ghugus). Wire `ComplianceFusionEngine` (MVP 2-Mod CRS + Statutory Overrides). | **CRITICAL GO/NO-GO GATE 3 (Hr 24 — Live MVP Complete):** End-to-end 2-module pipeline executes cleanly on live Chandrapur imagery, outputting validated GeoJSONs and CRS scorecards for all 5 mines. *No-Go Fallback:* Switch to `MNDWI + AWEI_sh` water mask if TerraTorch hits Windows dependency friction. |
 | **Hours 24-36**<br>[Adhishree] | **Streamlit GIS Dashboard, Spectral Plots & Export** | Build 4-tab Streamlit UI: plain `folium.Map` + `SideBySideLayers` swipe comparator, per-mine CRS scorecards with Monte Carlo CI plots, Plotly 10-band S2 + EMIT/USGS v7 spectral curve inspector, and one-click `fpdf2` MPCB/DMF PDF Audit Brief + GeoJSON download. Add static GLO-30 DEM `> 28 deg` OB slope & TATR ESZ preview layers. | **Gate 4 (Hr 36):** Full interactive Streamlit dashboard runs smoothly on localhost with zero map-rerun freezes, functional swipe slider, & downloadable multi-page PDF brief. |
 | **Hours 36-44**<br>[Sanity check: Adhishree; tuning and profiling: Rochan] | **Validation, Tier B Spot-Tuning & Stress Testing** | Spot-check Durgapur (Motghat Nalla), Bhatadi (TATR ESZ & Erai crossing), Lalpeth (RF Comp. 485), Ghugus, and mothballed Padmapur control against high-res basemaps & Jan 2025 MPCB notice coordinates. Only if spot-checks show separability gaps, run < 2 min CPU `LightGBM` Tier B calibration. Empirically profile peak RAM (`psutil`) and peak VRAM (`nvidia-smi` / `torch.cuda.max_memory_allocated()`) and capture proof screenshots. | **Gate 5 (Hr 44):** Code freeze on `main`; empirical peak RAM < 12 GB & peak VRAM <= 3.5 GB verified on hardware; all demo rasters/GeoJSONs pre-cached locally for offline resilience. |
 | **Hours 44-48**<br>[Rochan + Adhishree] | **Pitch Deck, Live Demo Rehearsal & Q&A Drill** | Record 90-second backup demo video of live swipe, spectral curve click, and PDF download. Rehearse 5-minute narrative: (1) Jan 2025 Durgapur pH 2-3 AMD hook -> (2) Live Chandrapur swipe & spectral proof -> (3) Verified hardware telemetry -> (4) Phase-2 HyP3 InSAR & SAM 2.1 roadmap. Drill adversarial judge Q&A. | **Gate 6 (Hr 48):** Final submission package (`SPDD_Solution.md`, `IMPLEMENTATION_PLAN.md`, GitHub repo, live Streamlit app, sample MPCB PDF brief, pitch slides) locked. |
@@ -736,7 +826,7 @@ The regulatory front-end runs locally in **Streamlit** as a four-tab command cen
 ### 6.2 Three Differentiating Technical USPs
 
 1. **Hyper-Local Regulatory and Geochemical Grounding:** Every threshold, confounder guardrail, and stakeholder alert is anchored to Chandrapur's verified operational reality—connecting the **14 January 2025 MPCB Proposed Directions over pH 2-3 mine water in Motghat Nalla** and **Bhatadi's 0.95 km TATR ESZ proximity** with explicit physical defenses against **Black Cotton Regur soil**, **March–May teak leaf-off**, **CSTPS's 2,658 ha fly-ash bund**, and **monsoon Erai clay silt**.
-2. **Hardware-Engineered GFM + Physics Pipeline on Consumer Silicon:** Demonstrates mathematically and architecturally how **300M+ parameter foundation models** (`Prithvi-EO-2.0-300M-TL-Sen1Floods11`, `Clay v1.5` encoder-only, `SatlasPretrain` SwinV2) combine with windowed COG streaming and sequential FP16 flushing to audit a 2,150 km2 coal basin within a modeled **<= 2.58 GB VRAM** and **7.98 GB RAM** envelope on a $0 Windows 11 RTX 3050 laptop.
+2. **Hardware-Engineered GFM + Physics Pipeline on Consumer Silicon:** Demonstrates mathematically and architecturally how **300M+ parameter foundation models** (`Prithvi-EO-2.0-300M-TL-Sen1Floods11`, `Clay v1.5` encoder-only) combine with windowed COG streaming and sequential FP16 flushing to audit a 2,150 km2 coal basin within a modeled **<= 2.58 GB VRAM** and **7.98 GB RAM** envelope on a $0 Windows 11 RTX 3050 laptop.
 3. **Statute-Mapped, Audit-Ready Triage with Calibrated Uncertainty:** Converts satellite analytics into an auditable **0-100 Compliance Risk Score** featuring **non-compensatory statutory overrides** (`G.S.R. 742(E)`, `G.S.R. 801(E)`, `S.O. 3249(E)`, `CMR 2017 Reg. 108`), Monte Carlo uncertainty bounds, and one-click **MPCB / DMF / Forest Department PDF and GeoJSON action packets**.
 
 ### 6.3 Anticipated Judge Q&A Rebuttals
@@ -773,7 +863,7 @@ chandrapur-mine-compliance/
 |-- data/
 | |-- vectors/                # OSM, Maus v2, Tang & Werner, TATR ESZ KML, HydroRIVERS, zones.gpkg
 | |-- raw_stac/               # Harmonized 2024 & 2026 S2 L2A COGs, GLO-30 DEM, WorldCover, EMIT V002
-| |-- models/                 # Downloaded Prithvi, Satlas, optional pruned Clay v1.5 / SAM 2.1 weights
+| |-- models/                 # Downloaded Prithvi, optional pruned Clay v1.5 / SAM 2.1 weights
 | |-- outputs/                # Module ZSTD COGs, compliance_audit.geojson, RGBA PNG overlays, PDFs
 |-- src/
 | |-- ingest/                 # STAC queries, Baseline-04.00 normalization, SCL cloud compositing
@@ -808,7 +898,7 @@ chandrapur-mine-compliance/
 2. **Substep 1.1.2 — Install PyTorch CUDA, STAC, Pretrained EO, ML & Dashboard Libraries:**
    ```bash
    pip install torch torchvision --index-url [https://download.pytorch.org/whl/cu121](https://download.pytorch.org/whl/cu121)
-   pip install pystac-client planetary-computer earthaccess satlaspretrain-models terratorch
+   pip install pystac-client planetary-computer earthaccess terratorch
    pip install segmentation-models-pytorch lightgbm scikit-learn scipy psutil
    pip install streamlit "folium>=0.15.0" "leafmap>=0.30.0" "streamlit-folium>=0.17.0" plotly fpdf2
    ```
@@ -824,11 +914,10 @@ chandrapur-mine-compliance/
 2. **Substep 1.2.2 — Enforce Single-Process Loading on Windows:** Hardcode `num_workers=0` across all PyTorch DataLoaders to stop Windows multiprocessing from duplicating ~1.1 GB Python/GDAL interpreter footprints inside 16 GB RAM.
 
 #### Step 1.3: Pre-Download & Stage Verified Tier A Checkpoints — [Rochan, done]
-1. **Substep 1.3.1 — Stage Module 1 Backbone (`SatlasPretrain`):** Cache `Sentinel2_SwinT_SI_MS` (Swin-v2-Tiny ~28.3M backbone / ~31M with FPN, ODC-BY weights) via `satlaspretrain_models.Weights().get_pretrained_model("Sentinel2_SwinT_SI_MS", fpn=True)`.
 2. **Substep 1.3.2 — Stage Module 2 Backbone (`Prithvi-EO-2.0`):** Download `ibm-nasa-geospatial/Prithvi-EO-2.0-300M-TL-Sen1Floods11` (`Prithvi-EO-V2-300M-TL-Sen1Floods11.pt`, 1.28 GB, Apache-2.0) and its config files into `data/models/prithvi_flood/`.
 3. **Substep 1.3.3 — Optional Secondary Encoder (`Clay v1.5` CPU Pruning):** If bandwidth permits, download `made-with-clay/Clay` `v1.5/clay-v1.5.ckpt` (5.16 GB, Apache-2.0). Load strictly on CPU (`map_location="cpu"`), extract and save *only* the 311.4M ViT-L/8 `encoder` state dict (~1.25 GB on disk; ~594 MB in FP16), and discard the 304M teacher and 15M decoder so the unpruned 632M model never enters GPU VRAM.
 
-**Phase 1 Go/No-Go Gate:** CUDA FP16 smoke test and remote COG open succeed; `Prithvi-Sen1Floods11` and `Satlas SwinT` checkpoints are cached locally.
+**Phase 1 Go/No-Go Gate:** CUDA FP16 smoke test and remote COG open succeed; `Prithvi-Sen1Floods11` checkpoint is cached locally.
 
 ---
 
@@ -895,12 +984,11 @@ chandrapur-mine-compliance/
 3. **Substep 4.1.3 — Opportunistic EMIT V002 Enrichment:** Extract 380-2,500 nm curves over stockpiles, dust-coated green belts, and clean forest if archived.
 
 #### Step 4.2: Tier A Pretrained Semantic Context — [Rochan]
-1. **Substep 4.2.1 — Run `SatlasPretrain` `Sentinel2_SwinT_SI_MS` (~1.10 GB Modeled VRAM):** Feed exact 9-channel order (TCI RGB `[B04, B03, B02] / 255` + `[B05, B06, B07, B08, B11, B12] / 8160` clipped `[0, 1]`, `BS=8`, FP16), extract multi-scale FPN features (optional; feature maps only, no class masks), then `del model; flush_gpu()`.
 2. **Substep 4.2.2 — Optional Pruned `Clay v1.5` Encoder (~2.03 GB Modeled VRAM):** Stream all 10 normalized S2 bands (`BS=2`, FP16 SDPA) + wavelengths/GSD/cyclical space-time metadata for 1024-dim patch embeddings; compute cosine similarity vs. 5-10 Chandrapur reference chips; call `flush_gpu()`.
 3. **Substep 4.2.3 — Statutory 33% Green-Belt Audit:** Intersect verified healthy canopy (`NDVI >= 0.45`, `NDRE >= 0.30`, cross-checked against WorldCover `class 10`) with Zone A polygons to compute `GreenBelt_%`.
 
 #### Step 4.3: Conditional Tier B Adaptation (ONLY if Visual QC < 80% Separability) — [Rochan]
-- Train a **CPU `LightGBM` classifier in < 90 seconds** (0 GB VRAM) on frozen `Satlas`/`Clay` features (or `BIFOLD-BigEarthNetv2-0/resnet50-s2-v0.2.0` features, ~0.95 GB VRAM) + 6 spectral indices over ~300 weakly labeled patches; only if edges blur, fine-tune frozen-encoder `Sentinel2_SwinT_SI_MS` + U-Net head (~1.42 GB VRAM, `BS=4`, 8-12 min).
+- Train a **CPU `LightGBM` classifier in < 90 seconds** (0 GB VRAM) on frozen `Clay` features (or `BIFOLD-BigEarthNetv2-0/resnet50-s2-v0.2.0` features, ~0.95 GB VRAM) + 6 spectral indices over ~300 weakly labeled patches; only if edges blur, fine-tune a small U-Net head (~1.42 GB VRAM, `BS=4`, 8-12 min).
 
 **Phase 4 Go/No-Go Gate:** Visual QC of `m1_dust_fcd.tif` and `m1_greenbelt_stress.tif` confirms harvested Black Cotton Soil cropland is NOT flagged as coal dust; peak VRAM <= 2.1 GB.
 
@@ -945,15 +1033,15 @@ chandrapur-mine-compliance/
 
 ---
 
-### Phase 7: Interactive GIS Dashboard, Validation & Hackathon Packaging (Hours 24-48) — [Adhishree: map; Bhavna: scorecard, reports, checks]
+### Phase 7: Interactive GIS Dashboard, Validation & Hackathon Packaging (Hours 24-48) — [Adhishree: dashboard; Rochan: PDF report, offline test; Bhavna: documentation]
 
-#### Step 7.1: Build the 4-Tab Streamlit Command Center (`app/streamlit_app.py`, Hours 24-34) — [Adhishree: page and map; Bhavna: scorecard and PDF]
+#### Step 7.1: Build the 4-Tab Streamlit Command Center (`app/streamlit_app.py`, Hours 24-34) — [Adhishree: page, map and scorecard; Rochan: PDF]
 1. **Substep 7.1.1 — Tab 1 (Basin Map & Before/After Swipe) — [Adhishree]:** Build plain `folium.Map` + `folium.plugins.SideBySideLayers` (`control=False` on split layers), serving GeoTIFFs via `localtileserver.get_folium_tile_layer()` with try/except fallback to pre-rendered RGBA `ImageOverlay` (`pixelated=True`). Overlay mine boundaries, official `chanda.nic.in` TATR ESZ KML, static `> 28 deg` slope preview, and outfall markers; render via `st_folium(..., key="chandrapur_map", returned_objects=["last_object_clicked"])` persisted in `st.session_state`.
-2. **Substep 7.1.2 — Scorecard section (below the map in the combined map + scorecard tab, Revision 3) — [Bhavna]:** Link it to the map by `mine_id`. Display KPI cards, Plotly horizontal CRS chart with Watch (50) and Critical (80) tiers + 90% CI error bars, and mandatory Satellite Triage Disclaimer.
+2. **Substep 7.1.2 — Scorecard section (below the map in the combined map + scorecard tab, Revision 3) — [Adhishree]:** Link it to the map by `mine_id`. Display KPI cards, Plotly horizontal CRS chart with Watch (50) and Critical (80) tiers + 90% CI error bars, and mandatory Satellite Triage Disclaimer.
 3. **Substep 7.1.3 — Tab 3 (Spectral Diagnostics — Plotly) — [Adhishree, optional]:** Bind map clicks and preset hotspot buttons (*Durgapur Motghat Nalla*, *Bhatadi Green Belt*, *Clean TATR Reference*, *CSTPS Ash Bund*) to plot 10-band S2 BOA reflectance (+ EMIT V002 if archived) over convolved USGS v7 curves.
-4. **Substep 7.1.4 — Tab 4 (One-Click Audit Export) — [Bhavna]:** Implement `src/reporting/pdf_brief.py` using pure-Python `fpdf2` generating a multi-page MPCB / DMF / Forest Dept PDF Audit Brief (rankings, KPI tables, spectral PNGs, statutory clauses, WGS84 coordinates) paired with GeoJSON download via `st.download_button`.
+4. **Substep 7.1.4 — Tab 4 (One-Click Audit Export) — [PDF: Rochan; download buttons: Adhishree]:** Implement `src/reporting/pdf_brief.py` using pure-Python `fpdf2` generating a multi-page MPCB / DMF / Forest Dept PDF Audit Brief (rankings, KPI tables, spectral PNGs, statutory clauses, WGS84 coordinates) paired with GeoJSON download via `st.download_button`.
 
-#### Step 7.2: Cross-Site Validation, Telemetry Profiling & Demo Hardening (Hours 34-44) — [7.2.1: Adhishree; 7.2.2: Rochan; 7.2.3: Bhavna]
+#### Step 7.2: Cross-Site Validation, Telemetry Profiling & Demo Hardening (Hours 34-44) — [7.2.1: Adhishree; 7.2.2: Rochan; 7.2.3: Rochan]
 1. **Substep 7.2.1 — Cross-Site Sanity Check:** Confirm mothballed Padmapur ranks lowest as negative control; active Durgapur, Bhatadi, Lalpeth, and Ghugus reflect documented hydrological, TATR ESZ, and habitation pressures.
 2. **Substep 7.2.2 — Hardware Telemetry Audit (`scripts/profile_hardware.py`):** Log `psutil.virtual_memory().used` every 2 s and `torch.cuda.max_memory_allocated()` / `max_memory_reserved()` per module; verify empirical peak RAM < 12.0 GB and VRAM <= 3.50 GB; save screenshots for pitch slides.
 3. **Substep 7.2.3 — Offline Resilience & Freeze (Hour 44):** Disable Wi-Fi and verify the entire Streamlit dashboard runs cleanly from local caches. Tag `v1.0-hackathon-freeze`.
@@ -976,7 +1064,7 @@ Both Phase-2 modules plug directly into `TileStreamEngine`, `chandrapur_zones.gp
 2. **Step 8.2 — Sentinel-1C/1D Backscatter & Stabilization:**
    - *8.2.1:* Stream dry (May) and monsoon (Aug-Sep) `sentinel-1-rtc` IW `VV+VH` from Planetary Computer.
    - *8.2.2:* Convert dB to linear power, compute `RVI_S1` (`< 0.35` flags bare unstabilized spoil), and subtract scene-median $\Delta\sigma^0_{VV}$ over flat non-mining soil to cancel uniform rainfall dielectric shifts.
-   - *8.2.3:* Run bi-temporal `[VH, VV]` through `SatlasPretrain` `Sentinel1_SwinB_SI` (~92M params, `BS=4`, FP16, ~1.26 GB VRAM) for feature-space L2 change maps; call `flush_gpu()`.
+   - *8.2.3:* Compute bi-temporal `[VH, VV]` change maps.
 3. **Step 8.3 — Zero-Cost Cloud InSAR via NASA ASF HyP3 Burst InSAR:**
    - *8.3.1:* Search matching relative-orbit VV bursts (`SENTINEL-1_BURSTS`) from Sentinel-1C/1D via `asf_search` (accounting for the 1-day orbital shift post-Sentinel-1A) and submit `INSAR_ISCE_BURST` / `INSAR_ISCE_MULTI_BURST` jobs via `hyp3_sdk` at `5x1` looks (20 m pixel spacing; 1 credit/single burst out of 8,000 free monthly credits).
    - *8.3.2:* Download geocoded GeoTIFF bundles (`_corr.tif`, `_unw_phase.tif`, `_water_mask.tif`) within ASF's 14-day retention window (< 1.5 GB RAM). Convert phase to $d_{\text{LOS}}$ strictly where $\gamma \ge 0.35$, and compute bare-slope monsoon coherence drop $\Delta\gamma$ (+10 pt override when $\beta > 28^\circ$, $\Delta\gamma > 0.35$, `TWI > 10.5`, gating out vegetated reclamation and active dumper benches).
@@ -988,7 +1076,7 @@ Both Phase-2 modules plug directly into `TileStreamEngine`, `chandrapur_zones.gp
    - *9.1.1:* Build synthetic 10 m pan guide $P_{10}$ from Sentinel-2 (`B2, B3, B4, B8`), histogram-match to simulated 20 m $P_{\text{sim}}$, and sharpen 20 m SWIR/Red-Edge bands via Gram-Schmidt covariance gains (or to 5 m where archive ASI PRISMA PAN exists; reserve Brovey strictly for RGB visuals).
    - *9.1.2:* Pair directional Sobel edges on 10 m `B8/B4` with multi-azimuth GLO-30 hillshades (`045, 135, 315 deg`). Flag candidate excavations where same-season $\Delta\text{BSI} > +0.20$ and $\Delta\text{NDVI} < -0.25$ persist across >= 2 consecutive dry-season months.
 2. **Step 9.2 — Tier A Semantic Change Filtering & Prompted `SAM 2.1-hiera-tiny` Vectorization:**
-   - *9.2.1:* Run both dates through `SatlasPretrain` `Sentinel2_SwinB_SI_MS` (~92M params, `BS=4`, FP16, ~1.28 GB VRAM) to compute multi-scale FPN L2 change maps inside a 500 m exterior mine collar; call `flush_gpu()`.
+   - *9.2.1:* Compute bi-temporal change maps inside a 500 m exterior mine collar; call `flush_gpu()`.
    - *9.2.2:* Convert change clusters contiguous (<= 50 m) to existing pits/haul roads into box/point prompts for `facebook/sam2.1-hiera-tiny` (39M params, Apache-2.0, `BS=1`, `1024x1024` internal grid, ~1.85 GB FP16 VRAM); call `flush_gpu()`.
    - *9.2.3:* Vectorize masks and intersect against official TATR ESZ KML (strict 10 m tolerance) and open surrogate lease/RF polygons (20 m Positional Uncertainty Deadband tagged *"Unverified Perimeter Expansion — DGPS Lease Check Required"*); trigger +15 pt override if persistent breach > 0.5 ha inside TATR ESZ / RF buffer.
    - *9.2.4 (Optional Tier B, < 10 min):* Train Siamese `smp.FPN(encoder_name="mit_b0", encoder_weights="imagenet")` (~3.7M params, ~1.17 GB VRAM, `BS=8`) on OSCD 13-band Sentinel-2 pairs + Maus v2 / 2026 Chandrapur pairs using Dice + Focal loss.
@@ -1002,9 +1090,9 @@ Both Phase-2 modules plug directly into `TileStreamEngine`, `chandrapur_zones.gp
 | **1. Env & Staging**<br>[Rochan, done] | MVP (Hr 0-3) | Conda-forge, HF/GitHub weights | `mine_comp` env, `env_guards.py`, cached weights | < 2.0 GB RAM, 0 GB VRAM | CUDA FP16 + remote COG smoke test passes |
 | **2. Vectors & STAC**<br>[Vectors: Adhishree; STAC, WorldCover, DEM: Rochan] | MVP (Hr 3-6) | PC/E84 STAC, OSM, Maus v2, `chanda.nic.in`, HydroRIVERS, EMIT V002 | `chandrapur_zones.gpkg`, harmonized `s2_2026/2024_10b.tif`, `glo30_dem.tif` | < 8.0 GB RAM, 0 GB VRAM | BOA in `[0,1]`, >= 75% per-mine clear pixels |
 | **3. Stream Engine**<br>[Rochan] | MVP (Hr 6-8) | `s2_2026_10b.tif`, 5 km ROI mask | `TileStreamEngine` (~217 active 256x256 tiles) | < 6.5 GB RAM, < 1.0 GB VRAM | Zero seam artifacts on core-cropped output |
-| **4. Module 1 (Dust/GB)**<br>[Rochan] | MVP (Hr 8-14) | S2 10b COGs, WorldCover, `Satlas SwinT`, optional `Clay v1.5` | `m1_dust_fcd.tif`, `m1_greenbelt_stress.tif`, GB% metrics | < 8.0 GB RAM, <= 2.03 GB VRAM | Regur cropland NOT flagged as coal dust |
+| **4. Module 1 (Dust/GB)**<br>[Rochan] | MVP (Hr 8-14) | S2 10b COGs, WorldCover, optional `Clay v1.5` | `m1_dust_fcd.tif`, `m1_greenbelt_stress.tif`, GB% metrics | < 8.0 GB RAM, <= 2.03 GB VRAM | Regur cropland NOT flagged as coal dust |
 | **5. Module 2 (AMD)**<br>[Rochan; deltas: Adhishree] | MVP (Hr 14-22) | S2 6b/10b COGs, `Prithvi-Sen1Floods11`, USGS v7, EMIT | `m2_water_prob.tif`, `m2_amd_fi_hue.tif`, up/down deltas | < 8.0 GB RAM, <= 2.01 GB VRAM | Upstream Erai clear; CSTPS ash bund masked |
 | **6. Fusion & Scoring**<br>[Adhishree] | MVP (Hr 22-24) | M1 & M2 rasters, Zones A-D, GLO-30 preview | `compliance_audit.geojson`, CRS + 90% CI, cached PNGs | < 7.0 GB RAM, 0 GB VRAM | **Hr 24 Lock:** End-to-end CLI runs cleanly |
-| **7. UI, QC & Pitch**<br>[Adhishree: map; Bhavna: scorecard, PDF; sanity check: Adhishree] | MVP (Hr 24-48) | GeoJSON, ZSTD COGs, PNGs, USGS curves | 4-tab Streamlit UI, `fpdf2` Audit PDF, telemetry proof | < 8.0 GB RAM, <= 2.1 GB VRAM | Offline Wi-Fi-off test passes; < 12 GB / <= 3.5 GB verified |
+| **7. UI, QC & Pitch**<br>[Adhishree: dashboard, sanity check; Rochan: PDF] | MVP (Hr 24-48) | GeoJSON, ZSTD COGs, PNGs, USGS curves | 4-tab Streamlit UI, `fpdf2` Audit PDF, telemetry proof | < 8.0 GB RAM, <= 2.1 GB VRAM | Offline Wi-Fi-off test passes; < 12 GB / <= 3.5 GB verified |
 | **8. Module 3 (InSAR)**<br>[Rochan] | Phase-2 | ASF HyP3 Burst InSAR (S1C/1D), S1 RTC, GLO-30 DEM | `m3_slope_twi.tif`, `m3_insar_disp_coh.tif`, S3 score | < 8.0 GB RAM, <= 1.87 GB VRAM | Coherence >= 0.35 gated; rainfall median removed |
-| **9. Module 4 (Edge)**<br>[Adhishree] | Phase-2 | Gram-Schmidt 10 m S2, `Satlas SwinB`, `SAM 2.1-tiny` | `m4_encroachment_breaches.geojson`, S4 score | < 8.0 GB RAM, <= 1.85 GB VRAM | 20 m surrogate deadband & 2-month persistence enforced |
+| **9. Module 4 (Edge)**<br>[Adhishree] | Phase-2 | Gram-Schmidt 10 m S2, `SAM 2.1-tiny` | `m4_encroachment_breaches.geojson`, S4 score | < 8.0 GB RAM, <= 1.85 GB VRAM | 20 m surrogate deadband & 2-month persistence enforced |

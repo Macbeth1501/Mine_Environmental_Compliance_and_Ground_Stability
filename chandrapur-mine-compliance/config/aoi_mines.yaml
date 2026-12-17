@@ -47,8 +47,8 @@ mines:
     outline:
       osm_way: 101962668
       confidence: low
-      include_bounds: true
-      note: "UNCONFIRMED. Unnamed OSM coal quarry near Lalpeth plus the clearance-document box (forest block, Compartment 485). Which one is the working mine is not established"
+      include_bounds: false
+      note: "UNCONFIRMED. Unnamed OSM coal quarry near Lalpeth, pit only. The clearance-document box (bounds_wgs84, Compartment 485) was removed 16 Dec: it covers a village and farmland"
   padmapur_oc:
     name: "Padmapur OC"
     lat: 20.0431
@@ -66,7 +66,7 @@ mines:
     lon: 79.1002
     bounds_wgs84: [79.1129, 19.9300, 79.1300, 19.9467]  # reference only: this box is on Ghugus town
     lease_ha: 1020.00
-    status: "active"
+    status: "coal exhausted"
     river: "Wardha"
     outline:
       osm_way: 195858877

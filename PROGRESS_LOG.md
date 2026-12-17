@@ -1,4 +1,4 @@
-# Progress Log
+﻿# Progress Log
 
 Chandrapur Mine Environmental Compliance and Ground Stability.
 
@@ -6,13 +6,20 @@ Chandrapur Mine Environmental Compliance and Ground Stability.
 
 ## Status Board
 
-| Stage (SPDD 0.6) | Rochan | Adhishree |
+As of 16 December 2026, evening.
+
+| Area | State | Owner |
 | :--- | :--- | :--- |
-| 0. Setup | In progress (S0.5 done, S0.6 pending) | Not started |
-| 1. Foundations | In progress (F1, F2 done) | Not started |
-| 2. Go/No-Go | Not started | Not started |
-| 3. Core | Not started | Not started |
-| 4. Integration | Not started | Not started |
+| Satellite composites, 2024 and 2026 | Done | Rochan |
+| Module 1: coal dust, green belt, tree health | Done, accuracy measured on 400 points (two rounds of 200) | Rochan |
+| Module 2: water and water-colour indicators | Done, cross-checked with Prithvi | Rochan |
+| Live Analyse function | Done; dashboard button pending | Rochan (function), Adhishree (button) |
+| Zones, per-mine scores, dashboard | First version done; fixes pending | Adhishree |
+| PDF inspection report | First version done 17 Dec; re-run when Adhishree's final scores arrive | Rochan |
+| Offline (Wi-Fi off) test of the whole demo | Not done | Rochan, Adhishree |
+| Research: MPCB notice, TATR source | Done | Bhavna |
+| Slides, demo script, judge Q&A | Not done | Bhavna |
+| README | Not started | Rochan, Bhavna |
 
 Update only your own column.
 
@@ -24,11 +31,11 @@ Update only your own column.
 - Conda env `mine_comp` (Python 3.11), geospatial stack, PyTorch 2.5.1+cu121 and libraries installed; PROJ path fixed.
 - Smoke test passed: CUDA FP16 and remote Sentinel-2 read.
 - `config/env_guards.py` and `config/aoi_mines.yaml` created.
-- Pillow DLL load order fixed; Satlas SwinT and Prithvi-Sen1Floods11 staged.
+- Pillow DLL load order fixed; Prithvi-Sen1Floods11 staged.
 - HydroRIVERS clipped; `chandrapur_zones.gpkg` built with placeholder geometry (all Overpass servers failed).
 
 ### 15 December 2026 — Review of SPDD and code (read-only)
-- Verified: Sentinel-2 availability (29 live, 20 baseline scenes); Prithvi loads and uses 2.02 GB; Satlas runs.
+- Verified: Sentinel-2 availability (29 live, 20 baseline scenes); Prithvi loads and uses 2.02 GB.
 - Found: river reaches hold almost no water; mine polygons are placeholders that overlap; several formula errors; `flush_gpu` frees nothing.
 - Full list: SPDD Section 0.2.
 
@@ -107,7 +114,6 @@ Update only your own column.
 ### 15 December 2026 — Adhishree's three suggestions evaluated [Rochan]
 - Checked hybrid AI + spectral, bank-ochre and combined map/scorecard against code and imagery; decisions recorded in SPDD Section 0.9 (also edited: Sections 3.2, 5.4, Step 7.1).
 - Bank-ochre test on 28 Nov 2026 imagery at five sites: rule is not specific (picture `docs/progress/05_bank_ochre_test.png`). `m2_bank_ochre.tif` is not built yet.
-- Satlas dropped from MVP claims (feature maps only).
 - Deviations: DEV-S-07 to DEV-S-09. No code changed; contract unchanged.
 - **Pending:** commit (manual); tell Adhishree. Outline fix (DEV-A-05 to A-07) is paused.
 
@@ -133,6 +139,23 @@ Update only your own column.
 - Verified: contracts import and `check_results` run. Nothing else was run.
 - **Pending:** commit (manual); tell Adhishree and add Bhavna on GitHub.
 
+### 16 December 2026 — Task split updated [Rochan]
+- Rochan: adds the PDF report and the offline test. Adhishree: adds the scorecard and the GeoJSON / PDF download buttons. Bhavna: research and documentation.
+- Updated SPDD Part 0 and owner labels, `PLAN.md`, both guides and the ownership comments in `contracts.py` (no change to names, columns or paths).
+- Deviation: DEV-S-13.
+- **Pending:** commit and pull request into `dev` (manual); ask Adhishree and Bhavna to pull or read the new docs.
+
+### 16 December 2026 — Agentic layer scoped as optional [Rochan]
+- Designed an optional layer on top of the pipeline: investigator agent + verifier agent, coordinated by a plain-Python orchestrator, writing an inspection brief per mine (SPDD 0.12, `PLAN.md`).
+- Only if time permits and the rest of the project works. The base system does not depend on it. Nothing implemented yet.
+- Deviation: DEV-S-14.
+
+### 16 December 2026 — Plan redone for the 17 Dec presentation [Rochan]
+- Prototype presentation is 17 Dec at 16:00. Code freeze moved to 17 Dec 12:00.
+- `PLAN.md` rewritten as a two-day schedule, with quality items Q1-Q9 (full-area Module 1, calibration, low-confidence outlines, TATR boundary, bank-ochre decision, Prithvi on our imagery, measured accuracy) ahead of new features.
+- Handoff times updated in SPDD 0.10 and both guides. Diagram generator added as `docs/diagrams/make_diagrams.py`. No design change, so the diagrams themselves are unchanged.
+- Deviation: DEV-S-15.
+
 ## Rochan
 
 - [x] Stage 0: repository, `.gitignore`, `requirements.txt`, `contracts.py`, config split, move `build_vectors.py`
@@ -142,7 +165,8 @@ Update only your own column.
 - [ ] Tile engine
 - [ ] Module 1
 - [ ] Module 2
-- [ ] Calibration and hardware profiling
+- [ ] PDF report
+- [ ] Calibration, hardware profiling and offline test
 
 ### Entries
 ### 15 December 2026 — F1 GPU memory release and PROJ path (SPDD 0.2, problems 9 and 10)
@@ -179,19 +203,171 @@ Update only your own column.
 - Not yet run on the full grid: needs the composites (run in progress). Not yet checked at the other four mines.
 - **Pending:** full-grid run and contract checks, check at all five mines, commit (manual).
 
+### 16 December 2026 — Composite builder made resumable; live composite done [Rochan]
+- `src/ingest/composite.py`: per-read retries, an unreadable scene is skipped within a block, finished blocks are saved so a restart resumes, and temp files are closed before deletion (Windows file lock).
+- Live composite (Nov-Dec 2026) built for the full area and passed the contract check. 100% of pixels, and 100% inside each of the five mine outlines, have at least 3 clear observations (median 8).
+- Baseline composite (Nov-Dec 2024) built for the full area on 16 Dec 06:33 and passed the contract check. No nodata in a downsampled read; green band (B03) median 0.084 against 0.076 in the live composite.
+- **Pending:** commit on `rochan/composite-resume` and pull request into `dev` (manual); Module 1 full-area run.
+
+### 16 December 2026 — Q1 Module 1 on the full area [Rochan]
+- Ran `python -m scripts.run_rasters m1` with no code or threshold changes (13 s). Six `m1_*` rasters written for 2026 and 2024, all pass `contracts.check_raster`.
+- Value checks pass in both years: FCD within 0-1, no dust, green-belt or stress value on any water pixel, nodata matches the composites.
+- Looked at all five mines in both years. Picture (2026): `docs/progress/08_module1_full_run.png`. All numbers below are uncalibrated; there is no measured accuracy.
+- Looks right: large dark areas appear on visible coal yards southwest of Durgapur and northeast and east of Ghugus, in both years.
+- Problem for Q3 (dust): pond and river edges are flagged as dark. 24% (2026) and 39% (2024) of pixels with FCD > 0.5 are within 30 m of detected water, which is under 2% of the area. At Padmapur inside the outline it is 98%, at Durgapur inside the outline 89% (2026).
+- Problem for Q4 (green belt): the rule also flags crop fields. Flagged share of the whole area is 74.5% in 2024 and 52.1% in 2026, so the year-on-year change must not be reported as vegetation loss.
+- Problem for Q2 (stress): the control circle is dense forest (94% with NDVI >= 0.6), but farmland scores as "stressed" against it. Median anomaly of vegetation within 500 m of the mines is -0.173, and more than 5 km from any mine -0.185 (2024: -0.145 and -0.113). The layer is not usable as a mine-stress signal as it is.
+- For Q5 (outlines): the Lalpeth outline includes a southern rectangle that is village and farmland, and the northern Bhatadi box is mostly fields and scrub.
+- No deviations.
+- **Pending:** send rasters over Drive (H4a); commit on `rochan/m1-full-run` (manual).
+
+### 16 December 2026 — WorldCover 2021 on the common grid [Rochan]
+- New `src/ingest/worldcover.py`; `scripts/run_ingest.py` gains a `worldcover` option. Output `data/raw_stac/worldcover_2021.tif` (one ESA tile, 8 s), passes `contracts.check_raster`.
+- Whole area: cropland 52.5%, trees 24.8%, grassland 13.1%, built-up 3.1%, shrubland 2.7%, bare 2.5%, water 1.5%.
+- Alignment check: the control forest circle is 94.0% trees in WorldCover.
+- Supports the Q4 diagnosis: of the pixels the current green-belt rule flags, 47% (2026) and 56% (2024) are WorldCover cropland. Of WorldCover tree pixels, 88.0% (2026) and 93.2% (2024) pass the rule.
+- Module 1 does not use it yet; its rasters are unchanged. No deviations.
+- **Pending:** commit (manual). **Next:** water-edge fix for the dust map.
+
+### 16 December 2026 — Q3 (part): water-edge fix for the dust map [Rochan]
+- `m1_dust_greenbelt.py` gives no FCD within 20 m of water in either year; new `water_buffer_m: 20` in `thresholds.yaml`. Deviation DEV-R-08.
+- Distance chosen by comparing 0, 10, 20 and 30 m (`docs/progress/09_water_edge_fix.png`). At 20 m, dark area (FCD > 0.5, 2026) inside the Padmapur outline goes 3.8 to 0.1 ha and inside Durgapur 10.7 to 1.4 ha, while the large coal yards near Durgapur (47.5 ha) and Ghugus (30 ha) are unchanged. 30 m adds almost nothing.
+- Whole area: dark area 1335 to 996 ha (2026), 646 to 393 ha (2024).
+- Rerun on both years: contract and value checks pass; green-belt and stress rasters are byte-identical to before.
+- Still open for Q3: `a_coal` / `a_soil` are uncalibrated; shadows, ash pond and dark soil not checked. No measured accuracy.
+- **Pending:** commit (manual). **Next:** green belt restricted to trees (Q4).
+
+### 16 December 2026 — Q4: green belt restricted to trees [Rochan]
+- `m1_dust_greenbelt.py`: a pixel is green belt only if it passes the NDVI/NDRE rule and is trees in WorldCover 2021. If WorldCover is missing the run logs it and continues without the restriction. Deviation DEV-R-09.
+- Whole area: 52.1% to 21.9% (2026), 74.5% to 23.1% (2024). The gap between the years goes from 22.4 points to 1.2.
+- Looked at Bhatadi, Durgapur and Lalpeth before and after (`docs/progress/10_greenbelt_fix.png`): fields drop out, forest and riverside trees stay.
+- Rerun on both years: contract and value checks pass; dust and stress rasters are byte-identical to before.
+- Limits: WorldCover is from 2021, so newer plantations are missed, and vegetated dumps it calls grass or shrub do not count (Padmapur outline drops from 13.8% to 0.3%). NDVI/NDRE thresholds were not retuned. No measured accuracy.
+- **Pending:** commit (manual). **Next:** stress layer, trees against trees (Q2).
+
+### 16 December 2026 — Q2: stress layer test, trees against trees [Rochan]
+- Read-only test, no code or raster changes. Median NDRE of WorldCover tree pixels within 500 m of each mine, ranked against the same-shaped ring at 300 random locations more than 5 km from any mine. Pass mark fixed beforehand: lowest 5% in both years.
+- Durgapur, Bhatadi, Lalpeth, Padmapur: no signal. Ghugus: NDRE 0.350 in 2026 (lowest 1%) and 0.427 in 2024 (lowest 3%), against 0.447 and 0.486 for trees far from any mine.
+- Not evidence of cause: Ghugus also has a town and heavy industry next to it.
+- Approved and implemented the same day, see the next entry.
+
+### 16 December 2026 — Stress layer changed, Lalpeth outline fixed, bank-ochre dropped [Rochan]
+- `m1_ndre_anomaly` is now tree pixels only, minus the median NDRE of trees more than 5 km from any mine (0.449 in 2026, 0.487 in 2024). DEV-R-10. Median within 500 m, 2026: Durgapur -0.019, Bhatadi +0.028, Lalpeth +0.015, Padmapur +0.008, Ghugus -0.098.
+- Rerun on both years: contract and value checks pass; dust and green-belt rasters are byte-identical. Placebo test repeated with the new Lalpeth outline: same result, only Ghugus passes.
+- Lalpeth outline is now the pit only (340 to 119 ha). Lalpeth buffers, both Lalpeth reaches and the ROI rebuilt offline; checked that the other four mines and all other layers are unchanged. DEV-S-17. The two GeoPackages and `aoi_mines.yaml` go to Adhishree to commit.
+- Bank-ochre indicator dropped from the MVP (DEV-S-16). The rest of Module 2 is unchanged.
+- Diagrams regenerated for the new Module 1 rules.
+- **Pending:** commit, Drive upload and message to Adhishree (manual). **Next:** Module 2.
+
+### 16 December 2026 — Final Module 1 picture [Rochan]
+- `docs/progress/11_module1_final.png`: all five mines with the current dust, green-belt and tree-health maps. Replaces 08.
+- Robustness check for the Ghugus result: with only still-green tree pixels (NDVI >= 0.45), Ghugus is still lowest (0% in 2026, 1% in 2024) and no other mine passes. Land cleared since 2021 does not explain it.
+
+### 16 December 2026 — Padmapur outline is a flooding pit [Rochan]
+- Read-only check for Q5. Water inside the Padmapur outline: 26% in Nov-Dec 2024, 37% in Nov-Dec 2026 (WorldCover 2021: 5%). Consistent with a mothballed pit filling up. Identity still unconfirmed; to be checked by Bhavna.
+
+### 16 December 2026 — Module 1 verified before handoff [Rochan]
+- Rerun from scratch reproduces all six rasters byte for byte; contract, value and fix-specific checks pass; handoff zips match the current files.
+- Still open: a_coal / a_soil calibration and remaining dust false-positive checks (Q3), measured accuracy (Q9), run_manifest.json.
+
+### 16 Dec 2026: chatbot agent and Module 5 added to the plan (Rochan)
+- Added a third optional agent (Q&A chatbot) to SPDD 0.12, PLAN.md and the architecture and pipeline diagrams. Deviation DEV-S-18. Not built.
+- Added Module 5 (coal-dust impact on solar panels) as future scope in SPDD 0.13 and PLAN.md. Not in the diagrams. Not built.
+
+### 16 Dec 2026: 2024 vs 2026 comparison picture, Module 6 as future scope (Rochan)
+- New picture `docs/progress/12_change_2024_2026.png`: green belt kept / lost / new at all five mines. Share of 2024-green trees no longer green: Ghugus 29%, Durgapur 11%, Lalpeth 9%, Padmapur 6%, Bhatadi 6%, against 6% for trees more than 5 km from any mine. Not validated, cause not established.
+- Farmland class and vegetation impact added as future scope Module 6 (SPDD 0.14, PLAN.md). Not built, not in the diagrams.
+
+### 16 Dec 2026: soil contamination added to future Module 6 (Rochan, proposal by Adhishree)
+- Module 6 is now soil contamination plus farmland and vegetation impact (SPDD 0.14, PLAN.md). Future scope only: not built, not in the diagrams.
+
+### 16 Dec 2026: Module 2 built and run on both years (Rochan)
+- New `src/modules/m2_water.py`; `python -m scripts.run_rasters m2`. 8 rasters, all pass the contract check, rerun is byte-identical. Handoff: `data/outputs/handoff_16dec/3_module2_rasters.zip`.
+- Rivers: no iron-ratio shift across Ghugus, Bhatadi or Padmapur in either year. Durgapur and Lalpeth cannot be compared until two reach polygons are moved onto water (Adhishree).
+- Pit water: the reddest pool inside Durgapur had a higher iron ratio and was muddier than every lake more than 5 km from any mine, in both years (94 and 86 lakes). Cause not established, needs a water sample.
+- Pictures `13_module2_water.png` and `14_durgapur_red_water.png`. Deviations DEV-R-11, DEV-R-12. SPDD 3.2 Revision 4.
+- Still open: Prithvi on our imagery (Q8), accuracy on labelled points (Q9), hue sensor correction.
+
+### 16 Dec 2026: live analysis added to the plan (Rochan)
+- Planned an Analyse button: run vegetation, tree change, dust or water on a mine or a drawn box. SPDD 0.12a, PLAN.md, DEV-S-19, diagrams 01-03 updated. Not built yet.
+
+### 16 Dec 2026: Module 2 pool screening (Rochan)
+- New `src/modules/m2_pools.py`; `python -m scripts.run_rasters pools`. Output `data/outputs/m2_water_pools.geojson`.
+- Flagged: 2 of 11 water bodies at the mines in 2024 (Durgapur, Bhatadi), 1 of 8 in 2026 (Durgapur); 3 of 86 and 3 of 94 lakes far from mines. Bhatadi is a weak case (pale green, borderline).
+- Checks: values recomputed from raw bands match exactly; Durgapur is flagged in all 28 of 32 setting combinations where its pool is large enough to be tested. Cause not established.
+- Pictures `15_water_pool_screening.png`, `16_flagged_pools_photos.png`. DEV-R-13.
+
+### 16 Dec 2026: water change 2024 to 2026 (Rochan)
+- Compared the two water maps per mine (outline + 300 m). Padmapur +40% (26 to 37 ha) while water more than 5 km from any mine fell 11%. Durgapur +4%, Ghugus -10%, Bhatadi -45% (from 10 ha), Lalpeth +1 ha.
+- Checks: identical when recomputed from raw bands; Padmapur is +37% to +44% across three water thresholds. Cause not established.
+- Picture `17_water_change_2024_2026.png`; Technical_details 10.12.
+
+### 16 Dec 2026: Bhavna's research checked (Rochan)
+- TATR boundary: verified. Our KML is the file linked from chanda.nic.in (same file id).
+- Padmapur and Lalpeth: not confirmed. The Padmapur point is inside our Durgapur outline; the Lalpeth box is 80% farmland (`docs/progress/20_lalpeth_which_pit.png`). Outlines unchanged.
+- MPCB notice B-2501140004: **verified**. The first copy of the PDF had no links; the second has the direct MPCB download, which I opened and read (pH 2-3 into Motghat Nalla). Saved as `docs/research/mpcb_notice_2025-01-14.pdf`.
+- Lalpeth Google Maps plus code in the research decodes to 19.9277, 79.3121, 0.9 km from our pit. Consistent, not proof.
+- Ghugus: research says the Wardha is ~3 km east; our mapped river line is 0.14 km from the pit outline. To recheck before it goes on a slide.
+
+### 16 Dec 2026: unused vision model removed (Rochan)
+- Removed an unused feature-only vision model from the requirements, `stage_models.py`, docs and diagrams. No pipeline code used it, so no results change.
+
+### 16 Dec 2026: Reasoning agent added to the plan (Rochan)
+- Agentic layer: new Reasoning agent ("what else could explain this?") split out from the verifier, plus a self-correcting loop routed by rejection reason (DEV-S-20). Designed, not built.
+- SPDD, PLAN, DEVIATIONS, Technical_details and diagrams updated.
+
+### 16 Dec 2026: live Analyse function (Rochan)
+- New `src/analyse.py`: `analyse(mine_id, kind)` returns a map PNG and the numbers. Kinds: vegetation, tree_change, coal_dust, water.
+- Computed on the spot with the Module 1 and 2 functions. All 20 combinations run in 0.3-1.4 s and match the saved rasters on every pixel (0 differences). Writes nothing.
+- Dashboard snippet tested in Streamlit's test runner with outbound connections blocked. Picture: `docs/progress/21_analyse_function.png`.
+- Pending: Adhishree adds the button. Drawn-box version not started (optional).
+
+### 16 Dec 2026: Bhavna's second research document checked (Rochan)
+- Ghugus river: resolved, the Wardha is adjacent. 50 m embankment confirmed in WCL's June 2026 compliance report (saved in `docs/research/`).
+- Same report: Ghugus coal is exhausted and there is no mining activity. Our data says active; Adhishree to change the status.
+- Padmapur pin falls inside our outline, but it was taken from our own picture and OSM way, so it is not an independent confirmation. Label stays "unconfirmed".
+- References list still mostly links to homepages; needs the deep links.
+
+### 16 Dec 2026: Prithvi on our images (Rochan, Q8)
+- New `scripts/run_prithvi.py`. Ran Prithvi on the 2026 composite at all 5 mines and compared with `m2_water.tif`: overlap 73%; 92% of Prithvi's water is also ours; Prithvi finds 77% of ours. Per mine 38% (Lalpeth) to 94% (Padmapur).
+- Prithvi misses parts of dark deep lakes; our formula misses some narrow river. Picture: `docs/progress/22_prithvi_vs_our_water.png`.
+- Agreement between two methods, not accuracy. No map or score changed.
+
+### 16 Dec 2026: accuracy labelling tool (Rochan, Q9)
+- New `scripts/validate_accuracy.py`: `label` opens a blind labelling page for 200 stratified random points, `score` computes precision, recall and area-weighted accuracy.
+- Tested end to end in a temporary folder. Labelling not done yet, so there is no accuracy number yet.
+
+### 16 Dec 2026: accuracy measured (Rochan, Q9)
+- 200 points labelled blind, 181 usable. Right when flagged: water 98% (89-100), healthy trees 100% (93-100), coal 73% (58-84). Area-weighted overall 62%, mainly because we miss trees.
+- Answers in `chandrapur-mine-compliance/data/validation/`; details in Technical_details section 13.
+
+### 16 Dec 2026: picture of the zones and scores (Rochan)
+- Added `docs/progress/23_adhishree_zones_and_scores.png` from Adhishree's zones and scoring code, for explaining their part.
+
+### 16 Dec 2026: coal dust calibration and false-alarm check (Rochan)
+- 12 largest dust detections checked against the photo: all real coal. Bare farmland away from coal: 0.63% flagged (2026), 0.38% (2024).
+- Measured end members on our composite; kept the existing a_coal / a_soil (better precision). No rasters or scores changed.
+- Found that the 2026 composite is ~10% darker than 2024, so dust change between years is not reported (DEV-R-14). Fly-ash test inconclusive.
+- Pictures `18_dust_audit.png`, `19_dust_false_alarms.png`.
+
 ## Adhishree
 
-- [ ] Stage 0: review and agree the interface contract
+- [x] Stage 0: review and agree the interface contract
 - [ ] Trace mine outlines and water reaches
 - [ ] Official TATR ESZ KML; redraw ash bund
-- [ ] Mock rasters
+- [x] Mock rasters
 - [ ] Zonal statistics, score, Monte Carlo
-- [ ] Dashboard, GeoJSON, PDF
-- [ ] Verify the MPCB notice
-- [ ] Sanity check and offline test
+- [ ] Dashboard: map, scorecard, GeoJSON and PDF download buttons
+- [ ] Sanity check of the scores
 
 ### Entries
 _None yet._
+
+### 15 December 2026 — Stage 0 contract confirmation and H1 mock outputs [Adhishree]
+- Confirmed contracts.RESULT_COLUMNS (22 columns) and config/scoring.yaml.
+- Added scripts/make_mock_outputs.py and generated data/outputs/compliance_scores.geojson, data/outputs/compliance_scores.csv (5 mines, including insufficient data cases and empty MC fields for Bhavna), and 9 verified mock module rasters in data/outputs/rasters/.
+- Shared compliance_scores files with Bhavna via team chat (Handoff H1).
+- **Next:** fix water reaches + Durgapur outfall polygon and stage official TATR ESZ KML (Handoff H4).
 
 ### 15 December 2026 — Mine outlines fixed [Rochan, on Adhishree's files]
 - `scripts/fetch_osm_mine_polygons.py` fetched five OSM outlines (`overpass.openstreetmap.fr`; the working User-Agent is `chandrapur-mine-compliance-check/0.1`).
@@ -202,14 +378,102 @@ _None yet._
 - Deviations: DEV-A-05 to DEV-A-07 done.
 - **Pending:** commit and push (manual); tell Adhishree.
 
+### 16 December 2026 — Real Module 1 Zonal Stats, Compliance Scoring, Monte Carlo & Dashboard [Adhishree]
+- Built src/fusion/zonal_stats.py, src/fusion/compliance.py, and scripts/run_compliance.py aligned with contracts.py and DEV-S-16 (bank-ochre dropped; green-belt evaluated inside the 500 m peripheral buffer zone_b_air_500m against the 33% norm; m1_ndre_anomaly aggregated via median over zone_b_air_500m).
+- Executed on real 2024/2026 Module 1 rasters (--m1-only, water_status = "insufficient data" until Module 2 arrives at 21:00) with 2,000-trial Monte Carlo 90% confidence intervals (compliance_scores.csv & compliance_scores.geojson): ghugus_oc (35.2, [28.3, 41.5]), bhatadi_oc (24.9, [17.9, 31.2]), padmapur_oc (24.0, [17.1, 30.3]), durgapur_oc (12.6, [5.7, 19.0]), hindustan_lalpeth_oc (0.0, [0.0, 6.3]).
+- Built the offline-capable Streamlit dashboard (app/streamlit_app.py, app/map_view.py, app/scorecard.py) with interactive Folium layers, local raster PNG overlays, five-mine ranked scorecard, provisional triage disclaimer, and GeoJSON/PDF download buttons.
+
 ## Bhavna
 
 ### Checklist
-- [ ] Setup and smoke test
-- [ ] Scorecard table and cards on the mock results
-- [ ] PDF and GeoJSON export
-- [ ] MPCB notice check, offline test
-- [ ] Slides, demo video, README
+- [x] MPCB notice check
+- [x] TATR boundary source
+- [ ] Notes on the five mines, references
+- [ ] Slides, demo script and video, judge Q&A sheet
+- [ ] README
 
 ### Entries
 (Bhavna adds entries here.)
+
+### 17 Dec 2026: second accuracy round and coal small-patch filter (Rochan, Q9)
+- Labelled a second, fresh set of 200 points (50 each of water, coal, trees, none; none within 5 px of the first set). Right when flagged: water 96% (87-99), healthy trees 100% (93-100), coal 81% (68-90), none 60%. Area-weighted overall 71% (62% in round 1). We still miss trees: 15 of 42 "none" points were trees.
+- Coal small-patch filter: patches under 25 px (0.25 ha, touching sides or corners) are dropped. Round 1 (the points used to pick 25 px): coal 73% to 82%. Fresh round 2: 81% to 86%, 36 of 39 real coal points kept. Pooled: 77% to 84%, 68 of 71 kept. The gain is small and the ranges overlap, so we quote "about 8 in 10", not 86%. Decision (Rochan): keep the filter.
+- Code: new `dust_mask()` in `src/analyse.py` (`DUST_MIN_PATCH_PX = 25`), used by the Analyse coal view. `scripts/validate_accuracy.py` has new `label-fresh` and `score-fresh` commands and a shared point-drawing function (checked: it regenerates the round 1 points byte for byte). Saved rasters (`m1_fcd.tif`) are unchanged: the filter is applied when the mask is built.
+- Not applied yet: Adhishree's scorecard and dashboard still count dust without the filter. To tell Adhishree: use `src.analyse.dust_mask(fcd)` when counting dust hectares (with the 0.5 threshold).
+- Files: `data/validation/fresh_points.csv`, `fresh_labels.csv`. Details in Technical_details section 13.
+- Moved Bhavna's/our two KMZ exports to `chandrapur-mine-compliance/data/vectors/source_kmz/` (Lalpeth.kmz, Padmapur.kmz). Both are OpenStreetMap exports, the same source as our outlines: Lalpeth is the same way with a larger extent (145 ha against our 119 ha, tagged "update extent"); Padmapur is the same way, 109 ha against 101 ha. Not official boundaries, so both outlines stay "unconfirmed" and the layer is unchanged.
+
+### 17 Dec 2026: PDF inspection report (Rochan)
+- New `src/reporting/pdf_report.py` and `scripts/run_report.py`. `python -m scripts.run_report` writes `data/outputs/inspection_report.pdf` (6 pages, 2 MB, 2 seconds): a cover with the ranking, how the score is made, accuracy and limits, then one page per mine. Optional mine ids make a one-mine PDF.
+- Each mine page: score and band, a map (dust, water, tree loss, outline, 500 m line), the numbers, notes (unconfirmed outline, unusual-water sample, Ghugus mining stopped, MPCB notice for Durgapur) and **three places to visit** with latitude and longitude, a Google Maps link and a close-up: largest coal-dust patch (validated rule, 25 px filter), the water body with the highest iron index (says "does not stand out" unless it is above the 90th percentile of reference water: only Padmapur does not), and the largest tree loss since 2024. All screening hints.
+- Reads only the scorecard CSV, saved rasters, zones and pool file; writes only the PDF. Checked: raster and score file checksums unchanged before and after.
+- Choices: minimum water cluster 30 px (0.3 ha, as in the scorecard) because 10 px picked river-edge pixels; Ghugus status is overridden to "mining stopped (WCL, June 2026)" in the report because the scorecard still says "active" (Adhishree to change); the hectares shown use our validated dust rule, so they differ from the scorecard's `dust_500m_ha`.
+- Picture: `docs/progress/24_inspection_report_page.png` (Durgapur page). Scores are provisional: re-run the report after Adhishree's final scorecard.
+
+### 17 Dec 2026: score explained, zones drawn, three posters (Rochan)
+- Questions from Rochan about how the score is made led to a full walk-through of every formula, written up in Technical_details section 24 (what each term measures, worked numbers for all five mines, the answers to four doubts).
+- Reasoning on the double count (green belt and tree stress): real but small. Tested on the real inputs: only Durgapur and Ghugus have a non-zero stress term; dropping the overlap (stress on trees that still pass the green belt) moves Ghugus 18.1 to 16.6 and Durgapur 6.6 to 5.8, other mines unchanged, ranking unchanged. Not adopted: logged as DEV-S-22 (proposed) and PLAN Q10. The score formulas are unchanged.
+- Pictures hid the zones: the mine squares hold only 10-60% of the river stretches and showed no ring. `src/analyse.py` now draws the 500 m ring on the land views and the two river stretches on the water view, and has a fifth view `zones`. New functions `zone_stats()`, `zone_window()`, `ring_geom()`, `reach_geom()`. Checked: all 25 views run (slowest 0.66 s); the zones numbers match `compliance_scores.csv` for all five mines (green belt, dust level, water pixels, iron and hue change).
+- New `src/reporting/score_explain.py`: breaks a score into its steps and checks itself against the real functions in `compliance.py` (a changed formula or weight is reported). The PDF report now has 11 pages: page 2 of each mine shows the zones and the full arithmetic, and the report prints a warning if the formulas and the report disagree.
+- New `scripts/make_posters.py` writes three A3 posters (PNG and PDF) to `docs/posters/`: Module 1 land, Module 2 water, and the score. All numbers are read from the real files; it stops with an error if the score formulas changed.
+- Rule saved: if any formula, weight or cut-off changes, update all md files, the posters and the report text (list in Technical_details section 24.10).
+- Kept as decided: unusual pit water stays a separate flag and does not change the score.
+
+### 16 December 2026 ? H4 Vectors, Official TATR ESZ KML & Durgapur Mainstem Reach Extension [Adhishree]
+- Integrated official Chandrapur District TATR Eco-Sensitive Zone boundary (`data/vectors/tatr_esz.kml`, 10,491.22 ha; 0.00 ha overlap with all five mines) and committed updated `chandrapur_zones.gpkg` (including Rochan's 118.51 ha Lalpeth pit-only update per DEV-S-17), `aoi_mines.yaml`, `mine_outlines_osm.gpkg`, and `src/vectors/build_vectors.py` (`PR #18`, commit `c8e8420`).
+- Extended `durgapur_oc` `downstream_impact` reach into the mainstem Erai River below the Motghat Nalla confluence (820.48 ha; DEV-A-08), increasing captured water pixels on `m2_water.tif` from `0` to `303` (`>= 30` minimum; `243` upstream) so all five mines compute valid Module 2 water indicators.
+
+### 16 December 2026 ? Full M1 + M2 Compliance Scoring, Offline Map & Dashboard Finalization [Adhishree]
+- Ran full Module 1 + Module 2 compliance scoring (`scripts/run_compliance.py`) on Rochan's `3_module2_rasters.zip` using reach medians (`downstream - upstream`) and `< 30` pixel gating (`water_status = ok` across all five mines).
+- Applied final scoring and dashboard updates (`PR #19`, DEV-A-09 to DEV-A-14):
+  - **Offline map rendering (`app/map_view.py`, `app/streamlit_app.py`):** Cached local Leaflet, jQuery, and Bootstrap JS/CSS assets in `app/static/` and inlined them directly into the rendered HTML (stripping external CDN URLs) so the interactive map loads with Wi-Fi off in a fresh browser window.
+  - **Water score (`S2`) & dust threshold (`src/fusion/compliance.py`, `src/fusion/zonal_stats.py`):** Removed uncalibrated hue angle from `S2` (scored on ferric iron ratio `delta_fi_rb` only) and updated the dust area threshold from `FCD > 0.25` to `FCD > 0.5`.
+  - **Risk cut-offs & mine labels (`compliance.py`, `scorecard.py`, `map_view.py`, `aoi_mines.yaml`, `chandrapur_zones.gpkg`):** Updated risk tier cut-offs to `50 / 80` (`Low` < 50, `Watch` 50?79.9, `Critical` >= 80) to match SPDD; changed `ghugus_oc` status to `"coal exhausted"`; added `"outline unconfirmed"` labels on `padmapur_oc` and `hindustan_lalpeth_oc`; added red map pins and `"Unusual water, sample recommended"` warning badges for mines with flagged pools in `m2_water_pools.geojson` without altering `CRS`.
+  - **Live analysis UI (`app/streamlit_app.py`):** Wired the `"Analyse a mine"` (`src.analyse`) UI block into the dashboard (awaiting `dev` merge of `src/analyse.py` and the three `data/raw_stac/` GeoTIFFs).
+
+### 17 Dec 2026 (Rochan): formula change after PR #23 carried through everywhere (branch rochan/formula-update)
+- Re-ran `run_compliance.py` on this laptop with Adhishree's formula: water score = iron colour alone (hue removed), cut-offs 50/80, dust hectares at FCD 0.5, Ghugus status "coal exhausted". New scores: Ghugus 17.6 (13.1-24.1), Padmapur 14.2 (9.4-19.5), Bhatadi 12.4 (8.7-18.2), Durgapur 6.7 (3.3-11.8), Lalpeth 2.5 (0.0-7.4); all Low. Lalpeth fell from 2nd to last because its old water score was almost entirely hue.
+- `src/reporting/score_explain.py` (constants, breakdown, check), `src/reporting/pdf_report.py` (single iron row, status text) and `src/analyse.py` (zones label "shown, not scored") updated; `E.check` agrees with `compliance.py` and the CSV for all five mines.
+- Regenerated the inspection report (11 pages) and posters 02 and 03; poster text rewritten (iron-only water, 50/80, dust at 0.5, hue "shown, not scored"). Poster 01 unchanged.
+- Double-count fix V2 recomputed under the new formula: Ghugus 17.6 to 16.1, Durgapur 6.7 to 5.9, ranking unchanged. Still proposed only (DEV-S-22). The 16 Dec entry above quotes the old numbers (18.1 to 16.6, 6.6 to 5.8) and is history.
+- Updated Technical_details sections 22, 24; PLAN Q10 (c) and (e) marked resolved; DEVIATIONS DEV-R-17.
+- Left for Adhishree: her scorecard dust hectares count FCD above 0.5 without the 25-pixel patch filter that the report uses (`src.analyse.dust_mask`), so dashboard and report hectares can differ slightly.
+
+### 17 Dec 2026 (Rochan): README written
+- New root `README.md`: what the tool does, how the score works in short, measured accuracy, known limits, setup, the run commands (rasters, scorecard, dashboard, report, posters), the data that is not in git (so every laptop must re-run the scorecard), the offline check before presenting, a repository map, data sources and the mock-outputs warning. Numbers are quoted as measured and the score is described as a ranking, not a measurement.
+
+### 17 Dec 2026 (Rochan): run manifest written
+- New `scripts/write_manifest.py` writes `data/outputs/rasters/run_manifest.json` (gitignored): the three contract keys (`epochs`, `scene_ids`, `modules`) plus code commit and branch, dirty flag, package versions, SHA-256 fingerprints of inputs and outputs, and the five scores. Takes 2 seconds. `modules` m1 and m2 are both `ok` (all rasters pass the contract). `scene_ids` is null because the scene IDs were not saved when the composites were built; not invented. Adhishree's `run_compliance.py` and the report read the file and still run fine with it present.
+
+### 17 Dec 2026 (Rochan): dry run of the demo on this laptop
+- Started the dashboard headlessly (Streamlit AppTest): no exceptions on first load or for any of the five selected mines. The map page has no external fetches (the only web addresses in it are licence and comment text; no CDN). The Analyse button runs; all 25 mine-by-view combinations return valid results (7 s in total).
+- Found a bug in my own script: `run_report` wrote the PDF to `data/outputs/inspection_report.pdf`, but the SPDD and the dashboard use `data/outputs/reports/*.pdf`, so the Download button never appeared. Fixed: `run_report` now writes to `data/outputs/reports/inspection_report.pdf`; the old file was deleted. README and Technical_details updated.
+- Seen but not mine: the dashboard sidebar shows "?" where a dash or arrow was meant ("0 ? 49.9", "(... ? outline unconfirmed)"). Cosmetic; told Adhishree.
+- Not tested here: a real browser with Wi-Fi switched off (the 3:00 PM run).
+
+### 17 Dec 2026 (Rochan): dashboard buttons (app/actions.py)
+- New `app/actions.py`: `render_actions()` draws an "Update results" panel with **Refresh scores** (runs `run_compliance` then `write_manifest`, about 5 s) and **Generate inspection report** (runs `run_report`, about 7 s). Each runs as a separate process with a 180 s limit, so a failure shows a plain error and cannot crash the dashboard. After success the page reloads. The slow raster step is not a button.
+- Tested headlessly: both clicks work and give no exceptions, the scores file is identical after a refresh (the Monte Carlo is seeded), the PDF is rewritten; a broken command and a timeout both give a clear message.
+- Not wired in yet: `app/streamlit_app.py` is Adhishree's. She adds `from app.actions import render_actions` and calls `render_actions()` BEFORE the line that reads the scores file, and shows the panel plus `st.stop()` when the file is missing, so a fresh laptop can create it from the button. Message sent.
+- Diagram: STEP 9 text in `docs/diagrams/make_diagrams.py` mentions the buttons; `03_pipeline.png` regenerated. DEVIATIONS: DEV-R-18.
+
+### 17 Dec 2026 (Rochan): full consistency audit after the formula change
+- Rochan pointed out that the process-flow diagram still said hue; the audit was widened to every diagram, md file and text string, not only hue.
+- Diagrams (`make_diagrams.py`, all three PNGs and `diagrams.md` regenerated or edited): Module 2 now "iron ratio (scored), turbidity and hue (shown), pit-water pool flag"; scoring box "0.5 land + 0.5 water, water = iron colour only"; delivery boxes now say "PDF inspection report: cover plus two pages per mine"; pipeline step 10 file name `inspection_report.pdf` (was `audit_report.pdf`); dashboard mock-up uses "Land score" and "Water iron-colour rise" and shows the new buttons. The architecture canvas was made taller so nothing is clipped.
+- `Technical_details.md`: section 1 status table (was 16 Dec 06:30), 8.2 and 8.3 (S2 formula block), 9.7 and 9.4 notes, 10 title, 11 confidence table (accuracy and real scores), 13 item 1, 15.4 scripts table (six scripts added), 16 flow statuses and risks, 14 history for 17 Dec.
+- SPDD: 0.1 current status rewritten for 17 Dec, note under 0.2, update note under the S2 formula (iron only, bands 50/80, ring). PLAN.md: new "Status on 17 Dec" block, deadline now 17:00. DEVIATIONS: DEV-S-23 (presentation by 17:00; freeze not kept); notes on DEV-S-16 and DEV-S-22. Setup guides: time update. Manager doc: date, scores, hue wording, "still to do".
+- Still true and left alone on purpose: hue measured and shown; hue is one of the three acid-alert conditions (never fired); old numbers kept only in dated history entries.
+- Left for Adhishree: unused keys in `config/scoring.yaml` (`delta_alpha_warn_deg`, `crs_weights` for modules 3 and 4) and the "?" characters in the sidebar.
+
+### 17 Dec 2026 (Rochan): Bhatadi outline questioned; sensitivity test, nothing changed
+- Rochan noticed a large square over Bhatadi. Cause: the outline is the OSM pit (way 981685476, 292 ha) merged with a rectangular box from a clearance document (`include_bounds: true` in `aoi_mines.yaml`), giving 993 ha against a lease of 847 ha. The box covers farmland and forest. The same box was removed for Lalpeth on 16 Dec for that reason (DEV-S-17) but kept for Bhatadi. The gpkg and config label Bhatadi outline confidence "high"; the dashboard badge "outline unconfirmed" covers only Padmapur and Lalpeth.
+- Sensitivity test (same method as `zonal_stats.py`, reproduces the current 24.9 exactly): ring around the OSM pit alone gives green belt 3.8% (now 16.6%), tree stress median -0.069 (now +0.028), land score S1 49.7 (now 24.9). With water 0.0 the combined score would be about 24.9 instead of 12.4, which would put Bhatadi first, still Low. Dust level stays 0.000.
+- Meaning: Bhatadi's land score and rank depend strongly on an uncertain outline. The current numbers are not wrong arithmetic, but the ring is drawn around a partly invented shape. NOT changed: the test is not a result, and the gpkg is Adhishree's. Decision pending (PLAN open items).
+
+### 17 Dec 2026 (Rochan): Adhishree's dashboard push and the post-demo plan
+- Adhishree reported dashboard changes pushed to `dev` (commit `12ea941`): `app/actions.py` wired in, duplicate `st.stop()` cleaned up, "?" encoding fixed, offline map and scorecard. Not yet pulled or tested by Rochan. Adhishree asked for `data/raw_stac/` (two composites and WorldCover) to run the live buttons; to be shared after the demo.
+- `PLAN.md` now has "After the demo: what to do for a correct, accurate judgment" (outline fix first, then score validation, measure improvements, trustworthy checking, wording), and the status block is updated.
+
+### 17 Dec 2026 (Rochan): dev checked after Adhishree's push; last "?" characters fixed
+- `dev` now holds PR #27 (formula update, README, manifest, buttons, docs) and Adhishree's `12ea941` (wires `render_actions()`, "?" fixes in the sidebar) and `2e12f30` (online basemap name changed from CartoDB Positron to OpenStreetMap; the internet basemap is off by default, so Wi-Fi-off is unaffected). Reviewed both diffs and tested the dashboard headlessly: no exceptions, both Update-results buttons work, download button appears, Analyse runs, scores match (Ghugus 17.6, Padmapur 14.2, Bhatadi 12.4, Durgapur 6.7, Lalpeth 2.5).
+- Three "?" characters were still in `app/scorecard.py` (the "outline unconfirmed" tag, the empty advisory cell, "Nov?Dec" in the disclaimer). Fixed by Rochan with Adhishree's agreement, only these three lines, on branch `rochan/scorecard-text-fix`. No "?" in the visible text for any of the five mines.

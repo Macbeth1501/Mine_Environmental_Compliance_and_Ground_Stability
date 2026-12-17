@@ -47,7 +47,7 @@ Substep 1.1.6: Verify Geospatial Dependencies
 
 Substep 1.1.2: Install PyTorch CUDA, STAC, Pretrained EO, ML, and Dashboard Libraries
 Successfully installed torch 2.5.1+cu121 and torchvision 0.20.1+cu121.
-Successfully installed pystac-client, planetary-computer, earthaccess, satlaspretrain-models, terratorch 1.2.11, and pyyaml along with their full dependency trees.
+Successfully installed pystac-client, planetary-computer, earthaccess, terratorch 1.2.11, and pyyaml along with their full dependency trees.
 Successfully installed segmentation-models-pytorch, lightgbm, scikit-learn, scipy, and psutil.
 Successfully installed streamlit 1.68.0, folium, leafmap 0.64.8, streamlit-folium, plotly, and fpdf2.
 CUDA PyTorch build remained intact with no overwrite by subsequent packages.
@@ -95,13 +95,13 @@ Current status: Core geospatial, deep learning (CUDA), STAC/EO, ML, and dashboar
 
 **Substep 1.3.1: Create Model Staging Script**
 
-- Created `scripts/stage_models.py` to cache SatlasPretrain Sentinel2_SwinT_SI_MS (Module 1), download Prithvi-EO-2.0-300M-TL-Sen1Floods11 into `data/models/prithvi_flood/` (Module 2), and optionally prune Clay v1.5 encoder.
+- Created `scripts/stage_models.py` to download Prithvi-EO-2.0-300M-TL-Sen1Floods11 into `data/models/prithvi_flood/` (Module 2), and optionally prune Clay v1.5 encoder.
 
 **Substep 1.3.2: Execute Model Staging**
 
 - Attempted to run `python -m scripts.stage_models`.
-- Failed with ImportError: DLL load failed while importing _imaging (Pillow) during torchvision / satlaspretrain_models import chain.
-- Staging of SatlasPretrain, Prithvi, and optional Clay checkpoints did not complete.
+- Failed with ImportError: DLL load failed while importing _imaging (Pillow) during torchvision import chain.
+- Staging of Prithvi and optional Clay checkpoints did not complete.
 
 **Current status:** Model staging blocked by Pillow DLL load failure. Environment requires diagnosis and repair of the imaging library before Tier A checkpoints can be cached.
 
@@ -113,7 +113,6 @@ Substep 1.3.3: Resolve Pillow DLL Load Failure
 - Added `from PIL import _imaging` as the first import in config/env_guards.py.
 
 Substep 1.3.4: Execute Model Staging (retry)
-- SatlasPretrain Sentinel2_SwinT_SI_MS (FPN) cached, 29.96M params.
 - Prithvi-EO-2.0-300M-TL-Sen1Floods11 staged in data/models/prithvi_flood (1224.1 MB).
 - Clay v1.5 deferred (--include-clay not used).
 

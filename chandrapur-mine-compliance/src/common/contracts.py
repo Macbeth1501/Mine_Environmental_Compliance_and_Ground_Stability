@@ -1,7 +1,7 @@
-"""Interface contract between Rochan (rasters), Adhishree (vectors, scores, map) and Bhavna
-(scorecard, reports).
+"""Interface contract between Rochan (rasters, PDF report) and Adhishree (vectors, scores,
+dashboard).
 
-The three people exchange files only. Every shared name, path, grid value and nodata
+They exchange files only. Every shared name, path, grid value and nodata
 value is defined here (SPDD section 0.5). This file is shared: change it only when
 everyone affected agrees, and record the change in DEVIATIONS.md.
 """
@@ -47,7 +47,7 @@ OUTPUT_RASTERS = {
     "quality_clear": (RASTER_DIR, "uint8", 1),      # 1 = clear pixel
     "m1_fcd": (RASTER_DIR, "float32", 1),           # coal/dust fraction 0-1
     "m1_greenbelt": (RASTER_DIR, "uint8", 1),       # 1 = healthy canopy
-    "m1_ndre_anomaly": (RASTER_DIR, "float32", 1),  # NDRE minus upwind control mean
+    "m1_ndre_anomaly": (RASTER_DIR, "float32", 1),  # tree pixels only: NDRE minus median NDRE of trees > 5 km from any mine
     "m2_water": (RASTER_DIR, "uint8", 1),           # 1 = water
     "m2_fi_rb": (RASTER_DIR, "float32", 1),         # water pixels only
     "m2_ndti": (RASTER_DIR, "float32", 1),          # water pixels only
@@ -70,8 +70,8 @@ VECTOR_LAYERS = {
     "inference_roi_mask": ("name",),
 }
 
-# ---------------------------------------------------------------- Results (Adhishree -> Bhavna)
-# One row per mine. PROPOSED in SPDD 0.10: Adhishree confirms or changes these before Bhavna builds on them.
+# ---------------------------------------------------------------- Results (Adhishree -> dashboard and Rochan's PDF report)
+# One row per mine. Confirmed by Adhishree on 15 Dec (SPDD 0.10).
 # Values that cannot be computed are empty (null), never zero.
 RESULT_DIR = PROJECT_ROOT / "data" / "outputs"
 RESULT_GEOJSON = RESULT_DIR / "compliance_scores.geojson"
