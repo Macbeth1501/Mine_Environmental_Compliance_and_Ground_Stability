@@ -27,7 +27,7 @@ flowchart TB
   subgraph X["Optional models (not in MVP)"]
     X1["Dynamic World / WorldCover: green belt cross-check"]
     X2["SAM 2: mine and pit boundaries"]
-    X3["Satlas / Clay: land classes"]
+    X3["Clay: land classes"]
     X4["U-Net / SegFormer: coal and dump segmentation"]
   end
   subgraph F["4. Fusion and scoring (no LLM)"]
@@ -41,9 +41,11 @@ flowchart TB
     E1 --> E3
   end
   subgraph G["6. Agentic layer (optional)"]
-    G1["Orchestrator (Python)"] --> G2["Investigator agent"] --> G3["Verifier agent"]
-    G3 -- reject --> G1
-    G3 -- pass --> G4["Inspection brief JSON"]
+    G1["Orchestrator (Python)"] --> G2["Investigator agent"] --> G3["Verifier agent<br/>true to our data?"]
+    G3 -- pass --> G6["Reasoning agent<br/>what else could explain it?"]
+    G3 -- reject + reason --> G1
+    G6 -- objection + reason --> G1
+    G6 -- pass --> G4["Inspection brief JSON"]
     G5["Q&A agent (chatbot), read-only tools"]
   end
   A1 --> B1
@@ -92,8 +94,10 @@ flowchart TD
   S8 -.->|optional| S11["11. Orchestrator"]
   S11 --> S12["Investigator agent"]
   S12 --> S13{"Verifier agent"}
-  S13 -->|reject| S12
-  S13 -->|pass| S14["Inspection brief"]
+  S13 -->|reject + reason| S11
+  S13 -->|pass| S17{"Reasoning agent"}
+  S17 -->|objection + reason| S11
+  S17 -->|pass| S14["Inspection brief"]
   S14 -.-> S9
   S14 -.-> S10
   S9 -.->|optional: user question| S16["Q&A agent (chatbot)"]

@@ -16,7 +16,6 @@ earthaccess==0.17.0
 
 # Models
 terratorch==1.2.11
-satlaspretrain-models==0.3.1
 segmentation-models-pytorch==0.6.0
 timm==1.0.32
 einops==0.8.2

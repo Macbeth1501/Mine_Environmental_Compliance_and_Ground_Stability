@@ -24,11 +24,11 @@ Update only your own column.
 - Conda env `mine_comp` (Python 3.11), geospatial stack, PyTorch 2.5.1+cu121 and libraries installed; PROJ path fixed.
 - Smoke test passed: CUDA FP16 and remote Sentinel-2 read.
 - `config/env_guards.py` and `config/aoi_mines.yaml` created.
-- Pillow DLL load order fixed; Satlas SwinT and Prithvi-Sen1Floods11 staged.
+- Pillow DLL load order fixed; Prithvi-Sen1Floods11 staged.
 - HydroRIVERS clipped; `chandrapur_zones.gpkg` built with placeholder geometry (all Overpass servers failed).
 
 ### 15 December 2026 — Review of SPDD and code (read-only)
-- Verified: Sentinel-2 availability (29 live, 20 baseline scenes); Prithvi loads and uses 2.02 GB; Satlas runs.
+- Verified: Sentinel-2 availability (29 live, 20 baseline scenes); Prithvi loads and uses 2.02 GB.
 - Found: river reaches hold almost no water; mine polygons are placeholders that overlap; several formula errors; `flush_gpu` frees nothing.
 - Full list: SPDD Section 0.2.
 
@@ -107,7 +107,6 @@ Update only your own column.
 ### 15 December 2026 — Adhishree's three suggestions evaluated [Rochan]
 - Checked hybrid AI + spectral, bank-ochre and combined map/scorecard against code and imagery; decisions recorded in SPDD Section 0.9 (also edited: Sections 3.2, 5.4, Step 7.1).
 - Bank-ochre test on 28 Nov 2026 imagery at five sites: rule is not specific (picture `docs/progress/05_bank_ochre_test.png`). `m2_bank_ochre.tif` is not built yet.
-- Satlas dropped from MVP claims (feature maps only).
 - Deviations: DEV-S-07 to DEV-S-09. No code changed; contract unchanged.
 - **Pending:** commit (manual); tell Adhishree. Outline fix (DEV-A-05 to A-07) is paused.
 
@@ -356,11 +355,11 @@ Update only your own column.
 - Conda env `mine_comp` (Python 3.11), geospatial stack, PyTorch 2.5.1+cu121 and libraries installed; PROJ path fixed.
 - Smoke test passed: CUDA FP16 and remote Sentinel-2 read.
 - `config/env_guards.py` and `config/aoi_mines.yaml` created.
-- Pillow DLL load order fixed; Satlas SwinT and Prithvi-Sen1Floods11 staged.
+- Pillow DLL load order fixed; Prithvi-Sen1Floods11 staged.
 - HydroRIVERS clipped; `chandrapur_zones.gpkg` built with placeholder geometry (all Overpass servers failed).
 
 ### 15 December 2026 — Review of SPDD and code (read-only)
-- Verified: Sentinel-2 availability (29 live, 20 baseline scenes); Prithvi loads and uses 2.02 GB; Satlas runs.
+- Verified: Sentinel-2 availability (29 live, 20 baseline scenes); Prithvi loads and uses 2.02 GB.
 - Found: river reaches hold almost no water; mine polygons are placeholders that overlap; several formula errors; `flush_gpu` frees nothing.
 - Full list: SPDD Section 0.2.
 
@@ -439,7 +438,6 @@ Update only your own column.
 ### 15 December 2026 — Adhishree's three suggestions evaluated [Rochan]
 - Checked hybrid AI + spectral, bank-ochre and combined map/scorecard against code and imagery; decisions recorded in SPDD Section 0.9 (also edited: Sections 3.2, 5.4, Step 7.1).
 - Bank-ochre test on 28 Nov 2026 imagery at five sites: rule is not specific (picture `docs/progress/05_bank_ochre_test.png`). `m2_bank_ochre.tif` is not built yet.
-- Satlas dropped from MVP claims (feature maps only).
 - Deviations: DEV-S-07 to DEV-S-09. No code changed; contract unchanged.
 - **Pending:** commit (manual); tell Adhishree. Outline fix (DEV-A-05 to A-07) is paused.
 
@@ -627,6 +625,32 @@ Update only your own column.
 - Compared the two water maps per mine (outline + 300 m). Padmapur +40% (26 to 37 ha) while water more than 5 km from any mine fell 11%. Durgapur +4%, Ghugus -10%, Bhatadi -45% (from 10 ha), Lalpeth +1 ha.
 - Checks: identical when recomputed from raw bands; Padmapur is +37% to +44% across three water thresholds. Cause not established.
 - Picture `17_water_change_2024_2026.png`; Technical_details 10.12.
+
+### 16 Dec 2026: Bhavna's research checked (Rochan)
+- TATR boundary: verified. Our KML is the file linked from chanda.nic.in (same file id).
+- Padmapur and Lalpeth: not confirmed. The Padmapur point is inside our Durgapur outline; the Lalpeth box is 80% farmland (`docs/progress/20_lalpeth_which_pit.png`). Outlines unchanged.
+- MPCB notice B-2501140004: **verified**. The first copy of the PDF had no links; the second has the direct MPCB download, which I opened and read (pH 2-3 into Motghat Nalla). Saved as `docs/research/mpcb_notice_2025-01-14.pdf`.
+- Lalpeth Google Maps plus code in the research decodes to 19.9277, 79.3121, 0.9 km from our pit. Consistent, not proof.
+- Ghugus: research says the Wardha is ~3 km east; our mapped river line is 0.14 km from the pit outline. To recheck before it goes on a slide.
+
+### 16 Dec 2026: unused vision model removed (Rochan)
+- Removed an unused feature-only vision model from the requirements, `stage_models.py`, docs and diagrams. No pipeline code used it, so no results change.
+
+### 16 Dec 2026: Reasoning agent added to the plan (Rochan)
+- Agentic layer: new Reasoning agent ("what else could explain this?") split out from the verifier, plus a self-correcting loop routed by rejection reason (DEV-S-20). Designed, not built.
+- SPDD, PLAN, DEVIATIONS, Technical_details and diagrams updated.
+
+### 16 Dec 2026: live Analyse function (Rochan)
+- New `src/analyse.py`: `analyse(mine_id, kind)` returns a map PNG and the numbers. Kinds: vegetation, tree_change, coal_dust, water.
+- Computed on the spot with the Module 1 and 2 functions. All 20 combinations run in 0.3-1.4 s and match the saved rasters on every pixel (0 differences). Writes nothing.
+- Dashboard snippet tested in Streamlit's test runner with outbound connections blocked. Picture: `docs/progress/21_analyse_function.png`.
+- Pending: Adhishree adds the button. Drawn-box version not started (optional).
+
+### 16 Dec 2026: coal dust calibration and false-alarm check (Rochan)
+- 12 largest dust detections checked against the photo: all real coal. Bare farmland away from coal: 0.63% flagged (2026), 0.38% (2024).
+- Measured end members on our composite; kept the existing a_coal / a_soil (better precision). No rasters or scores changed.
+- Found that the 2026 composite is ~10% darker than 2024, so dust change between years is not reported (DEV-R-14). Fly-ash test inconclusive.
+- Pictures `18_dust_audit.png`, `19_dust_false_alarms.png`.
 
 ## Adhishree
 
