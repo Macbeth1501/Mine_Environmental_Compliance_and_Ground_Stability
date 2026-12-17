@@ -32,7 +32,7 @@ If you prefer to write in Google Docs first, that is fine; move the final text i
 
 ## Your task order
 
-The prototype presentation is on **17 Dec at 16:00**.
+The prototype presentation is on **17 Dec at 16:00** (**update 17 Dec: now by 17:00, DEV-S-23**).
 
 | By | Task |
 | :--- | :--- |
