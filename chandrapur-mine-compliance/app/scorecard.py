@@ -89,19 +89,19 @@ def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
     c1, c2, c3, c4, c5, c6 = st.columns(6)
     c1.metric("Compliance Risk Score", _fmt(sel["crs_total"], " / 100", 1))
     c2.metric("M1 Air/Canopy (S1)", _fmt(sel["s1_score"], "", 1))
-    c3.metric("M2 Water/AMD (S2)", _fmt(sel["s2_score"], "", 1))
+    c3.metric("M2 Water Colour (S2)", _fmt(sel["s2_score"], "", 1))
     c4.metric("Green Belt (500 m)", _fmt(sel["green_belt_pct"], "%", 1), delta="Norm: 33.0%", delta_color="off")
     c5.metric("Dust Plume (500 m)", _fmt(sel["dust_500m_ha"], " ha", 2))
     c6.metric("Water Status", "No M2 Data" if sel["water_status"] == "insufficient data" else "OK")
 
     if str(sel["water_status"]) == "ok":
         w1, w2, w3 = st.columns(3)
-        w1.metric("Delta Ferric Iron (FI_RB)", _fmt(sel["delta_fi_rb"], "", 3))
+        w1.metric("Red-Brown Water Colour Change (iron index, FI_RB)", _fmt(sel["delta_fi_rb"], "", 3))
         w2.metric("Upstream Water Pixels", int(sel["up_water_px"]))
         w3.metric("Downstream Water Pixels", int(sel["down_water_px"]))
     else:
         st.info(
-            f"Water & AMD indicators for **{sel['name']}**: `insufficient data` "
+            f"Red-brown water colour (iron index) indicators for **{sel['name']}**: `insufficient data` "
             f"(upstream px: {int(sel['up_water_px'])}, downstream px: {int(sel['down_water_px'])})."
         )
 

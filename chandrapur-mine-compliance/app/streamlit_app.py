@@ -57,7 +57,7 @@ with st.sidebar:
     st.markdown("**Risk Tier Thresholds (SPDD)**")
     st.markdown("- **Low:** `0 to 49.9`")
     st.markdown("- **Watch:** `50.0 to 79.9`")
-    st.markdown("- **Critical:** `80.0 to 100` (`+15` AMD override)")
+    st.markdown("- **Critical:** `80.0 to 100` (`+15` red-brown water colour override)")
 
 fmap = build_compliance_map(df, selected_mine_id=selected_mine, use_online_basemap=online_tiles)
 map_html = render_offline_map_html(fmap, use_online_basemap=online_tiles)
