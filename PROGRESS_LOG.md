@@ -493,3 +493,11 @@ _None yet._
 ### 18 Dec 2026 (Rochan): Software Requirements Specification, version 1.1
 - `docs/reports/SRS_Chandrapur_Mine_Compliance.md` and `.pdf` (5 pages). Built from a draft SRS that was checked against the code, config and results. Fixes: FR-02 now includes SCL class 11 (snow); the "half of real trees" claim replaced by the measured count of trees among the "none" points (33 of 81); Ghugus 29% vs 26% explained (wider zone vs mine plus 500 m ring); confidence "High" for all five mines in the saved files (dashboard caps unconfirmed ones, saved files do not); Bhatadi outline added as an open issue; NFR-04 admits scene IDs are not recorded; red index described as red-brown water colour (iron oxide, red soil or algae); FR-28 added for screening beyond 500 m (planned, labelled screening); FR-21 corrected (analysis is per mine, there is no drawn-box option); FR-11 verified (300 m, 1 ha, 95th percentile, reference bodies over 5 km).
 - The SRS uses the v1 architecture diagram unchanged.
+## Friday 18 Dec 2026 (Adhishree ? F1?F7)
+- **F1 (`adhishree/water-colour-text`)**: Merged into `dev` by Rochan.
+- **F2 (`adhishree/bhatadi-badge`)**: Merged into `dev` by Rochan.
+- **F3 (`adhishree/bhatadi-outlines`)**: Held unmerged for Tuesday review. Rebuilt 500 m and 2 km rings in `scripts/compare_bhatadi_outlines.py`; current (993.4 ha) = 16.1 CRS (S1 32.27, 90% CI [11.9, 22.4]), OSM pit only (292.2 ha) = 26.4 CRS (S1 52.89, 90% CI [20.5, 34.4]). Official lease pending Bhavna.
+- **F4 (`adhishree/outline-confidence`)**: Merged into `dev` by Rochan.
+- **F5 (`adhishree/dev-s-22-stress-fix`, PR #33 draft)**: Held unmerged for Tuesday review. Updated `compute_s1` to keep 0.50/0.30/0.20 weights and apply NDRE stress only to passing green-belt trees when `dev_s_22_dedup_stress: true`; baseline parity holds when `false` (17.6, 14.2, 12.4, 6.7, 2.5).
+- **F6 (`adhishree/dust-hectare-rule`)**: Pushed (`705dc34`) and PR opened against `dev`; `dust_500m_ha` now uses 25-px connected patches (Ghugus 38.30, Padmapur 1.43, Bhatadi 0.85, Durgapur 1.78, Lalpeth 1.01), CRS unchanged.
+- **F7 (scratch / blocked)**: No `src/modules/` edits, no merge. Local WorldCover raster not found (`data/raw_stac` missing). Baseline validation shows 33/100 `none`-mapped points are human-labelled `trees` (18/50 base, 15/50 fresh).
