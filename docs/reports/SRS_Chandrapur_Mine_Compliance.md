@@ -1,6 +1,6 @@
 # Software Requirements Specification: Chandrapur Mine Environmental Compliance
 
-Dec 18, 2026 · Version 1.1 (corrected after review against the code, configuration and results)
+Dec 18, 2026
 
 ## 1. Introduction
 
