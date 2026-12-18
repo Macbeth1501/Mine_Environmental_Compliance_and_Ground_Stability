@@ -36,10 +36,13 @@ def compute_s1(
         return None
     gb_term = _clip(((gb_norm_pct - gb) / gb_norm_pct) * 100.0)
     fcd_term = _clip(100.0 * fcd_p90)
-    ndre_term = _clip(((-ndre_med) / 0.25) * 100.0) if ndre_med is not None else 0.0
+    raw_ndre_term = _clip(((-ndre_med) / 0.25) * 100.0) if ndre_med is not None else 0.0
     if dedup_stress:
-        # Remove overlapping NDRE stress weight so canopy/dust and green-belt are not double-counted
-        return round(0.625 * gb_term + 0.375 * fcd_term, 2)
+        # DEV-S-22: keep 0.50/0.30/0.20 weights, but only count stress on trees that still pass green belt
+        pass_frac = max(0.0, min(1.0, (gb - gb_norm_pct) / gb_norm_pct)) if gb_norm_pct > 0 else 0.0
+        ndre_term = raw_ndre_term * pass_frac
+    else:
+        ndre_term = raw_ndre_term
     return round(0.50 * gb_term + 0.30 * fcd_term + 0.20 * ndre_term, 2)
 
 
