@@ -51,6 +51,11 @@ Adhishree:
 
 Together, we will test the full prototype end to end before presenting it.
 
+## Planned next (not required)
+- Screening beyond the 500 m ring: whether tree stress, dust and river colour fade with distance, and how far the signal reaches toward the Tadoba reserve. Labelled screening, not a forecast, because we have two dates and no field data.
+- Fixes to the mine outlines and a clearer explanation that the red water colour can come from iron, red soil or algae.
+- Extra tests, each adopted only if it improves accuracy: an assistant that answers questions from the results, and satellite foundation models.
+
 ## Current limitations
 
 - It is a screening tool. It can point to a site worth inspecting, but it cannot measure pH or prove a violation.

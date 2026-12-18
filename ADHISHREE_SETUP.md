@@ -109,3 +109,6 @@ Then open a pull request into **`dev`** (not `main`). Rochan checks `dev` and me
 8. Scorecard below the map (`app/scorecard.py`): one row per mine sorted by total score, risk colours (Low green, Watch amber, Critical red), KPI cards for the selected mine, the satellite-triage disclaimer. Empty values show "no data"; `insufficient data` shows as written, never as zero.
 9. Download buttons for `compliance_scores.geojson` and for the PDF in `data/outputs/reports/` (shown only when the file exists).
 10. **Optional, only if everything above works and there is time** (SPDD 0.12): for the selected mine, show `data/outputs/briefs/<mine_id>.json` under the scorecard if that file exists. If it does not exist, show nothing.
+
+## Update 17 Dec 2026: your plan for Friday 18 and Monday 21 Dec
+See `PLAN_Adhishree_Fri18_Mon21_Dec.md`: tasks, rules and what to hand back. Rochan is back on Tuesday 22 Dec. Get `data/raw_stac/` and the latest rasters from Rochan's Drive before Friday.

@@ -223,6 +223,8 @@ One-time setup (Rochan): create `dev` from `main` and push it; in GitHub setting
 
 **Status: optional. Not part of the MVP.** It is built only if the main pipeline (Modules 1 and 2, scoring, dashboard, PDF) is already working end to end. The project must work fully without it.
 
+**Update 17 Dec 2026:** now optional task O1 in `PLAN_Adhishree_Fri18_Mon21_Dec.md`. Test first (20 questions, zero numbers that are not in our files), adopt only if it passes. The language model may be Groq (online) or Ollama (on the laptop) instead of Gemini (DEV-S-24). It reads results and never changes a score.
+
 **What it does.** After scoring, it writes a short inspection brief per mine: why the mine got its risk category, what an officer should check on site, and what could not be assessed.
 
 **Components: four AI agents and one plain-Python orchestrator.**
@@ -297,6 +299,16 @@ It asks four separate questions, which must not be merged into one claim:
 **Phases:** (1) soil baseline map and reference areas, (2) historical lab, industry and weather data, (3) hyperspectral analysis validated on lab samples, (4) models for contamination likelihood, pH and metals (start with Random Forest or XGBoost, validate on unseen locations and years), (5) forecasting and risk indices (Igeo, PLI, Nemerow, PERI).
 
 **Limits:** satellite imagery cannot measure pH or metal concentrations. Estimated values must be shown separately from measured ones. An association with an industrial source does not prove that source caused the contamination. A consistent 5-10 year public soil dataset for these mines may not exist, so new sampling may be needed.
+
+## 0.15 Planned: reach screening beyond 500 m, and optional models (added 17 Dec 2026)
+
+**Reach screening (task M1, Monday 21 Dec).** For each mine: rings 0 to 0.5, 0.5 to 1, 1 to 2 and 2 to 5 km with green-belt %, tree-stress anomaly, forest cover and dust fraction; the red-water index along the nearest river downstream with what lies near it; distance to the Tadoba reserve and its eco-sensitive zone. It is a **screening of where the signal reaches and what is at risk, not a forecast**: two dates, no field data, uncalibrated. The compliance score stays on the 500 m ring. Research basis: no published distance-decay curve for mine discharge was found; vegetation effect decaying with distance has been shown at iron mines.
+
+**Meaning of the red index.** FI_RB = B04/B02 says the water looks red-brown. It can come from iron oxide in acid drainage, red soil or sediment washed in, or algae. It is a flag for a site visit, not proof of iron or acid. Other minerals and dissolved metals (magnesium, gold, mercury, cyanide) cannot be seen by Sentinel-2.
+
+**Other mines and commodities.** Water mask, turbidity, green belt and tree stress carry over; the dust score and the iron meaning are coal-specific. A non-coal mine would be labelled "experimental, unvalidated" until it has its own labelled points.
+
+**Optional models (not required; test first).** Clay features are adopted only if they beat our accuracy on the 371 labelled points; SAM 2 only for draft outlines that a person checks; both stay notes otherwise.
 
 ---
 
