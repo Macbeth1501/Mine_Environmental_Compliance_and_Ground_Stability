@@ -24,7 +24,11 @@ def _clip(val: float, lo: float = 0.0, hi: float = 100.0) -> float:
     return float(np.clip(val, lo, hi))
 
 
-def compute_s1(row: dict[str, Any], gb_norm_pct: float = 33.0) -> float | None:
+def compute_s1(
+    row: dict[str, Any],
+    gb_norm_pct: float = 33.0,
+    dedup_stress: bool = False,
+) -> float | None:
     gb = row.get("green_belt_pct")
     fcd_p90 = row.get("fcd_500m_p90")
     ndre_med = row.get("ndre_500m_median")
@@ -32,7 +36,13 @@ def compute_s1(row: dict[str, Any], gb_norm_pct: float = 33.0) -> float | None:
         return None
     gb_term = _clip(((gb_norm_pct - gb) / gb_norm_pct) * 100.0)
     fcd_term = _clip(100.0 * fcd_p90)
-    ndre_term = _clip(((-ndre_med) / 0.25) * 100.0) if ndre_med is not None else 0.0
+    raw_ndre_term = _clip(((-ndre_med) / 0.25) * 100.0) if ndre_med is not None else 0.0
+    if dedup_stress:
+        # DEV-S-22: keep 0.50/0.30/0.20 weights, but only count stress on trees that still pass green belt
+        pass_frac = max(0.0, min(1.0, (gb - gb_norm_pct) / gb_norm_pct)) if gb_norm_pct > 0 else 0.0
+        ndre_term = raw_ndre_term * pass_frac
+    else:
+        ndre_term = raw_ndre_term
     return round(0.50 * gb_term + 0.30 * fcd_term + 0.20 * ndre_term, 2)
 
 
@@ -107,7 +117,8 @@ def score_mines(zonal_rows: list[dict[str, Any]], cfg: dict[str, Any] | None = N
 
     scored: list[dict[str, Any]] = []
     for row in zonal_rows:
-        s1 = compute_s1(row, gb_norm_pct=gb_norm)
+        dedup_stress = bool(config.get("dev_s_22_dedup_stress", False))
+        s1 = compute_s1(row, gb_norm_pct=gb_norm, dedup_stress=dedup_stress)
         s2 = compute_s2(row)
         amd_override = check_amd_override(row, wc_cfg)
         penalty = 15.0 if amd_override else 0.0

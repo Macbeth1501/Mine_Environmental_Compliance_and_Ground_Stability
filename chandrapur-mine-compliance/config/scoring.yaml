@@ -23,3 +23,6 @@ crs_weights:
   mvp:
     m1: 0.50
     m2: 0.50
+
+# DEV-S-22: deduplicate vegetation stress inside S1 (off by default for Tuesday review)
+dev_s_22_dedup_stress: false
