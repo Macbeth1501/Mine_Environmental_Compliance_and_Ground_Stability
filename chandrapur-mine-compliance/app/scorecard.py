@@ -12,7 +12,7 @@ import streamlit as st
 
 from src.common import contracts
 
-UNCONFIRMED_MINES = {"padmapur_oc", "hindustan_lalpeth_oc"}
+UNCONFIRMED_MINES = {"padmapur_oc", "hindustan_lalpeth_oc", "bhatadi_oc"}
 
 
 def _flagged_pool_mines() -> set[str]:
