@@ -24,7 +24,11 @@ def _clip(val: float, lo: float = 0.0, hi: float = 100.0) -> float:
     return float(np.clip(val, lo, hi))
 
 
-def compute_s1(row: dict[str, Any], gb_norm_pct: float = 33.0) -> float | None:
+def compute_s1(
+    row: dict[str, Any],
+    gb_norm_pct: float = 33.0,
+    dedup_stress: bool = False,
+) -> float | None:
     gb = row.get("green_belt_pct")
     fcd_p90 = row.get("fcd_500m_p90")
     ndre_med = row.get("ndre_500m_median")
@@ -33,6 +37,9 @@ def compute_s1(row: dict[str, Any], gb_norm_pct: float = 33.0) -> float | None:
     gb_term = _clip(((gb_norm_pct - gb) / gb_norm_pct) * 100.0)
     fcd_term = _clip(100.0 * fcd_p90)
     ndre_term = _clip(((-ndre_med) / 0.25) * 100.0) if ndre_med is not None else 0.0
+    if dedup_stress:
+        # Remove overlapping NDRE stress weight so canopy/dust and green-belt are not double-counted
+        return round(0.625 * gb_term + 0.375 * fcd_term, 2)
     return round(0.50 * gb_term + 0.30 * fcd_term + 0.20 * ndre_term, 2)
 
 
@@ -107,7 +114,8 @@ def score_mines(zonal_rows: list[dict[str, Any]], cfg: dict[str, Any] | None = N
 
     scored: list[dict[str, Any]] = []
     for row in zonal_rows:
-        s1 = compute_s1(row, gb_norm_pct=gb_norm)
+        dedup_stress = bool(config.get("dev_s_22_dedup_stress", False))
+        s1 = compute_s1(row, gb_norm_pct=gb_norm, dedup_stress=dedup_stress)
         s2 = compute_s2(row)
         amd_override = check_amd_override(row, wc_cfg)
         penalty = 15.0 if amd_override else 0.0
