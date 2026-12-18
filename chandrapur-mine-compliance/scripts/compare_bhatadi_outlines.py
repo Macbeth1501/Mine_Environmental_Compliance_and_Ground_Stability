@@ -54,12 +54,20 @@ def _as_multipolygon(geom):
 
 
 def score_with_outline(label: str, geom, orig_gpkg: Path, tmp_gpkg: Path) -> dict:
+    if tmp_gpkg.exists():
+        tmp_gpkg.unlink()
     layers = gpd.list_layers(orig_gpkg)["name"].tolist()
     for lyr in layers:
         gdf = gpd.read_file(orig_gpkg, layer=lyr)
         if lyr == "zone_a_mines":
             mask = gdf["mine_id"] == "bhatadi_oc"
             gdf.loc[mask, "geometry"] = _as_multipolygon(geom)
+        elif lyr == "zone_b_air_500m":
+            mask = gdf["mine_id"] == "bhatadi_oc"
+            gdf.loc[mask, "geometry"] = geom.buffer(500.0)
+        elif lyr == "zone_b_dust_2km":
+            mask = gdf["mine_id"] == "bhatadi_oc"
+            gdf.loc[mask, "geometry"] = geom.buffer(2000.0)
         gdf.to_file(tmp_gpkg, layer=lyr, driver="GPKG")
 
     orig_val = contracts.VECTOR_GPKG
@@ -110,7 +118,7 @@ def main() -> None:
         tmp_gpkg.unlink()
 
     res_df = pd.DataFrame(rows)
-    cols = [c for c in ["outline_label", "outline_area_ha", "crs_total", "s1_score", "s2_score", "mc_p05", "mc_p95", "risk_category"] if c in res_df.columns]
+    cols = [c for c in ["outline_label", "outline_area_ha", "crs_total", "s1_score", "s2_score", "crs_ci_low", "crs_ci_high", "risk_category"] if c in res_df.columns]
     print("\n=== Bhatadi Outline Comparison (F3) ===")
     print(res_df[cols].to_string(index=False))
 
