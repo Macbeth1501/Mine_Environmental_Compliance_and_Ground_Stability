@@ -62,7 +62,10 @@ def render_scorecard(df: pd.DataFrame, selected_mine_id: str) -> None:
     st.subheader(f"Selected Mine Scorecard: {sel['name']}{outline_tag}")
 
     if pd.notna(sel["crs_ci_low"]) and pd.notna(sel["crs_ci_high"]):
-        ci_text = f"90% MC Interval: [{sel['crs_ci_low']:.1f}, {sel['crs_ci_high']:.1f}] ({sel['confidence_tier']} confidence)"
+        conf_tier = sel["confidence_tier"]
+        if selected_mine_id in UNCONFIRMED_MINES and str(conf_tier).strip().lower() == "high":
+            conf_tier = "Medium"
+        ci_text = f"90% MC Interval: [{sel['crs_ci_low']:.1f}, {sel['crs_ci_high']:.1f}] ({conf_tier} confidence)"
     else:
         ci_text = "90% MC Interval: no data"
 
