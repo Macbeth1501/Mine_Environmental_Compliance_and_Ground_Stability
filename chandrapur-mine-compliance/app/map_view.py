@@ -290,7 +290,7 @@ def build_compliance_map(
                         fill=True,
                         fill_color="#dc2626",
                         fill_opacity=0.92,
-                        tooltip=f"Unusual water, sample recommended ({p.mine_id}, {p.epoch}) | {p.open_water_ha:.2f} ha | FI_RB={p.iron_ratio:.2f}",
+                        tooltip=f"Unusual water, sample recommended ({p.mine_id}, {p.epoch}) | {p.open_water_ha:.2f} ha | red-brown water colour (iron index)={p.iron_ratio:.2f}",
                     ).add_to(fg_pools)
                 fg_pools.add_to(m)
         except Exception:
